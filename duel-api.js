@@ -1,7 +1,7 @@
 const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
-export const FIREBASE_DB_URL = ['https:/', '/', DB_HOST].join('');
+export const FIREBASE_DB_URL = ['https:/', DB_HOST].join('/');
 
-const BOT_WEBHOOK_URL = ['https:/', '/penalty-bot.steisi-ru8.workers.dev'].join('');
+const BOT_WEBHOOK_URL = ['https:/', 'penalty-bot.steisi-ru8.workers.dev'].join('/');
 
 export function fbRequest(method, path, bodyObj = null) {
     return new Promise((resolve, reject) => {
@@ -26,8 +26,13 @@ export function fbRequest(method, path, bodyObj = null) {
 }
 
 export async function sendBotNotification(eventType, targetPlayerId, payload = {}) {
-    const tgChatId = String(targetPlayerId || '').replace(/^tg_/, '').trim();
-    if (!tgChatId || tgChatId.startsWith('web_')) return;
+    const rawId = String(targetPlayerId || '');
+    const tgChatId = rawId.replace(/^tg_/, '').trim();
+
+    if (!tgChatId || tgChatId.startsWith('web_')) {
+        alert('⚠️ Сповіщення не надіслано: у гравця ID = "' + rawId + '" (гравець заходив з браузера, а не з бота).');
+        return;
+    }
 
     const notifId = `notif_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
     await fbRequest('PUT', `/notifications/${notifId}.json`, {
@@ -46,12 +51,10 @@ export async function sendBotNotification(eventType, targetPlayerId, payload = {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ type: eventType, chatId: tgChatId, ...payload })
             });
-            const result = await res.json();
-            if (result && result.ok === false) {
-                alert('⚠️ Бот не зміг надіслати сповіщення: ' + (result.description || 'гравець ще не запустив бота через /start'));
-            }
+            const rawText = await res.text();
+            alert('📡 Відповідь воркера (chatId=' + tgChatId + '): ' + rawText);
         } catch (err) {
-            alert('⚠️ Помилка зʼєднання з воркером: ' + err.message);
+            alert('❌ Помилка запиту до воркера: ' + err.message);
         }
     }
 }
