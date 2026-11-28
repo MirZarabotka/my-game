@@ -121,182 +121,99 @@
         .icon-circle-btn:active { transform: scale(0.92); }
 /* ==================== КІНЕЦЬ ЧАСТИНИ 1 з 13 ==================== */
 /* ==================== ПОЧАТОК ЧАСТИНИ 2 з 13 ==================== */
-        .dashboard-wrap {
-            flex: 1;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            padding: 6px 20px;
-        }
-        .cards-grid {
-            width: min(64vw, 660px);
-            display: grid;
-            grid-template-columns: 1.35fr 1fr;
-            grid-template-rows: auto auto;
-            gap: 11px;
-            pointer-events: auto;
-        }
-
-        .mode-card {
+        .nav-card {
             text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(15, 23, 42, 0.74);
+            backdrop-filter: blur(12px);
+            padding: 11px 15px 11px 14px;
             border-radius: 16px;
-            padding: 14px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 164px;
             position: relative;
             overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            border: 1.5px solid rgba(255, 255, 255, 0.22);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-            cursor: pointer;
-            text-align: left;
-            transition: transform 0.18s, filter 0.18s;
-        }
-        .mode-card:hover { transform: translateY(-2px) scale(1.01); filter: brightness(1.08); }
-        .mode-card:active { transform: scale(0.97); }
-
-        .card-arena {
-            background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 55%, #1d4ed8 100%);
-            min-height: 156px;
-        }
-        .card-arena .card-title {
-            font-size: 1.45rem;
-            font-weight: 900;
-            color: #fde047;
-            text-transform: uppercase;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
-        }
-        .card-sub {
-            font-size: 0.74rem;
-            font-weight: 600;
-            color: #e2e8f0;
-            margin-top: 2px;
-        }
-        .badges-row {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
-        }
-        .mini-crest {
-            background: rgba(15, 23, 42, 0.55);
-            border: 1px solid rgba(255,255,255,0.28);
-            border-radius: 10px;
-            padding: 5px 9px;
-            font-size: 0.7rem;
-            font-weight: 900;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.42);
+            transition: transform 0.2s, border-color 0.2s, background 0.2s;
         }
 
-        .right-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 11px;
-        }
-        .card-trening {
-            background: linear-gradient(135deg, #0369a1 0%, #0284c7 60%, #38bdf8 100%);
-            flex: 1;
-        }
-        .card-quick {
-            background: linear-gradient(135deg, #991b1b 0%, #dc2626 60%, #ea580c 100%);
-            flex: 1;
-        }
-
-        .bottom-cards-row {
-            grid-column: span 2;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 11px;
-        }
-        .card-shop {
-            background: linear-gradient(135deg, #15803d 0%, #16a34a 60%, #65a30d 100%);
-            min-height: 82px;
-        }
-        .card-stats {
-            background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #0f766e 100%);
-            min-height: 82px;
-        }
-
-        .card-title-sm {
-            font-size: 1.05rem;
-            font-weight: 900;
-            color: #ffffff;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-        }
-        .card-deco {
+        .nav-card::before {
+            content: '';
             position: absolute;
-            right: 12px;
-            bottom: 8px;
-            font-size: 2.1rem;
-            opacity: 0.9;
-            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45));
-            pointer-events: none;
+            left: 0;
+            top: 16%;
+            bottom: 16%;
+            width: 4px;
+            border-radius: 0 4px 4px 0;
         }
 
-        .bottom-nav {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            background: rgba(10, 22, 44, 0.94);
-            backdrop-filter: blur(12px);
-            border-top: 1.5px solid rgba(56, 189, 248, 0.35);
-            pointer-events: auto;
-            z-index: 15;
+        .nav-card.play-card::before { background: #22c55e; box-shadow: 0 0 12px #22c55e; }
+        .nav-card.duel-card::before { background: #f43f5e; box-shadow: 0 0 12px #f43f5e; }
+        .nav-card.rank-card::before { background: #a855f7; box-shadow: 0 0 12px #a855f7; }
+        .nav-card.shop-card::before { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; }
+        .nav-card.settings-card::before { background: #f59e0b; box-shadow: 0 0 12px #f59e0b; }
+
+        .nav-card:hover {
+            transform: translateX(5px);
+            background: rgba(30, 41, 59, 0.9);
         }
-        .bnav-item {
-            text-decoration: none;
-            background: transparent;
-            border: none;
-            border-right: 1px solid rgba(255,255,255,0.1);
-            color: #f8fafc;
-            padding: 10px 6px;
+        .nav-card.play-card:hover { border-color: rgba(34, 197, 94, 0.65); }
+        .nav-card.duel-card:hover { border-color: rgba(244, 63, 94, 0.65); }
+        .nav-card.rank-card:hover { border-color: rgba(168, 85, 247, 0.65); }
+        .nav-card.shop-card:hover { border-color: rgba(56, 189, 248, 0.65); }
+        .nav-card.settings-card:hover { border-color: rgba(245, 158, 11, 0.65); }
+
+        .nav-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            font-weight: 900;
-            font-size: 0.78rem;
-            letter-spacing: 0.3px;
-            cursor: pointer;
-            transition: background 0.15s;
+            font-size: 1.2rem;
+            flex-shrink: 0;
         }
-        .bnav-item:last-child { border-right: none; }
-        .bnav-item:hover { background: rgba(56, 189, 248, 0.15); }
-        .bnav-item span.ico { font-size: 1.2rem; }
-        .bnav-item.bonus-ready { color: #fde047; }
+        .play-card .nav-icon { background: rgba(34, 197, 94, 0.2); }
+        .duel-card .nav-icon { background: rgba(244, 63, 94, 0.2); }
+        .rank-card .nav-icon { background: rgba(168, 85, 247, 0.2); }
+        .shop-card .nav-icon { background: rgba(56, 189, 248, 0.2); }
+        .settings-card .nav-icon { background: rgba(245, 158, 11, 0.2); }
 
-        @media (max-width: 720px) {
-            .dashboard-wrap {
-                align-items: flex-end;
-                justify-content: center;
-                padding: 8px 12px 10px;
-            }
-            .cards-grid {
-                width: 100%;
-                grid-template-columns: 1fr 1fr;
-            }
-            .card-arena {
-                grid-column: span 2;
-                min-height: 112px;
-            }
-            .right-stack {
-                grid-column: span 2;
-                flex-direction: row;
-            }
-            .bnav-item {
-                flex-direction: column;
-                gap: 2px;
-                font-size: 0.66rem;
-                padding: 7px 4px;
-            }
+        .duel-badge {
+            display: none;
+            background: #ef4444;
+            color: #ffffff;
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            margin-left: 5px;
         }
 
-        #settings-modal {
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+        .nav-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 0.4px;
+            display: flex;
+            align-items: center;
+        }
+        .nav-sub {
+            font-size: 0.66rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        #settings-modal, #duels-modal {
             position: fixed;
             inset: 0;
-            background: rgba(2, 6, 23, 0.75);
+            background: rgba(2, 6, 23, 0.78);
             backdrop-filter: blur(8px);
             display: none;
             justify-content: center;
@@ -305,18 +222,20 @@
             pointer-events: auto;
             padding: 20px;
         }
-        #settings-modal.open { display: flex; }
+        #settings-modal.open, #duels-modal.open { display: flex; }
         .modal-box {
             background: #0f172a;
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 20px;
             padding: 22px;
             width: 100%;
-            max-width: 340px;
+            max-width: 360px;
+            max-height: 82vh;
+            overflow-y: auto;
             box-shadow: 0 20px 50px rgba(0,0,0,0.65);
         }
 /* ==================== КІНЕЦЬ ЧАСТИНИ 2 з 13 ==================== */
-<!-- ==================== ПОЧАТОК ЧАСТИНИ 3 з 13 ==================== -->
+/* ==================== ПОЧАТОК ЧАСТИНИ 3 з 13 ==================== */
         .modal-header {
             display: flex;
             justify-content: space-between;
@@ -401,82 +320,46 @@
 
     <div class="ui-layer">
         <div class="top-hud">
-            <div class="profile-box">
-                <div class="avatar-badge">⚽</div>
-                <div class="profile-info">
-                    <div class="profile-name" id="profile-player-name">Гравець #10</div>
-                    <div class="xp-row">
-                        <span>🏆</span>
-                        <div class="xp-bar"><div class="xp-fill"></div></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="top-right-group">
-                <div class="coins-pill" id="home-coins">💰 500</div>
-                <button class="icon-circle-btn" id="quick-sound-btn" title="Звук трибун">🔊</button>
-                <button class="icon-circle-btn" id="settings-btn" title="Налаштування">⚙️</button>
-            </div>
+            <button class="sound-btn" id="quick-sound-btn" title="Звук трибун">🔊</button>
+            <div class="coins-pill" id="home-coins">💰 500</div>
         </div>
 
-        <div class="dashboard-wrap">
-            <div class="cards-grid">
-                <button class="mode-card card-arena" id="start-btn">
-                    <div>
-                        <div class="card-title">СЕРІЯ ПЕНАЛЬТІ</div>
-                        <div class="card-sub">Змагайся на арені та перемагай суперників</div>
-                    </div>
-                    <div class="badges-row">
-                        <div class="mini-crest">🏆 КУБОК</div>
-                        <div class="mini-crest">🔥 1 НА 1</div>
-                        <div class="mini-crest">⚡ ТОП-ЛІГА</div>
-                    </div>
-                    <div class="card-deco">🏟️</div>
-                </button>
-
-                <div class="right-stack">
-                    <a href="trening.html" class="mode-card card-trening">
-                        <div>
-                            <div class="card-title-sm">ТРЕНУВАННЯ</div>
-                            <div class="card-sub">Удари по мішенях та комбо</div>
-                        </div>
-                        <div class="card-deco">🎯</div>
-                    </a>
-
-                    <a href="match.html" class="mode-card card-quick">
-                        <div>
-                            <div class="card-title-sm">ШВИДКИЙ МАТЧ</div>
-                            <div class="card-sub">Футбольний матч 5×5</div>
-                        </div>
-                        <div class="card-deco">⚡</div>
-                    </a>
+        <div class="menu-actions">
+            <button class="nav-card play-card" id="start-btn">
+                <div class="nav-icon">⚽</div>
+                <div class="nav-text">
+                    <span class="nav-title">ГРАТИ</span>
+                    <span class="nav-sub">Серія пенальті</span>
                 </div>
-
-                <div class="bottom-cards-row">
-                    <a href="shop.html" class="mode-card card-shop">
-                        <div>
-                            <div class="card-title-sm">ГАРДЕРОБ</div>
-                            <div class="card-sub">Форма, бутси, рукавиці та м'ячі</div>
-                        </div>
-                        <div class="card-deco">👕</div>
-                    </a>
-
-                    <a href="statustuka.html" class="mode-card card-stats">
-                        <div>
-                            <div class="card-title-sm">СТАТИСТИКА</div>
-                            <div class="card-sub">Твої голи, сейви та рекорди</div>
-                        </div>
-                        <div class="card-deco">📊</div>
-                    </a>
+            </button>
+            <button class="nav-card duel-card" id="duels-btn">
+                <div class="nav-icon">⚔️</div>
+                <div class="nav-text">
+                    <span class="nav-title">ДУЕЛІ <span class="duel-badge" id="duels-count-badge">0</span></span>
+                    <span class="nav-sub">Виклики 1 на 1</span>
                 </div>
-            </div>
-        </div>
-
-        <div class="bottom-nav">
-            <a href="shop.html" class="bnav-item"><span class="ico">⚽</span>М'ЯЧІ ТА СІНИ</a>
-            <button class="bnav-item bonus-ready" id="daily-bonus-btn"><span class="ico">🎁</span>БОНУС +100 💰</button>
-            <a href="statustuka.html" class="bnav-item"><span class="ico">📈</span>РЕКОРДИ</a>
-            <a href="trening.html" class="bnav-item"><span class="ico">🎯</span>МІШЕНІ</a>
+            </button>
+            <a href="statustuka.html" class="nav-card rank-card">
+                <div class="nav-icon">🏆</div>
+                <div class="nav-text">
+                    <span class="nav-title">РЕЙТИНГ</span>
+                    <span class="nav-sub">Топ та виклики</span>
+                </div>
+            </a>
+            <a href="shop.html" class="nav-card shop-card">
+                <div class="nav-icon">👕</div>
+                <div class="nav-text">
+                    <span class="nav-title">ГАРДЕРОБ</span>
+                    <span class="nav-sub">Форма та бутси</span>
+                </div>
+            </a>
+            <button class="nav-card settings-card" id="settings-btn">
+                <div class="nav-icon">⚙️</div>
+                <div class="nav-text">
+                    <span class="nav-title">НАЛАШТУВАННЯ</span>
+                    <span class="nav-sub">Звук та графіка</span>
+                </div>
+            </button>
         </div>
     </div>
 
@@ -499,6 +382,16 @@
         </div>
     </div>
 
+    <div id="duels-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>⚔️ Мої дуелі</h3>
+                <button class="close-modal" id="close-duels-modal">✕</button>
+            </div>
+            <div id="duels-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+    </div>
+
     <script type="importmap">
         {
             "imports": {
@@ -506,21 +399,20 @@
             }
         }
     </script>
-/* ==================== КІНЕЦЬ ЧАСТИНИ 3 з 13 ==================== */
-/* ==================== ПОЧАТОК ЧАСТИНИ 4 з 13 ==================== */
+<!-- ==================== КІНЕЦЬ ЧАСТИНИ 3 з 13 ==================== -->
+<!-- ==================== ПОЧАТОК ЧАСТИНИ 4 з 13 ==================== -->
     <script type="module">
         import * as THREE from 'three';
         import { GLTFLoader } from './libs/GLTFLoader.js';
         import { DRACOLoader } from './libs/DRACOLoader.js';
         import { OrbitControls } from './libs/OrbitControls.js';
         import { CATALOG } from './shop-catalog.js';
+        import { fbRequest, respondToDuel } from './duel-api.js';
 
         if (localStorage.getItem('player_coins') === null) {
             localStorage.setItem('player_coins', '500');
         }
         document.getElementById('home-coins').innerText = `💰 ${localStorage.getItem('player_coins')}`;
-        const savedNum = localStorage.getItem('eq_number') || '10';
-        document.getElementById('profile-player-name').innerText = `Гравець #${savedNum}`;
 
         class StadiumChantAudio {
             constructor() {
@@ -625,7 +517,7 @@
                 stadiumAudio.ctx.resume();
             }
         }, { once: true });
-/* ==================== КІНЕЦЬ ЧАСТИНИ 4 з 13 ==================== */
+// ==================== КІНЕЦЬ ЧАСТИНИ 4 з 13 ====================
 /* ==================== ПОЧАТОК ЧАСТИНИ 5 з 13 ==================== */
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
@@ -1434,7 +1326,7 @@
 
             scene.add(playerModel);
 /* ==================== КІНЕЦЬ ЧАСТИНИ 11 з 13 ==================== */
-/* ==================== ПОЧАТОК ЧАСТИНИ 12 з 13 ==================== */
+// ==================== ПОЧАТОК ЧАСТИНИ 12 з 13 ====================
             loader.load(
                 './glove.glb?v=3',
                 (gloveGltf) => {
@@ -1463,22 +1355,6 @@
 
         document.getElementById('start-btn').addEventListener('click', () => {
             window.location.href = 'game.html';
-        });
-
-        const bonusBtn = document.getElementById('daily-bonus-btn');
-        const todayKey = new Date().toDateString();
-        if (localStorage.getItem('daily_bonus_date') === todayKey) {
-            bonusBtn.innerHTML = '<span class="ico">✅</span>БОНУС ОТРИМАНО';
-            bonusBtn.classList.remove('bonus-ready');
-        }
-        bonusBtn.addEventListener('click', () => {
-            if (localStorage.getItem('daily_bonus_date') === todayKey) return;
-            localStorage.setItem('daily_bonus_date', todayKey);
-            const curCoins = Number(localStorage.getItem('player_coins') || 500) + 100;
-            localStorage.setItem('player_coins', String(curCoins));
-            document.getElementById('home-coins').innerText = `💰 ${curCoins}`;
-            bonusBtn.innerHTML = '<span class="ico">✅</span>+100 💰 ОТРИМАНО!';
-            bonusBtn.classList.remove('bonus-ready');
         });
 
         const settingsModal = document.getElementById('settings-modal');
@@ -1521,13 +1397,131 @@
         settingsModal.addEventListener('click', (e) => {
             if (e.target === settingsModal) settingsModal.classList.remove('open');
         });
+        const myPlayerId = localStorage.getItem('tg_player_id');
+        const duelsModal = document.getElementById('duels-modal');
+        const duelsListEl = document.getElementById('duels-list-container');
+        const duelsBadge = document.getElementById('duels-count-badge');
+
+        async function loadAndProcessDuels() {
+            if (!myPlayerId) return;
+            const rawDuels = await fbRequest('GET', '/duels.json').catch(() => null);
+            if (!rawDuels) return;
+
+            const now = Date.now();
+            let activeAlerts = 0;
+            duelsListEl.innerHTML = '';
+
+            for (const duel of Object.values(rawDuels)) {
+                const isChallenger = duel.challenger && duel.challenger.id === myPlayerId;
+                const isOpponent = duel.opponent && duel.opponent.id === myPlayerId;
+                if (!isChallenger && !isOpponent) continue;
+
+                // Повернення монет, якщо минуло 12 годин без відповіді або виклик відхилено
+                if ((duel.status === 'pending' && now > duel.expiresAt) || duel.status === 'declined') {
+                    if (isChallenger && !duel.refunded) {
+                        const c = Number(localStorage.getItem('player_coins') || 0) + duel.bet;
+                        localStorage.setItem('player_coins', String(c));
+                        document.getElementById('home-coins').innerText = `💰 ${c}`;
+                        await fbRequest('PATCH', `/players/${myPlayerId}.json`, { coins: c });
+                        await fbRequest('PATCH', `/duels/${duel.id}.json`, {
+                            status: duel.status === 'declined' ? 'declined' : 'expired',
+                            refunded: true
+                        });
+                    }
+                    continue;
+                }
+
+                // Вхідний виклик (очікує відповіді)
+                if (duel.status === 'pending' && isOpponent) {
+                    activeAlerts++;
+                    const card = document.createElement('div');
+                    card.style.cssText = 'background:#1e293b; border:1px solid #f59e0b; border-radius:14px; padding:12px;';
+                    card.innerHTML = `
+                        <div style="font-weight:800; font-size:0.9rem; margin-bottom:4px;">🔥 Виклик від ${duel.challenger.name}</div>
+                        <div style="font-size:0.78rem; color:#facc15; margin-bottom:10px;">Ставка: ${duel.bet} 💰 (Виграш: ${Math.floor(duel.bet * 2 * 0.9)} 💰)</div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="acc-btn" style="flex:1; padding:8px; border-radius:10px; border:none; background:#22c55e; color:#fff; font-weight:800; cursor:pointer;">✅ Прийняти</button>
+                            <button class="dec-btn" style="flex:1; padding:8px; border-radius:10px; border:none; background:#ef4444; color:#fff; font-weight:800; cursor:pointer;">✕ Відхилити</button>
+                        </div>
+                    `;
+                    card.querySelector('.acc-btn').onclick = async () => {
+                        if (!confirm(`Підтвердити участь у дуелі?\nЗ вашого балансу спишеться ${duel.bet} 💰.`)) return;
+                        let coins = Number(localStorage.getItem('player_coins') || 0);
+                        try {
+                            await respondToDuel(duel, true, coins);
+                            coins -= duel.bet;
+                            localStorage.setItem('player_coins', String(coins));
+                            await fbRequest('PATCH', `/players/${myPlayerId}.json`, { coins });
+                            window.location.href = `duel.html?id=${duel.id}`;
+                        } catch (err) {
+                            alert('❌ ' + err.message);
+                        }
+                    };
+                    card.querySelector('.dec-btn').onclick = async () => {
+                        await respondToDuel(duel, false, 0);
+                        loadAndProcessDuels();
+                    };
+                    duelsListEl.appendChild(card);
+                }
+
+                // Активна або завершена дуель
+                if (duel.status === 'active' || duel.status === 'finished') {
+                    const mySide = isChallenger ? duel.challenger : duel.opponent;
+                    const enemySide = isChallenger ? duel.opponent : duel.challenger;
+                    if (!mySide.played || (duel.status === 'finished' && !(duel.rewardClaimed && duel.rewardClaimed[myPlayerId]))) {
+                        activeAlerts++;
+                    }
+
+                    const card = document.createElement('div');
+                    card.style.cssText = 'background:#1e293b; border:1px solid #38bdf8; border-radius:14px; padding:12px;';
+                    const statusText = duel.status === 'finished'
+                        ? `🏁 Завершено (${mySide.score} : ${enemySide.score})`
+                        : (mySide.played ? `⏳ Чекаємо на ${enemySide.name}` : `🎯 Твій хід (15 ударів)`);
+
+                    card.innerHTML = `
+                        <div style="font-weight:800; font-size:0.9rem;">⚔️ Проти ${enemySide.name}</div>
+                        <div style="font-size:0.78rem; color:#94a3b8; margin:4px 0 8px;">${statusText} • Банк: ${duel.bet * 2} 💰</div>
+                        <button style="width:100%; padding:9px; border-radius:10px; border:none; background:#0284c7; color:#fff; font-weight:800; cursor:pointer;">
+                            ${duel.status === 'finished' ? '📊 Глянути результат' : (mySide.played ? '👁️ Статус дуелі' : '⚽ Пробити 15 ударів')}
+                        </button>
+                    `;
+                    card.querySelector('button').onclick = () => {
+                        window.location.href = `duel.html?id=${duel.id}`;
+                    };
+                    duelsListEl.appendChild(card);
+                }
+            }
+
+            if (!duelsListEl.children.length) {
+                duelsListEl.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:16px; font-size:0.85rem;">Поки немає активних дуелей. Виклич когось у рейтингу!</div>';
+            }
+
+            if (activeAlerts > 0) {
+                duelsBadge.style.display = 'inline-block';
+                duelsBadge.textContent = activeAlerts;
+            } else {
+                duelsBadge.style.display = 'none';
+            }
+        }
+
+        document.getElementById('duels-btn').addEventListener('click', () => {
+            duelsModal.classList.add('open');
+            loadAndProcessDuels();
+        });
+        document.getElementById('close-duels-modal').addEventListener('click', () => {
+            duelsModal.classList.remove('open');
+        });
+        duelsModal.addEventListener('click', (e) => {
+            if (e.target === duelsModal) duelsModal.classList.remove('open');
+        });
+        loadAndProcessDuels();
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
-/* ==================== КІНЕЦЬ ЧАСТИНИ 12 з 13 ==================== */
+// ==================== КІНЕЦЬ ЧАСТИНИ 12 з 13 ====================
 /* ==================== ПОЧАТОК ЧАСТИНИ 13А ==================== */
         let lastTime = performance.now();
         const worldAxisX = new THREE.Vector3(1, 0, 0);
