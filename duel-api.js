@@ -1,7 +1,9 @@
 const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
 export const FIREBASE_DB_URL = ['https:/', DB_HOST].join('/');
 
-const BOT_WEBHOOK_URL = ['https:/', 'penalty-bot.steisi-ru8.workers.dev'].join('/');
+const WORKER_NAME = 'penalty-bot';
+const WORKER_USER = 'steisi-ru8';
+const BOT_WEBHOOK_URL = 'https://' + WORKER_NAME + '.' + WORKER_USER + '.workers.dev';
 
 export function fbRequest(method, path, bodyObj = null) {
     return new Promise((resolve, reject) => {
