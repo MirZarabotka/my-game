@@ -31,10 +31,7 @@ export async function sendBotNotification(eventType, targetPlayerId, payload = {
     const rawId = String(targetPlayerId || '');
     const tgChatId = rawId.replace(/^tg_/, '').trim();
 
-    if (!tgChatId || tgChatId.startsWith('web_')) {
-        alert('⚠️ Сповіщення не надіслано: у гравця ID = "' + rawId + '" (гравець заходив з браузера, а не з бота).');
-        return;
-    }
+    if (!tgChatId || tgChatId.startsWith('web_')) return;
 
     const notifId = `notif_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
     await fbRequest('PUT', `/notifications/${notifId}.json`, {
@@ -47,17 +44,11 @@ export async function sendBotNotification(eventType, targetPlayerId, payload = {
     }).catch(() => {});
 
     if (BOT_WEBHOOK_URL) {
-        try {
-            const res = await fetch(BOT_WEBHOOK_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ type: eventType, chatId: tgChatId, ...payload })
-            });
-            const rawText = await res.text();
-            alert('📡 Відповідь воркера (chatId=' + tgChatId + '): ' + rawText);
-        } catch (err) {
-            alert('❌ Помилка запиту до воркера: ' + err.message);
-        }
+        await fetch(BOT_WEBHOOK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: eventType, chatId: tgChatId, ...payload })
+        }).catch(() => {});
     }
 }
 
