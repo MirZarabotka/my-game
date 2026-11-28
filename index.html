@@ -272,13 +272,13 @@
         </div>
 
         <div class="menu-actions">
-            <button class="nav-card play-card" id="start-btn">
-                <div class="nav-icon">⚽</div>
+            <a href="trening.html" class="nav-card play-card">
+                <div class="nav-icon">🎯</div>
                 <div class="nav-text">
-                    <span class="nav-title">ГРАТИ</span>
-                    <span class="nav-sub">Серія пенальті</span>
+                    <span class="nav-title">ТРЕНУВАННЯ</span>
+                    <span class="nav-sub">Удари по мішенях</span>
                 </div>
-            </button>
+            </a>
             <a href="duel.html" class="nav-card duel-card">
                 <div class="nav-icon">⚔️</div>
                 <div class="nav-text">
@@ -1290,10 +1290,6 @@
             hideLoader();
         });
 
-        document.getElementById('start-btn').addEventListener('click', () => {
-            window.location.href = 'game.html';
-        });
-
         const settingsModal = document.getElementById('settings-modal');
         const quickSoundBtn = document.getElementById('quick-sound-btn');
         const toggleSoundBtn = document.getElementById('toggle-crowd-sound');
@@ -1364,35 +1360,40 @@
             return localStorage.getItem('tg_player_id') || '';
         }
 
-        const myPlayerId = resolveMyTelegramId();
         const duelsBadge = document.getElementById('duels-count-badge');
 
         async function updateDuelsCounterOnly() {
-            if (!myPlayerId) return;
+            const currentId = resolveMyTelegramId();
+            if (!currentId || !duelsBadge) return;
 
-            const playerProfile = await fbRequest('GET', `/players/${myPlayerId}.json`).catch(() => null);
+            const playerProfile = await fbRequest('GET', `/players/${currentId}.json`).catch(() => null);
             if (playerProfile && typeof playerProfile.coins === 'number') {
                 localStorage.setItem('player_coins', String(playerProfile.coins));
-                document.getElementById('home-coins').innerText = `💰 ${playerProfile.coins}`;
+                const coinsEl = document.getElementById('home-coins');
+                if (coinsEl) coinsEl.innerText = `💰 ${playerProfile.coins}`;
             }
 
             const rawDuels = await fbRequest('GET', '/duels.json').catch(() => null);
-            if (!rawDuels) return;
+            if (!rawDuels) {
+                duelsBadge.style.display = 'none';
+                return;
+            }
 
             const now = Date.now();
             let activeAlerts = 0;
 
             for (const duel of Object.values(rawDuels)) {
-                const isChallenger = duel.challenger && duel.challenger.id === myPlayerId;
-                const isOpponent = duel.opponent && duel.opponent.id === myPlayerId;
+                const isChallenger = duel.challenger && duel.challenger.id === currentId;
+                const isOpponent = duel.opponent && duel.opponent.id === currentId;
                 if (!isChallenger && !isOpponent) continue;
 
                 if ((duel.status === 'pending' && now > duel.expiresAt) || duel.status === 'declined') {
                     if (isChallenger && !duel.refunded) {
                         const c = Number(localStorage.getItem('player_coins') || 0) + duel.bet;
                         localStorage.setItem('player_coins', String(c));
-                        document.getElementById('home-coins').innerText = `💰 ${c}`;
-                        await fbRequest('PATCH', `/players/${myPlayerId}.json`, { coins: c });
+                        const coinsEl = document.getElementById('home-coins');
+                        if (coinsEl) coinsEl.innerText = `💰 ${c}`;
+                        await fbRequest('PATCH', `/players/${currentId}.json`, { coins: c });
                         await fbRequest('PATCH', `/duels/${duel.id}.json`, {
                             status: duel.status === 'declined' ? 'declined' : 'expired',
                             refunded: true
@@ -1411,13 +1412,17 @@
 
             if (activeAlerts > 0) {
                 duelsBadge.style.display = 'inline-block';
-                duelsBadge.textContent = activeAlerts;
+                duelsBadge.textContent = String(activeAlerts);
             } else {
                 duelsBadge.style.display = 'none';
             }
         }
 
         updateDuelsCounterOnly();
+        window.addEventListener('pageshow', updateDuelsCounterOnly);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') updateDuelsCounterOnly();
+        });
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
