@@ -85,21 +85,52 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        #duel-result-modal {
+        #match-lobby-modal, #duel-result-modal, #mini-stats-modal {
             position: fixed; inset: 0;
             background: rgba(4, 11, 23, 0.88); backdrop-filter: blur(12px);
             display: none; justify-content: center; align-items: center;
             z-index: 60; padding: 16px; pointer-events: auto;
         }
-        #duel-result-modal.active { display: flex; }
+        #match-lobby-modal.active, #duel-result-modal.active, #mini-stats-modal.active { display: flex; }
+        #mini-stats-modal { z-index: 75; background: rgba(2, 6, 23, 0.92); }
         .result-card {
-            width: 100%; max-width: 400px;
+            width: 100%; max-width: 410px;
             background: linear-gradient(170deg, #132744, #0b172a);
             border: 2px solid #f59e0b; border-radius: 26px;
-            padding: 22px; text-align: center;
+            padding: 20px; text-align: center;
             box-shadow: 0 24px 60px rgba(0,0,0,0.8);
         }
-        .res-title { font-size: 1.45rem; font-weight: 900; margin-bottom: 6px; }
+        .match-poster {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            margin: 14px 0;
+        }
+        .fighter-card {
+            flex: 1; background: rgba(15, 23, 42, 0.9);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 18px; padding: 12px 8px;
+            cursor: pointer; transition: transform 0.16s, border-color 0.16s;
+        }
+        .fighter-card:active { transform: scale(0.96); }
+        .fighter-card.enemy { border-color: rgba(244, 63, 94, 0.55); }
+        .fighter-avatar {
+            width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 8px;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 1.15rem; color: #fff;
+            border: 2px solid rgba(255,255,255,0.25);
+        }
+        .fighter-card.enemy .fighter-avatar { background: linear-gradient(135deg, #e11d48, #be123c); }
+        .fighter-name { font-size: 0.85rem; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .fighter-sub { font-size: 0.72rem; color: #38bdf8; margin-top: 4px; font-weight: 700; }
+        .fighter-tap-hint { font-size: 0.64rem; color: #94a3b8; margin-top: 5px; }
+        .vs-badge {
+            font-size: 1.25rem; font-weight: 900; color: #facc15;
+            background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.4);
+            width: 42px; height: 42px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+
+        .res-title { font-size: 1.38rem; font-weight: 900; margin-bottom: 6px; }
         .res-sub { font-size: 0.82rem; color: #94a3b8; margin-bottom: 14px; }
         .res-versus {
             display: flex; justify-content: space-around; align-items: center;
@@ -110,7 +141,7 @@
         .res-player { display: flex; flex-direction: column; gap: 4px; max-width: 120px; }
         .res-p-name { font-size: 0.82rem; font-weight: 800; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .res-p-score { font-size: 1.8rem; font-weight: 900; color: #38bdf8; }
-        .res-bank { font-size: 0.95rem; font-weight: 900; color: #facc15; margin-bottom: 16px; }
+        .res-bank { font-size: 0.95rem; font-weight: 900; color: #facc15; margin-bottom: 14px; }
         .res-actions { display: flex; flex-direction: column; gap: 9px; }
         .res-btn {
             width: 100%; padding: 12px; border-radius: 14px; border: none;
@@ -150,6 +181,56 @@
         <div class="bottom-hint" id="bottom-hint">👆 У тебе 15 ударів по мішенях. Покажи максимальну точність!</div>
     </div>
 
+    <div id="match-lobby-modal">
+        <div class="result-card">
+            <div class="res-title" style="color:#38bdf8;">⚔️ АРЕНА ДУЕЛІ</div>
+            <div class="res-sub" id="lobby-sub">Натисни на картку гравця, щоб глянути його статистику</div>
+
+            <div class="match-poster">
+                <div class="fighter-card" id="lobby-you-card">
+                    <div class="fighter-avatar" id="lobby-you-ava">ТИ</div>
+                    <div class="fighter-name" id="lobby-you-name">Ти</div>
+                    <div class="fighter-sub" id="lobby-you-prog">Удари: 0/15</div>
+                    <div class="fighter-tap-hint">📊 Інфо</div>
+                </div>
+
+                <div class="vs-badge">VS</div>
+
+                <div class="fighter-card enemy" id="lobby-enemy-card">
+                    <div class="fighter-avatar" id="lobby-enemy-ava">ВС</div>
+                    <div class="fighter-name" id="lobby-enemy-name">Суперник</div>
+                    <div class="fighter-sub" id="lobby-enemy-prog">Удари: 0/15</div>
+                    <div class="fighter-tap-hint">📊 Інфо</div>
+                </div>
+            </div>
+
+            <div class="res-bank" id="lobby-bank-info">Банк дуелі: 200 💰</div>
+
+            <div class="res-actions">
+                <button class="res-btn btn-rematch" id="btn-start-or-resume">⚽ ПОЧАТИ ДУЕЛЬ</button>
+                <a href="index.html" class="res-btn btn-other" style="background:#1e293b;">🏠 Повернутись у меню</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="mini-stats-modal">
+        <div class="result-card" style="border-color:#38bdf8; max-width:340px;">
+            <div class="res-title" id="ms-name" style="font-size:1.15rem;">Ім'я гравця</div>
+            <div class="res-sub" id="ms-joined">У грі з ...</div>
+            <div class="res-versus">
+                <div class="res-player">
+                    <span class="res-p-name">Баланс</span>
+                    <span class="res-p-score" id="ms-coins" style="font-size:1.25rem; color:#facc15;">💰 0</span>
+                </div>
+                <div class="res-player">
+                    <span class="res-p-name">Перемог</span>
+                    <span class="res-p-score" id="ms-wins" style="font-size:1.25rem; color:#4ade80;">0</span>
+                </div>
+            </div>
+            <button class="res-btn btn-replay" id="btn-close-ms">Закрити</button>
+        </div>
+    </div>
+
     <div id="duel-result-modal">
         <div class="result-card">
             <div class="res-title" id="res-title">⏳ ОЧІКУВАННЯ</div>
@@ -187,6 +268,7 @@
         }
     </script>
 <!-- ==================== КІНЕЦЬ ЧАСТИНИ 1 з 10 ==================== -->
+
 // ==================== ПОЧАТОК ЧАСТИНИ 2 з 10 ====================
     <script type="module">
         import * as THREE from 'three';
@@ -1297,6 +1379,37 @@
             return `${hrs} год ${mins} хв`;
         }
 
+        function getShortInitials(name) {
+            const clean = String(name || '').replace(/^@/, '').trim();
+            const words = clean.split(/\s+/).filter(Boolean);
+            if (words.length >= 2) return (words[0].slice(0, 1) + words[1].slice(0, 1)).toUpperCase();
+            return clean.slice(0, 2).toUpperCase() || '⚽';
+        }
+
+        async function openFighterStats(playerId, fallbackName) {
+            const msModal = document.getElementById('mini-stats-modal');
+            document.getElementById('ms-name').textContent = fallbackName;
+            document.getElementById('ms-joined').textContent = 'Завантаження профілю...';
+            document.getElementById('ms-coins').textContent = '⏳';
+            document.getElementById('ms-wins').textContent = '⏳';
+            msModal.classList.add('active');
+
+            const profile = await fbRequest('GET', `/players/${playerId}.json`).catch(() => null);
+            if (profile) {
+                document.getElementById('ms-name').textContent = profile.name || fallbackName;
+                document.getElementById('ms-joined').textContent = `У грі з ${profile.joinedAt || 'нещодавно'}`;
+                document.getElementById('ms-coins').textContent = `💰 ${profile.coins || 0}`;
+                document.getElementById('ms-wins').textContent = `${profile.wins || 0}`;
+            } else {
+                document.getElementById('ms-joined').textContent = 'Дані профілю недоступні';
+                document.getElementById('ms-coins').textContent = '💰 —';
+                document.getElementById('ms-wins').textContent = '0';
+            }
+        }
+        document.getElementById('btn-close-ms').addEventListener('click', () => {
+            document.getElementById('mini-stats-modal').classList.remove('active');
+        });
+
         async function showDuelResultModal(freshDuel) {
             duelSession.data = freshDuel;
             const me = freshDuel[duelSession.role];
@@ -1382,6 +1495,15 @@
 
             modal.classList.add('active');
         }
+        async function savePartialProgress() {
+            const isFinishedAll = duelSession.shotsLog.length >= duelSession.maxShots;
+            await fbRequest('PATCH', `/duels/${duelId}/${duelSession.role}.json`, {
+                played: isFinishedAll,
+                score: duelSession.score,
+                shots: duelSession.shotsLog
+            }).catch(() => {});
+        }
+
         async function finishMy15Shots() {
             setBanner('⏳ Зберігаємо твої 15 ударів...', 'goal');
             const myUpdate = {
@@ -1525,11 +1647,14 @@
                     pts: earnedPts
                 });
                 updateDuelHUD();
+
+                if (duelSession.shotsLog.length < duelSession.maxShots) {
+                    savePartialProgress();
+                }
             }
 
             setTimeout(resetForNextShot, duelSession.isReplayMode ? 1150 : 1550);
         }
-
         function playNextOpponentShot() {
             const enemy = duelSession.data[duelSession.enemyRole];
             const shots = enemy.shots || [];
@@ -1583,6 +1708,62 @@
             window.location.href = 'index.html';
         });
 
+        const homeBtnEl = document.querySelector('.home-btn');
+        if (homeBtnEl) {
+            homeBtnEl.addEventListener('click', (e) => {
+                if (shotState === 'runup' || shotState === 'flying') {
+                    e.preventDefault();
+                    alert('⏳ Дочекайся завершення удару, щоб результат зберігся!');
+                }
+            });
+        }
+
+        function openMatchLobby(data) {
+            const me = data[duelSession.role];
+            const enemy = data[duelSession.enemyRole];
+            const mySavedCount = Array.isArray(me.shots) ? me.shots.length : 0;
+            const enemySavedCount = Array.isArray(enemy.shots) ? enemy.shots.length : 0;
+
+            document.getElementById('lobby-you-ava').textContent = getShortInitials(me.name);
+            document.getElementById('lobby-you-name').textContent = me.name;
+            document.getElementById('lobby-you-prog').textContent = `Удари: ${mySavedCount}/15 (${me.score || 0} б.)`;
+
+            document.getElementById('lobby-enemy-ava').textContent = getShortInitials(enemy.name);
+            document.getElementById('lobby-enemy-name').textContent = enemy.name;
+            document.getElementById('lobby-enemy-prog').textContent = enemy.played
+                ? `Зіграв: ${enemy.score} б.`
+                : `Удари: ${enemySavedCount}/15`;
+
+            const totalBank = data.bet * 2;
+            const prize = Math.floor(totalBank * 0.90);
+            document.getElementById('lobby-bank-info').textContent = `Банк: ${totalBank} 💰 (Переможцю: ${prize} 💰)`;
+
+            const startBtn = document.getElementById('btn-start-or-resume');
+            if (mySavedCount > 0) {
+                startBtn.textContent = `▶️ ПРОДОВЖИТИ ДУЕЛЬ (${mySavedCount}/15)`;
+            } else {
+                startBtn.textContent = '⚽ ПОЧАТИ ДУЕЛЬ';
+            }
+
+            document.getElementById('lobby-you-card').onclick = () => openFighterStats(me.id, me.name);
+            document.getElementById('lobby-enemy-card').onclick = () => openFighterStats(enemy.id, enemy.name);
+
+            const lobbyModal = document.getElementById('match-lobby-modal');
+            lobbyModal.classList.add('active');
+
+            startBtn.onclick = () => {
+                lobbyModal.classList.remove('active');
+                shotState = 'ready';
+                updateDuelHUD();
+                spawnNewTarget();
+                if (mySavedCount > 0) {
+                    setBanner(`🔄 Продовжуємо! Удар ${mySavedCount + 1} з 15 (Балів: ${duelSession.score})`);
+                } else {
+                    setBanner('🎯 Удар 1 з 15 • Мішень: 1 бал | Яблучко: 2 бали');
+                }
+            };
+        }
+
         async function initDuelSession() {
             if (!duelId) {
                 alert('Помилка: не вказано ID дуелі.');
@@ -1605,14 +1786,19 @@
             const enemy = data[duelSession.enemyRole];
             vsLabelEl.textContent = `⚔️ Проти ${enemy.name} • Банк: ${data.bet * 2} 💰`;
 
-            if (me.played || data.status === 'finished') {
-                duelSession.score = me.score || 0;
+            const savedShots = Array.isArray(me.shots) ? me.shots : [];
+            duelSession.shotsLog = savedShots;
+            duelSession.shotIndex = savedShots.length;
+            duelSession.score = Number(me.score) || 0;
+
+            if (me.played || duelSession.shotIndex >= duelSession.maxShots || data.status === 'finished') {
                 duelSession.shotIndex = 15;
                 updateDuelHUD();
                 await showDuelResultModal(data);
             } else {
+                shotState = 'lobby';
                 updateDuelHUD();
-                spawnNewTarget();
+                openMatchLobby(data);
             }
         }
 // ==================== КІНЕЦЬ ЧАСТИНИ 9 з 10 ====================
