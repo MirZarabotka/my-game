@@ -159,7 +159,7 @@
             color: #94a3b8;
         }
 
-        #settings-modal, #duels-modal {
+        #settings-modal {
             position: fixed;
             inset: 0;
             background: rgba(2, 6, 23, 0.78);
@@ -171,7 +171,7 @@
             pointer-events: auto;
             padding: 20px;
         }
-        #settings-modal.open, #duels-modal.open { display: flex; }
+        #settings-modal.open { display: flex; }
         .modal-box {
             background: #0f172a;
             border: 1px solid rgba(255, 255, 255, 0.15);
@@ -179,8 +179,6 @@
             padding: 22px;
             width: 100%;
             max-width: 360px;
-            max-height: 82vh;
-            overflow-y: auto;
             box-shadow: 0 20px 50px rgba(0,0,0,0.65);
         }
 /* ==================== КІНЕЦЬ ЧАСТИНИ 2 з 13 ==================== */
@@ -281,13 +279,13 @@
                     <span class="nav-sub">Серія пенальті</span>
                 </div>
             </button>
-            <button class="nav-card duel-card" id="duels-btn">
+            <a href="duel.html" class="nav-card duel-card">
                 <div class="nav-icon">⚔️</div>
                 <div class="nav-text">
                     <span class="nav-title">ДУЕЛІ <span class="duel-badge" id="duels-count-badge">0</span></span>
                     <span class="nav-sub">Виклики 1 на 1</span>
                 </div>
-            </button>
+            </a>
             <a href="statustuka.html" class="nav-card rank-card">
                 <div class="nav-icon">🏆</div>
                 <div class="nav-text">
@@ -328,16 +326,6 @@
             <div class="setting-row">
                 <button class="toggle-btn active" id="toggle-shadows">✨ Тіні та деталізація: ВИСОКА</button>
             </div>
-        </div>
-    </div>
-
-    <div id="duels-modal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3>⚔️ Мої дуелі</h3>
-                <button class="close-modal" id="close-duels-modal">✕</button>
-            </div>
-            <div id="duels-list-container" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
     </div>
 
@@ -1377,11 +1365,9 @@
         }
 
         const myPlayerId = resolveMyTelegramId();
-        const duelsModal = document.getElementById('duels-modal');
-        const duelsListEl = document.getElementById('duels-list-container');
         const duelsBadge = document.getElementById('duels-count-badge');
 
-        async function loadAndProcessDuels() {
+        async function updateDuelsCounterOnly() {
             if (!myPlayerId) return;
 
             const playerProfile = await fbRequest('GET', `/players/${myPlayerId}.json`).catch(() => null);
@@ -1395,7 +1381,6 @@
 
             const now = Date.now();
             let activeAlerts = 0;
-            duelsListEl.innerHTML = '';
 
             for (const duel of Object.values(rawDuels)) {
                 const isChallenger = duel.challenger && duel.challenger.id === myPlayerId;
@@ -1418,66 +1403,10 @@
 
                 if (duel.status === 'pending' && isOpponent) {
                     activeAlerts++;
-                    const card = document.createElement('div');
-                    card.style.cssText = 'background:#1e293b; border:1px solid #f59e0b; border-radius:14px; padding:12px;';
-                    card.innerHTML = `
-                        <div style="font-weight:800; font-size:0.9rem; margin-bottom:4px;">🔥 Виклик від ${duel.challenger.name}</div>
-                        <div style="font-size:0.78rem; color:#facc15; margin-bottom:10px;">Ставка: ${duel.bet} 💰 (Виграш: ${Math.floor(duel.bet * 2 * 0.9)} 💰)</div>
-                        <div style="display:flex; gap:8px;">
-                            <button class="acc-btn" style="flex:1; padding:8px; border-radius:10px; border:none; background:#22c55e; color:#fff; font-weight:800; cursor:pointer;">✅ Прийняти</button>
-                            <button class="dec-btn" style="flex:1; padding:8px; border-radius:10px; border:none; background:#ef4444; color:#fff; font-weight:800; cursor:pointer;">✕ Відхилити</button>
-                        </div>
-                    `;
-                    card.querySelector('.acc-btn').onclick = async () => {
-                        if (!confirm(`Підтвердити участь у дуелі?\nЗ вашого балансу спишеться ${duel.bet} 💰.`)) return;
-                        let coins = Number(localStorage.getItem('player_coins') || 0);
-                        try {
-                            await respondToDuel(duel, true, coins);
-                            coins -= duel.bet;
-                            localStorage.setItem('player_coins', String(coins));
-                            await fbRequest('PATCH', `/players/${myPlayerId}.json`, { coins });
-                            window.location.href = `duel.html?id=${duel.id}`;
-                        } catch (err) {
-                            alert('❌ ' + err.message);
-                        }
-                    };
-                    card.querySelector('.dec-btn').onclick = async () => {
-                        await respondToDuel(duel, false, 0);
-                        loadAndProcessDuels();
-                    };
-                    duelsListEl.appendChild(card);
-                }
-
-                if (duel.status === 'active' || duel.status === 'finished') {
+                } else if (duel.status === 'active') {
                     const mySide = isChallenger ? duel.challenger : duel.opponent;
-                    const enemySide = isChallenger ? duel.opponent : duel.challenger;
-
-                    if (duel.status === 'active' && !mySide.played) {
-                        activeAlerts++;
-                    }
-
-                    const card = document.createElement('div');
-                    card.style.cssText = 'background:#1e293b; border:1px solid #38bdf8; border-radius:14px; padding:12px;';
-                    const statusText = duel.status === 'finished'
-                        ? `🏁 Завершено (${mySide.score} : ${enemySide.score})`
-                        : (mySide.played ? `⏳ Чекаємо на ${enemySide.name}` : `🎯 Твій хід (15 ударів)`);
-
-                    card.innerHTML = `
-                        <div style="font-weight:800; font-size:0.9rem;">⚔️ Проти ${enemySide.name}</div>
-                        <div style="font-size:0.78rem; color:#94a3b8; margin:4px 0 8px;">${statusText} • Банк: ${duel.bet * 2} 💰</div>
-                        <button style="width:100%; padding:9px; border-radius:10px; border:none; background:#0284c7; color:#fff; font-weight:800; cursor:pointer;">
-                            ${duel.status === 'finished' ? '📊 Глянути результат' : (mySide.played ? '👁️ Статус дуелі' : '⚽ Пробити 15 ударів')}
-                        </button>
-                    `;
-                    card.querySelector('button').onclick = () => {
-                        window.location.href = `duel.html?id=${duel.id}`;
-                    };
-                    duelsListEl.appendChild(card);
+                    if (mySide && !mySide.played) activeAlerts++;
                 }
-            }
-
-            if (!duelsListEl.children.length) {
-                duelsListEl.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:16px; font-size:0.85rem;">Поки немає активних дуелей. Виклич когось у рейтингу!</div>';
             }
 
             if (activeAlerts > 0) {
@@ -1488,17 +1417,7 @@
             }
         }
 
-        document.getElementById('duels-btn').addEventListener('click', () => {
-            duelsModal.classList.add('open');
-            loadAndProcessDuels();
-        });
-        document.getElementById('close-duels-modal').addEventListener('click', () => {
-            duelsModal.classList.remove('open');
-        });
-        duelsModal.addEventListener('click', (e) => {
-            if (e.target === duelsModal) duelsModal.classList.remove('open');
-        });
-        loadAndProcessDuels();
+        updateDuelsCounterOnly();
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
