@@ -85,13 +85,13 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        #match-lobby-modal, #duel-result-modal, #mini-stats-modal {
+        #duels-hub-modal, #match-lobby-modal, #duel-result-modal, #mini-stats-modal {
             position: fixed; inset: 0;
             background: rgba(4, 11, 23, 0.88); backdrop-filter: blur(12px);
             display: none; justify-content: center; align-items: center;
             z-index: 60; padding: 16px; pointer-events: auto;
         }
-        #match-lobby-modal.active, #duel-result-modal.active, #mini-stats-modal.active { display: flex; }
+        #duels-hub-modal.active, #match-lobby-modal.active, #duel-result-modal.active, #mini-stats-modal.active { display: flex; }
         #mini-stats-modal { z-index: 75; background: rgba(2, 6, 23, 0.92); }
         .result-card {
             width: 100%; max-width: 410px;
@@ -99,6 +99,22 @@
             border: 2px solid #f59e0b; border-radius: 26px;
             padding: 20px; text-align: center;
             box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+            max-height: 88vh; display: flex; flex-direction: column;
+        }
+        .hub-tabs {
+            display: flex; gap: 6px; margin: 12px 0;
+            background: rgba(15, 23, 42, 0.85); padding: 5px; border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .hub-tab {
+            flex: 1; padding: 8px 4px; border-radius: 10px; border: none;
+            background: transparent; color: #94a3b8; font-weight: 800; font-size: 0.78rem;
+            cursor: pointer; transition: 0.2s;
+        }
+        .hub-tab.active { background: #0284c7; color: #fff; }
+        .hub-list {
+            flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+            padding-right: 2px; text-align: left;
         }
         .match-poster {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -142,11 +158,11 @@
         .res-p-name { font-size: 0.82rem; font-weight: 800; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .res-p-score { font-size: 1.8rem; font-weight: 900; color: #38bdf8; }
         .res-bank { font-size: 0.95rem; font-weight: 900; color: #facc15; margin-bottom: 14px; }
-        .res-actions { display: flex; flex-direction: column; gap: 9px; }
+        .res-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
         .res-btn {
             width: 100%; padding: 12px; border-radius: 14px; border: none;
             font-weight: 900; font-size: 0.92rem; cursor: pointer; text-decoration: none;
-            display: inline-block;
+            display: inline-block; text-align: center;
         }
         .btn-replay { background: #0284c7; color: #fff; }
         .btn-rematch { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
@@ -181,6 +197,22 @@
         <div class="bottom-hint" id="bottom-hint">👆 У тебе 15 ударів по мішенях. Покажи максимальну точність!</div>
     </div>
 
+    <div id="duels-hub-modal">
+        <div class="result-card">
+            <div class="res-title" style="color:#38bdf8; margin-bottom:2px;">⚔️ МОЇ ДУЕЛІ</div>
+            <div class="hub-tabs">
+                <button class="hub-tab active" data-tab="pending" id="tab-pending">🔥 Прийняти (0)</button>
+                <button class="hub-tab" data-tab="active" id="tab-active">⚔️ Активні (0)</button>
+                <button class="hub-tab" data-tab="finished" id="tab-finished">🏁 Завершені (0)</button>
+            </div>
+            <div class="hub-list" id="hub-list-container"></div>
+            <div class="res-actions">
+                <a href="statustuka.html" class="res-btn btn-rematch">➕ Викликати гравця з рейтингу</a>
+                <a href="index.html" class="res-btn btn-other" style="background:#1e293b;">🏠 На головну</a>
+            </div>
+        </div>
+    </div>
+
     <div id="match-lobby-modal">
         <div class="result-card">
             <div class="res-title" style="color:#38bdf8;">⚔️ АРЕНА ДУЕЛІ</div>
@@ -208,7 +240,7 @@
 
             <div class="res-actions">
                 <button class="res-btn btn-rematch" id="btn-start-or-resume">⚽ ПОЧАТИ ДУЕЛЬ</button>
-                <a href="index.html" class="res-btn btn-other" style="background:#1e293b;">🏠 Повернутись у меню</a>
+                <a href="duel.html" class="res-btn btn-other" style="background:#1e293b;">📋 До списку дуелей</a>
             </div>
         </div>
     </div>
@@ -254,7 +286,7 @@
                 <button class="res-btn btn-replay" id="btn-watch-replay" style="display:none;">👁️ Подивитись як зіграв суперник</button>
                 <button class="res-btn btn-replay" id="btn-refresh-duel" style="display:none;">🔄 Оновити статус суперника</button>
                 <button class="res-btn btn-rematch" id="btn-rematch-duel" style="display:none;">⚔️ Реванш</button>
-                <a href="statustuka.html" class="res-btn btn-other">🔍 Шукати другого суперника</a>
+                <a href="duel.html" class="res-btn btn-other">📋 До списку дуелей</a>
                 <a href="index.html" class="res-btn btn-other" style="background:#1e293b;">🏠 На головну</a>
             </div>
         </div>
@@ -268,14 +300,13 @@
         }
     </script>
 <!-- ==================== КІНЕЦЬ ЧАСТИНИ 1 з 10 ==================== -->
-
 // ==================== ПОЧАТОК ЧАСТИНИ 2 з 10 ====================
     <script type="module">
         import * as THREE from 'three';
         import { GLTFLoader } from './libs/GLTFLoader.js';
         import { DRACOLoader } from './libs/DRACOLoader.js';
         import { CATALOG } from './shop-catalog.js';
-        import { fbRequest, sendBotNotification, createDuelChallenge } from './duel-api.js';
+        import { fbRequest, sendBotNotification, createDuelChallenge, respondToDuel } from './duel-api.js';
 
         if (localStorage.getItem('player_coins') === null) {
             localStorage.setItem('player_coins', '500');
@@ -297,7 +328,7 @@
 
         const duelSession = {
             data: null,
-            role: 'challenger', // 'challenger' | 'opponent'
+            role: 'challenger',
             enemyRole: 'opponent',
             shotIndex: 0,
             maxShots: 15,
@@ -1705,7 +1736,7 @@
 
             await createDuelChallenge(d[duelSession.role], d[duelSession.enemyRole], d.bet);
             alert('⚔️ Виклик на реванш надіслано! Очікуємо відповідь 12 годин.');
-            window.location.href = 'index.html';
+            window.location.href = 'duel.html';
         });
 
         const homeBtnEl = document.querySelector('.home-btn');
@@ -1763,18 +1794,147 @@
                 }
             };
         }
+        let currentHubTab = 'pending';
+        let cachedGroupedDuels = { pending: [], active: [], finished: [] };
+
+        function renderHubTab(tabName) {
+            currentHubTab = tabName;
+            document.querySelectorAll('.hub-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+
+            const listEl = document.getElementById('hub-list-container');
+            listEl.innerHTML = '';
+            const items = cachedGroupedDuels[tabName] || [];
+
+            if (!items.length) {
+                const emptyText = tabName === 'pending'
+                    ? 'Немає нових викликів, які чекають на прийняття.'
+                    : (tabName === 'active' ? 'Немає активних дуелей. Виклич когось у рейтингу!' : 'Історія завершених дуелей поки порожня.');
+                listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:24px 10px; font-size:0.85rem;">${emptyText}</div>`;
+                return;
+            }
+
+            items.forEach((duel) => {
+                const isChallenger = duel.challenger.id === myId;
+                const mySide = isChallenger ? duel.challenger : duel.opponent;
+                const enemySide = isChallenger ? duel.opponent : duel.challenger;
+                const card = document.createElement('div');
+                card.style.cssText = 'background:#1e293b; border:1px solid rgba(56,189,248,0.35); border-radius:14px; padding:12px;';
+
+                if (tabName === 'pending') {
+                    card.style.borderColor = '#f59e0b';
+                    card.innerHTML = `
+                        <div style="font-weight:800; font-size:0.9rem; margin-bottom:4px;">🔥 Виклик від ${duel.challenger.name}</div>
+                        <div style="font-size:0.78rem; color:#facc15; margin-bottom:10px;">Ставка: ${duel.bet} 💰 (Приз: ${Math.floor(duel.bet * 2 * 0.9)} 💰)</div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="acc-btn" style="flex:1; padding:8px; border-radius:10px; border:none; background:#22c55e; color:#fff; font-weight:800; cursor:pointer;">✅ Прийняти</button>
+                            <button class="dec-btn" style="flex:1; padding:8px; border-radius:10px; border:none; background:#ef4444; color:#fff; font-weight:800; cursor:pointer;">✕ Відхилити</button>
+                        </div>
+                    `;
+                    card.querySelector('.acc-btn').onclick = async () => {
+                        if (!confirm(`Підтвердити участь у дуелі?\nЗ вашого балансу спишеться ${duel.bet} 💰.`)) return;
+                        try {
+                            await respondToDuel(duel, true, coins);
+                            coins -= duel.bet;
+                            localStorage.setItem('player_coins', String(coins));
+                            await fbRequest('PATCH', `/players/${myId}.json`, { coins });
+                            window.location.href = `duel.html?id=${duel.id}`;
+                        } catch (err) {
+                            alert('❌ ' + err.message);
+                        }
+                    };
+                    card.querySelector('.dec-btn').onclick = async () => {
+                        await respondToDuel(duel, false, 0);
+                        openDuelsHub();
+                    };
+                } else {
+                    const playedCnt = Array.isArray(mySide.shots) ? mySide.shots.length : 0;
+                    const statusText = duel.status === 'finished'
+                        ? `🏁 Рахунок: ${mySide.score} : ${enemySide.score}`
+                        : (mySide.played ? `⏳ Чекаємо на ${enemySide.name}` : (playedCnt > 0 ? `▶️ Продовжити (${playedCnt}/15)` : `🎯 Нова дуель (0/15)`));
+                    const btnText = duel.status === 'finished'
+                        ? '📊 Глянути результат'
+                        : (mySide.played ? '👁️ Статус дуелі' : (playedCnt > 0 ? '▶️ Продовжити дуель' : '⚽ Почати дуель'));
+
+                    card.innerHTML = `
+                        <div style="font-weight:800; font-size:0.9rem;">⚔️ Проти ${enemySide.name}</div>
+                        <div style="font-size:0.78rem; color:#94a3b8; margin:4px 0 8px;">${statusText} • Банк: ${duel.bet * 2} 💰</div>
+                        <button style="width:100%; padding:9px; border-radius:10px; border:none; background:#0284c7; color:#fff; font-weight:800; cursor:pointer;">${btnText}</button>
+                    `;
+                    card.querySelector('button').onclick = () => {
+                        window.location.href = `duel.html?id=${duel.id}`;
+                    };
+                }
+                listEl.appendChild(card);
+            });
+        }
+
+        document.querySelectorAll('.hub-tab').forEach(btn => {
+            btn.addEventListener('click', () => renderHubTab(btn.dataset.tab));
+        });
+
+        async function openDuelsHub() {
+            shotState = 'lobby';
+            document.getElementById('duels-hub-modal').classList.add('active');
+            const listEl = document.getElementById('hub-list-container');
+            listEl.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:20px;">⏳ Завантаження дуелей...</div>';
+
+            const rawDuels = await fbRequest('GET', '/duels.json').catch(() => null);
+            const now = Date.now();
+            const grouped = { pending: [], active: [], finished: [] };
+
+            if (rawDuels) {
+                const sorted = Object.values(rawDuels).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                for (const duel of sorted) {
+                    const isChallenger = duel.challenger && duel.challenger.id === myId;
+                    const isOpponent = duel.opponent && duel.opponent.id === myId;
+                    if (!isChallenger && !isOpponent) continue;
+
+                    if ((duel.status === 'pending' && now > duel.expiresAt) || duel.status === 'declined') {
+                        if (isChallenger && !duel.refunded) {
+                            coins += duel.bet;
+                            localStorage.setItem('player_coins', String(coins));
+                            coinsEl.textContent = `💰 ${coins}`;
+                            await fbRequest('PATCH', `/players/${myId}.json`, { coins });
+                            await fbRequest('PATCH', `/duels/${duel.id}.json`, {
+                                status: duel.status === 'declined' ? 'declined' : 'expired',
+                                refunded: true
+                            });
+                        }
+                        continue;
+                    }
+
+                    if (duel.status === 'pending' && isOpponent) {
+                        grouped.pending.push(duel);
+                    } else if (duel.status === 'active') {
+                        grouped.active.push(duel);
+                    } else if (duel.status === 'finished') {
+                        grouped.finished.push(duel);
+                    }
+                }
+            }
+
+            cachedGroupedDuels = grouped;
+            document.getElementById('tab-pending').textContent = `🔥 Прийняти (${grouped.pending.length})`;
+            document.getElementById('tab-active').textContent = `⚔️ Активні (${grouped.active.length})`;
+            document.getElementById('tab-finished').textContent = `🏁 Завершені (${grouped.finished.length})`;
+
+            const defaultTab = grouped.pending.length > 0 ? 'pending' : (grouped.active.length > 0 ? 'active' : 'finished');
+            renderHubTab(defaultTab);
+        }
 
         async function initDuelSession() {
             if (!duelId) {
-                alert('Помилка: не вказано ID дуелі.');
-                window.location.href = 'index.html';
+                await openDuelsHub();
                 return;
             }
 
             const data = await fbRequest('GET', `/duels/${duelId}.json`).catch(() => null);
             if (!data) {
                 alert('Дуель не знайдена в базі.');
-                window.location.href = 'index.html';
+                window.location.href = 'duel.html';
                 return;
             }
 
