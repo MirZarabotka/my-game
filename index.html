@@ -1451,7 +1451,8 @@
                 if (duel.status === 'active' || duel.status === 'finished') {
                     const mySide = isChallenger ? duel.challenger : duel.opponent;
                     const enemySide = isChallenger ? duel.opponent : duel.challenger;
-                    if (!mySide.played || (duel.status === 'finished' && !(duel.rewardClaimed && duel.rewardClaimed[myPlayerId]))) {
+
+                    if (duel.status === 'active' && !mySide.played) {
                         activeAlerts++;
                     }
 
