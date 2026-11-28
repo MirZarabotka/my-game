@@ -1358,6 +1358,21 @@
                     return id;
                 }
             }
+            try {
+                const raw = (window.location.hash || window.location.search || '').replace(/^[#?]/, '');
+                const webAppData = new URLSearchParams(raw).get('tgWebAppData');
+                if (webAppData) {
+                    const userJson = new URLSearchParams(webAppData).get('user');
+                    if (userJson) {
+                        const parsed = JSON.parse(userJson);
+                        if (parsed && parsed.id) {
+                            const id = 'tg_' + String(parsed.id);
+                            localStorage.setItem('tg_player_id', id);
+                            return id;
+                        }
+                    }
+                }
+            } catch (e) {}
             return localStorage.getItem('tg_player_id') || '';
         }
 
