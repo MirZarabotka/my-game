@@ -154,7 +154,7 @@
         .profile-header span { font-size: 0.78rem; color: #38bdf8; font-weight: 700; }
 
         .viewer-wrap {
-            width: 100%; height: 270px;
+            width: 100%; height: 250px;
             margin: 12px 0;
             border-radius: 20px;
             background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.22), rgba(7, 19, 38, 0.92) 75%);
@@ -182,25 +182,41 @@
         .stat-val.gold { color: #facc15; }
         .stat-val.green { color: #4ade80; }
         .stat-lbl { font-size: 0.68rem; color: #94a3b8; margin-top: 3px; font-weight: 700; }
+
+        .duel-challenge-box {
+            margin-top: 14px;
+            display: none;
+        }
+        .open-bet-btn {
+            width: 100%; padding: 12px; border-radius: 14px; border: none;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff; font-weight: 900; font-size: 0.95rem; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+        }
+        .bet-selector {
+            display: none;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1.5px solid #f59e0b; border-radius: 16px;
+            padding: 12px; margin-top: 8px; text-align: center;
+        }
+        .bet-title {
+            font-size: 0.84rem; font-weight: 800; color: #fbbf24; margin-bottom: 8px;
+        }
+        .bet-slider {
+            width: 100%; accent-color: #f59e0b; margin-bottom: 10px; cursor: pointer;
+        }
+        .bet-actions {
+            display: flex; gap: 8px;
+        }
+        .btn-confirm-duel {
+            flex: 1; padding: 10px; border-radius: 12px; border: none;
+            background: #22c55e; color: #fff; font-weight: 900; cursor: pointer;
+        }
+        .btn-cancel-duel {
+            flex: 1; padding: 10px; border-radius: 12px; border: none;
+            background: #334155; color: #cbd5e1; font-weight: 800; cursor: pointer;
+        }
         /* ==================== КІНЕЦЬ ЧАСТИНИ 2 з 5 ==================== */
-    </style>
-</head>
-<body>
-
-    <div class="header">
-        <a href="index.html" class="back-btn">🏠 Меню</a>
-        <div class="title-box">
-            <h1>🏆 ТОП Гравців</h1>
-            <p>Натисни на гравця для 3D-огляду</p>
-        </div>
-        <div class="header-right">
-            <button class="refresh-btn" id="refresh-btn" title="Оновити рейтинг">🔄</button>
-            <div class="my-coins" id="header-coins">💰 500</div>
-        </div>
-    </div>
-
-    <div class="leaderboard-list" id="leaderboard-list"></div>
-
     <div class="modal-backdrop" id="profile-modal">
         <div class="profile-card">
             <button class="close-modal" id="close-modal-btn">✕</button>
@@ -228,22 +244,29 @@
                     <div class="stat-lbl">Почав грати</div>
                 </div>
             </div>
+
+            <div class="duel-challenge-box" id="duel-challenge-box">
+                <button class="open-bet-btn" id="open-bet-btn">⚔️ ВИКЛИКАТИ НА ДУЕЛЬ</button>
+                <div class="bet-selector" id="bet-selector">
+                    <div class="bet-title">
+                        Внесок: <span id="bet-amount-lbl">100</span> 💰 (Банк: <span id="bet-bank-lbl">200</span> 💰)
+                    </div>
+                    <input type="range" class="bet-slider" id="bet-slider" min="100" max="1000" step="50" value="100">
+                    <div class="bet-actions">
+                        <button class="btn-confirm-duel" id="confirm-duel-btn">✅ Підтвердити</button>
+                        <button class="btn-cancel-duel" id="cancel-duel-btn">✕ Відхилити</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "./libs/three.module.js"
-            }
-        }
-    </script>
-    <script type="module">
         // ==================== ПОЧАТОК ЧАСТИНИ 3 з 5 ====================
         import * as THREE from 'three';
         import { GLTFLoader } from './libs/GLTFLoader.js';
         import { DRACOLoader } from './libs/DRACOLoader.js';
         import { CATALOG } from './shop-catalog.js';
+        import { createDuelChallenge } from './duel-api.js';
 
         const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
         const FIREBASE_DB_URL = 'https://' + DB_HOST;
@@ -613,7 +636,7 @@
 
         function resizeViewer() {
             const w = viewerWrap.clientWidth || 340;
-            const h = viewerWrap.clientHeight || 270;
+            const h = viewerWrap.clientHeight || 250;
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
             renderer.setSize(w, h, false);
@@ -625,6 +648,52 @@
             document.getElementById('modal-coins').textContent = `💰 ${player.coins || 0}`;
             document.getElementById('modal-wins').textContent = `${player.wins || 0}`;
             document.getElementById('modal-joined').textContent = player.joinedAt || 'Невідомо';
+
+            const challengeBox = document.getElementById('duel-challenge-box');
+            const betSelector = document.getElementById('bet-selector');
+            const betSlider = document.getElementById('bet-slider');
+
+            if (!player.isMe) {
+                challengeBox.style.display = 'block';
+                betSelector.style.display = 'none';
+                betSlider.value = '100';
+                document.getElementById('bet-amount-lbl').textContent = '100';
+                document.getElementById('bet-bank-lbl').textContent = '200';
+            } else {
+                challengeBox.style.display = 'none';
+            }
+
+            document.getElementById('open-bet-btn').onclick = () => {
+                betSelector.style.display = 'block';
+            };
+            document.getElementById('cancel-duel-btn').onclick = () => {
+                betSelector.style.display = 'none';
+            };
+            betSlider.oninput = () => {
+                const val = Number(betSlider.value);
+                document.getElementById('bet-amount-lbl').textContent = val;
+                document.getElementById('bet-bank-lbl').textContent = val * 2;
+            };
+
+            document.getElementById('confirm-duel-btn').onclick = async () => {
+                const bet = Number(betSlider.value);
+                let myCoins = Number(localStorage.getItem('player_coins') || 0);
+
+                if (myCoins < bet) {
+                    alert('❌ Недостатньо монет на балансі!');
+                    return;
+                }
+
+                myCoins -= bet;
+                localStorage.setItem('player_coins', String(myCoins));
+                document.getElementById('header-coins').textContent = `💰 ${myCoins}`;
+
+                await fbRequest('PATCH', `/players/${currentPlayer.id}.json`, { coins: myCoins });
+                await createDuelChallenge(currentPlayer, player, bet);
+
+                alert(`⚔️ Виклик надіслано гравцю ${player.name}! Очікуємо відповідь 12 годин.`);
+                modalEl.classList.remove('open');
+            };
 
             playerHolder.rotation.y = 0.35;
             modalEl.classList.add('open');
