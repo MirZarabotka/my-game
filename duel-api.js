@@ -1,7 +1,7 @@
 const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
-export const FIREBASE_DB_URL = 'https://' + DB_HOST;
+export const FIREBASE_DB_URL = ['https:/', '/', DB_HOST].join('');
 
-const BOT_WEBHOOK_URL = 'https://workers.dev';
+const BOT_WEBHOOK_URL = ['https:/', '/penalty-bot.steisi-ru8.workers.dev'].join('');
 
 export function fbRequest(method, path, bodyObj = null) {
     return new Promise((resolve, reject) => {
@@ -26,7 +26,7 @@ export function fbRequest(method, path, bodyObj = null) {
 }
 
 export async function sendBotNotification(eventType, targetPlayerId, payload = {}) {
-    const tgChatId = String(targetPlayerId || '').replace(/^tg_/, '');
+    const tgChatId = String(targetPlayerId || '').replace(/^tg_/, '').trim();
     if (!tgChatId || tgChatId.startsWith('web_')) return;
 
     const notifId = `notif_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
@@ -40,11 +40,19 @@ export async function sendBotNotification(eventType, targetPlayerId, payload = {
     }).catch(() => {});
 
     if (BOT_WEBHOOK_URL) {
-        await fetch(BOT_WEBHOOK_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ type: eventType, chatId: tgChatId, ...payload })
-        }).catch(() => {});
+        try {
+            const res = await fetch(BOT_WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type: eventType, chatId: tgChatId, ...payload })
+            });
+            const result = await res.json();
+            if (result && result.ok === false) {
+                alert('⚠️ Бот не зміг надіслати сповіщення: ' + (result.description || 'гравець ще не запустив бота через /start'));
+            }
+        } catch (err) {
+            alert('⚠️ Помилка зʼєднання з воркером: ' + err.message);
+        }
     }
 }
 
