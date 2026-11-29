@@ -296,10 +296,10 @@
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 2 з 13                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 3 з 13                    ║ */
-/* ║             HTML-розмітка нового головного екрана            ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 13                    ║ -->
+<!-- ║             HTML-розмітка нового головного екрана            ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
         .modal-header {
             display: flex;
             justify-content: space-between;
@@ -380,6 +380,12 @@
         <div id="loader-text">Завантаження стадіону...</div>
     </div>
 
+    <div id="maintenance-overlay" style="display:none; position:fixed; inset:0; background:radial-gradient(circle at top, #0f294a, #040b17); z-index:999; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:24px;">
+        <div style="font-size:3.5rem; margin-bottom:14px;">🔧</div>
+        <h2 style="font-size:1.35rem; font-weight:900; color:#38bdf8; margin-bottom:10px;">Технічні роботи</h2>
+        <p id="maintenance-text" style="font-size:0.95rem; color:#cbd5e1; max-width:340px; line-height:1.5;">Ведуться технічні покращення. Скоро повернемося!</p>
+    </div>
+
     <div id="canvas-container"></div>
 
     <div class="ui-layer">
@@ -398,6 +404,7 @@
             </a>
 
             <div class="top-right-controls">
+                <a href="adminka.html" class="icon-circle-btn" id="admin-panel-btn" title="Адмін-панель" style="display:none; text-decoration:none; border-color:#f59e0b;">🛡️</a>
                 <button class="icon-circle-btn" id="settings-btn" title="Налаштування">⚙️</button>
                 <button class="icon-circle-btn" id="quick-sound-btn" title="Звук трибун">🔊</button>
                 <div class="coins-pill" id="home-coins">💰 500</div>
@@ -1505,7 +1512,7 @@
 // ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
 // ║           ПОЧАТОК ЧАСТИНИ 12.2 з 13 (Підчастина 2 з 2)       ║
-// ║    Налаштування, звук, синхронізація ліги та лічильник дуелей║
+// ║    Налаштування, звук, адмінка @AndroGame11 та лічильник     ║
 // ╚══════════════════════════════════════════════════════════════╝
         const settingsModal = document.getElementById('settings-modal');
         const quickSoundBtn = document.getElementById('quick-sound-btn');
@@ -1557,6 +1564,7 @@
                 if (u && u.id) {
                     const id = 'tg_' + String(u.id);
                     localStorage.setItem('tg_player_id', id);
+                    if (u.username) localStorage.setItem('tg_username', u.username);
                     return id;
                 }
             }
@@ -1570,6 +1578,7 @@
                         if (parsed && parsed.id) {
                             const id = 'tg_' + String(parsed.id);
                             localStorage.setItem('tg_player_id', id);
+                            if (parsed.username) localStorage.setItem('tg_username', parsed.username);
                             return id;
                         }
                     }
@@ -1577,6 +1586,29 @@
             } catch (e) {}
             return localStorage.getItem('tg_player_id') || '';
         }
+
+        function checkAdminAndMaintenance() {
+            resolveMyTelegramId();
+            const uname = (localStorage.getItem('tg_username') || '').toLowerCase().replace(/^@/, '');
+            const savedName = (localStorage.getItem('tg_player_name') || '').toLowerCase();
+            const isAdmin = uname === 'androgame11' || savedName.includes('@androgame11') || localStorage.getItem('is_admin_androgame11') === 'true';
+
+            if (isAdmin) {
+                localStorage.setItem('is_admin_androgame11', 'true');
+                const admBtn = document.getElementById('admin-panel-btn');
+                if (admBtn) admBtn.style.display = 'flex';
+            }
+
+            fbRequest('GET', '/settings/maintenance.json').then(maint => {
+                if (maint && maint.enabled && !isAdmin) {
+                    const ov = document.getElementById('maintenance-overlay');
+                    const txt = document.getElementById('maintenance-text');
+                    if (txt && maint.message) txt.textContent = maint.message;
+                    if (ov) ov.style.display = 'flex';
+                }
+            }).catch(() => {});
+        }
+        checkAdminAndMaintenance();
 
         const duelsBadge = document.getElementById('duels-count-badge');
 
