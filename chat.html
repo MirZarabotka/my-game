@@ -994,10 +994,21 @@
             bansMap = bData || {};
             duelsMap = dData || {};
 
+            let maxTs = Date.now();
+            if (messagesMap && typeof messagesMap === 'object') {
+                Object.values(messagesMap).forEach(m => {
+                    if (m && m.createdAt && Number(m.createdAt) > maxTs) {
+                        maxTs = Number(m.createdAt);
+                    }
+                });
+            }
+            localStorage.setItem('chat_last_seen_ts', String(maxTs));
+
             checkMyBanStatus();
             renderChatMessages();
         }
 
+        localStorage.setItem('chat_last_seen_ts', String(Date.now()));
         document.getElementById('refresh-chat-btn').onclick = syncChatData;
         syncChatData();
         setInterval(syncChatData, 4500);
