@@ -1172,12 +1172,55 @@
             shorts: localStorage.getItem('eq_shorts') || 's1',
             boots: localStorage.getItem('eq_boots') || 'b1',
             gloves: localStorage.getItem('eq_gloves') || 'g1',
+            balls: localStorage.getItem('eq_balls') || 'ball1',
             hair: localStorage.getItem('eq_hair') || 'h1',
             number: localStorage.getItem('eq_number') || '10',
             numColor: localStorage.getItem('eq_numColor') || '#ffffff'
         };
 
         const gloveItem = (CATALOG.gloves || []).find(x => x.id === eq.gloves) || (CATALOG.gloves && CATALOG.gloves.at(0)) || { c1: '#ffffff' };
+        const ballItem = (CATALOG.balls || []).find(x => x.id === eq.balls) || (CATALOG.balls && CATALOG.balls.at(0)) || { c1: '#ffffff', c2: '#0f172a' };
+
+        function createBallTexture(ballCfg) {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = ballCfg.c1 || '#ffffff';
+            ctx.fillRect(0, 0, 512, 256);
+
+            ctx.fillStyle = ballCfg.c2 || '#0f172a';
+            const cols = 6, rows = 3;
+            const dx = 512 / cols, dy = 256 / rows;
+            for (let r = 0; r < rows; r++) {
+                for (let col = 0; col < cols; col++) {
+                    const cx = (col + (r % 2) * 0.5) * dx;
+                    const cy = (r + 0.5) * dy;
+                    ctx.beginPath();
+                    for (let i = 0; i < 5; i++) {
+                        const a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+                        const px = cx + Math.cos(a) * 24;
+                        const py = cy + Math.sin(a) * 24;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        if (typeof ballMesh !== 'undefined' && ballMesh) {
+            ballMesh.material = new THREE.MeshStandardMaterial({
+                map: createBallTexture(ballItem),
+                roughness: 0.35,
+                metalness: 0.08
+            });
+            ballMesh.position.set(0.36, 0.103, 0.22);
+            ballMesh.visible = true;
+        }
 
         function createJerseyTexture(jersey) {
             const c = document.createElement('canvas');
@@ -1213,8 +1256,6 @@
             return tex;
         }
 
-        const bonesMap = {};
-
         function applyOutfit(model) {
             const jersey = (CATALOG.jerseys || []).find(x => x.id === eq.jerseys) || CATALOG.jerseys.at(0);
             const shortItem = (CATALOG.shorts || []).find(x => x.id === eq.shorts) || CATALOG.shorts.at(0);
@@ -1225,8 +1266,11 @@
             walkModel(model, (child) => {
                 if (child.isBone && child.name) {
                     const n = child.name.toLowerCase();
-                    bonesMap[n] = child;
                     if (n.includes('spine2') || (!spineBone && n.includes('spine1'))) spineBone = child;
+                    if (n.includes('lefthand')) leftHandBone = child;
+                    if (n.includes('righthand')) rightHandBone = child;
+                    if (n.includes('leftforearm')) leftForeArmBone = child;
+                    if (n.includes('rightforearm')) rightForeArmBone = child;
                 }
                 if (!child.isMesh || !child.material) return;
                 child.castShadow = true;
@@ -1270,39 +1314,30 @@
         let mixer = null;
 
         function mountGloveModel(gloveScene, gloveColor) {
-            const leftWrist = bonesMap['lefthand'] || bonesMap['leftforearm'];
-            const rightWrist = bonesMap['righthand'] || bonesMap['rightforearm'];
-            if (!leftWrist || !rightWrist) return;
+            const leftTarget = leftHandBone || leftForeArmBone;
+            const rightTarget = rightHandBone || rightForeArmBone;
+            if (!leftTarget || !rightTarget) return;
 
-            const box = new THREE.Box3().setFromObject(gloveScene);
-            const size = box.getSize(new THREE.Vector3());
-            const maxDim = Math.max(size.x, size.y, size.z) || 1;
+            const leftUnit = extractSingleGlove(gloveScene, true);
+            const rightUnit = extractSingleGlove(gloveScene, false);
 
-            const targetWristSize = 18.0;
-            const normScale = targetWristSize / maxDim;
+            gloveMaterials.forEach((m) => {
+                m.color.set(gloveColor);
+            });
 
-            const prepareGlove = (isRight) => {
-                const clone = gloveScene.clone();
-                clone.traverse((c) => {
-                    if (c.isMesh) {
-                        c.material = new THREE.MeshStandardMaterial({
-                            color: gloveColor,
-                            roughness: 0.42,
-                            metalness: 0.1
-                        });
-                    }
-                });
+            leftUnit.scale.setScalar(26);
+            leftUnit.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+            leftUnit.position.set(0, 2, 0);
 
-                const wrapper = new THREE.Group();
-                wrapper.scale.set(isRight ? -normScale : normScale, normScale, normScale);
-                wrapper.rotation.set(Math.PI / 2, 0, isRight ? -Math.PI / 2 : Math.PI / 2);
-                wrapper.position.set(0, 7.5, 0);
-                wrapper.add(clone);
-                return wrapper;
-            };
+            rightUnit.scale.setScalar(26);
+            rightUnit.rotation.set(Math.PI / 2, 0, -Math.PI / 2);
+            rightUnit.position.set(0, 2, 0);
 
-            leftWrist.add(prepareGlove(false));
-            rightWrist.add(prepareGlove(true));
+            leftGloveHolder.add(leftUnit);
+            rightGloveHolder.add(rightUnit);
+            leftTarget.add(leftGloveHolder);
+            rightTarget.add(rightGloveHolder);
+            glovesLoaded = true;
         }
 
         const dracoLoader = new DRACOLoader();
@@ -1323,10 +1358,11 @@
 // ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
 // ║                   ПОЧАТОК ЧАСТИНИ 11 з 13                    ║
-// ║       Позиція гравця на стадіоні та приховування м'яча       ║
+// ║         Позиція гравця та м'яча поруч біля ніг на полі       ║
 // ╚══════════════════════════════════════════════════════════════╝
             if (typeof ballMesh !== 'undefined' && ballMesh) {
-                ballMesh.visible = false;
+                ballMesh.visible = true;
+                ballMesh.position.set(0.36, 0.103, 0.22);
             }
             playerHolder.position.set(0, 0, 0);
             playerHolder.rotation.y = 0;
@@ -1629,7 +1665,7 @@
 // ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
 // ║                   ПОЧАТОК ЧАСТИНИ 13 з 13                    ║
-// ║           Головний цикл рендеру (гравець стоїть рівно)       ║
+// ║      Головний цикл рендеру: живі трибуни та спокійний гравець║
 // ╚══════════════════════════════════════════════════════════════╝
         let lastTime = performance.now();
 
@@ -1637,8 +1673,63 @@
             requestAnimationFrame(animate);
             const dt = Math.min(0.05, (now - lastTime) * 0.001);
             lastTime = now;
+            const tSec = now * 0.001;
 
             if (mixer) mixer.update(dt);
+
+            // Анімація живих вболівальників на трибунах
+            for (let i = 0; i < fanPositions.length; i++) {
+                const f = fanPositions[i];
+                const wave = Math.sin(tSec * 3.2 + f.phase);
+                const bounce = Math.max(0, wave) * 0.09;
+
+                dummy.position.set(f.x, f.y + 0.34 + bounce, f.z);
+                dummy.rotation.set(0, f.rotY, 0);
+                dummy.scale.set(1.15, 1.0, 0.68);
+                dummy.updateMatrix();
+                torsosInstanced.setMatrixAt(i, dummy.matrix);
+
+                dummy.position.set(f.x, f.y + 0.76 + bounce, f.z);
+                dummy.scale.set(0.95, 1.08, 0.98);
+                dummy.updateMatrix();
+                headsInstanced.setMatrixAt(i, dummy.matrix);
+
+                dummy.position.set(f.x, f.y + 0.775 + bounce, f.z);
+                dummy.scale.set(0.98, 1.05, 1.02);
+                dummy.updateMatrix();
+                hairsInstanced.setMatrixAt(i, dummy.matrix);
+
+                const cosR = Math.cos(f.rotY);
+                const sinR = Math.sin(f.rotY);
+                const armWave = Math.sin(tSec * 4.5 + f.phase) * 0.38;
+                dummy.scale.set(1, 1, 1);
+
+                dummy.position.set(f.x - 0.27 * cosR, f.y + 0.42 + bounce, f.z + 0.27 * sinR);
+                dummy.rotation.set(0, f.rotY, 0.35 + armWave);
+                dummy.updateMatrix();
+                leftArmsInstanced.setMatrixAt(i, dummy.matrix);
+
+                dummy.position.set(f.x + 0.27 * cosR, f.y + 0.42 + bounce, f.z - 0.27 * sinR);
+                dummy.rotation.set(0, f.rotY, -0.35 - armWave);
+                dummy.updateMatrix();
+                rightArmsInstanced.setMatrixAt(i, dummy.matrix);
+            }
+            torsosInstanced.instanceMatrix.needsUpdate = true;
+            headsInstanced.instanceMatrix.needsUpdate = true;
+            hairsInstanced.instanceMatrix.needsUpdate = true;
+            leftArmsInstanced.instanceMatrix.needsUpdate = true;
+            rightArmsInstanced.instanceMatrix.needsUpdate = true;
+
+            for (let j = 0; j < scarfFans.length; j++) {
+                const sf = scarfFans[j];
+                const sb = Math.max(0, Math.sin(tSec * 3.2 + sf.phase)) * 0.09;
+                dummy.position.set(sf.x, sf.y + 1.04 + sb, sf.z);
+                dummy.rotation.set(0, sf.rotY, Math.sin(tSec * 5 + sf.phase) * 0.14);
+                dummy.scale.set(1, 1, 1);
+                dummy.updateMatrix();
+                scarfsInstanced.setMatrixAt(j, dummy.matrix);
+            }
+            scarfsInstanced.instanceMatrix.needsUpdate = true;
 
             controls.update();
             bannerTex.offset.x += dt * 0.08;
@@ -1652,5 +1743,3 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    КІНЕЦЬ ЧАСТИНИ 13 з 13                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
-
-
