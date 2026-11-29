@@ -1175,13 +1175,23 @@
             return tex;
         }
 
-        const ballId = localStorage.getItem('eq_balls') || 'ball1';
-        const ballItem = CATALOG.balls.find(x => x.id === ballId) || CATALOG.balls.at(0);
+        function getMyLocalKit() {
+            return {
+                jerseys: localStorage.getItem('eq_jerseys') || 'j1',
+                shorts: localStorage.getItem('eq_shorts') || 's1',
+                boots: localStorage.getItem('eq_boots') || 'b1',
+                balls: localStorage.getItem('eq_balls') || 'ball1',
+                number: localStorage.getItem('eq_number') || '10',
+                numColor: localStorage.getItem('eq_numColor') || '#ffffff'
+            };
+        }
+
+        const initBallItem = CATALOG.balls.find(x => x.id === getMyLocalKit().balls) || CATALOG.balls.at(0);
 
         const BALL_R = 0.115;
         const ballMesh = new THREE.Mesh(
             new THREE.SphereGeometry(BALL_R, 28, 28),
-            new THREE.MeshStandardMaterial({ map: createBallTexture(ballItem.c1, ballItem.c2), roughness: 0.35 })
+            new THREE.MeshStandardMaterial({ map: createBallTexture(initBallItem.c1, initBallItem.c2), roughness: 0.35 })
         );
         ballMesh.position.set(0, BALL_R, SPOT_Z);
         ballMesh.castShadow = true;
@@ -1203,6 +1213,49 @@
 
         const strikerBones = {};
         let strikerMixer = null;
+        let loadedStrikerModel = null;
+        let strikerNumberMesh = null;
+
+        function applyKitToStriker(rawKit) {
+            const kit = rawKit || {};
+            const jId = kit.jerseys || kit.jersey || 'j1';
+            const sId = kit.shorts || kit.short || 's1';
+            const bId = kit.boots || kit.boot || 'b1';
+            const ballId = kit.balls || kit.ball || 'ball1';
+            const num = String(kit.number || '10');
+            const numCol = kit.numColor || '#ffffff';
+
+            const jersey = CATALOG.jerseys.find(x => x.id === jId) || CATALOG.jerseys.at(0);
+            const shortItem = CATALOG.shorts.find(x => x.id === sId) || CATALOG.shorts.at(0);
+            const bootItem = CATALOG.boots.find(x => x.id === bId) || CATALOG.boots.at(0);
+            const bItem = CATALOG.balls.find(x => x.id === ballId) || CATALOG.balls.at(0);
+
+            ballMesh.material.map = createBallTexture(bItem.c1, bItem.c2);
+            ballMesh.material.needsUpdate = true;
+
+            if (!loadedStrikerModel) return;
+
+            const strikerShirtMat = new THREE.MeshStandardMaterial({ map: createJerseyTexture(jersey), roughness: 0.7 });
+            const strikerShortMat = new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
+            const strikerBootMat = new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
+
+            loadedStrikerModel.traverse((child) => {
+                if (!child.isMesh || !child.material) return;
+                const name = (child.name || '').toLowerCase();
+                if (name.includes('shirt') || name.includes('top') || name.includes('jersey') || name.includes('torso')) {
+                    child.material = strikerShirtMat;
+                } else if (name.includes('short') || name.includes('pant')) {
+                    child.material = strikerShortMat;
+                } else if (name.includes('shoe') || name.includes('boot')) {
+                    child.material = strikerBootMat;
+                }
+            });
+
+            if (strikerNumberMesh) {
+                strikerNumberMesh.material.map = createBackNumberTexture(num, numCol);
+                strikerNumberMesh.material.needsUpdate = true;
+            }
+        }
 
         function hideLoader() {
             const el = document.getElementById('loader-screen');
@@ -1216,6 +1269,7 @@
         function setupStrikerModel(gltf) {
             const model = gltf.scene || (gltf.scenes && gltf.scenes.at(0));
             if (!model) return;
+            loadedStrikerModel = model;
 
             const anim = gltf.animations && gltf.animations.at(0);
             if (anim) {
@@ -1225,19 +1279,6 @@
                 strikerMixer.update(0.01);
             }
 
-            const jId = localStorage.getItem('eq_jerseys') || 'j1';
-            const sId = localStorage.getItem('eq_shorts') || 's1';
-            const bId = localStorage.getItem('eq_boots') || 'b1';
-            const num = localStorage.getItem('eq_number') || '10';
-            const numCol = localStorage.getItem('eq_numColor') || '#ffffff';
-
-            const jersey = CATALOG.jerseys.find(x => x.id === jId) || CATALOG.jerseys.at(0);
-            const shortItem = CATALOG.shorts.find(x => x.id === sId) || CATALOG.shorts.at(0);
-            const bootItem = CATALOG.boots.find(x => x.id === bId) || CATALOG.boots.at(0);
-
-            const strikerShirtMat = new THREE.MeshStandardMaterial({ map: createJerseyTexture(jersey), roughness: 0.7 });
-            const strikerShortMat = new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
-
             let spineBone = null;
             model.traverse((child) => {
                 if (child.isBone && child.name) {
@@ -1245,28 +1286,21 @@
                     strikerBones[n] = child;
                     if (n.includes('spine2') || (!spineBone && n.includes('spine1'))) spineBone = child;
                 }
-                if (!child.isMesh || !child.material) return;
-                child.castShadow = true;
-                const name = (child.name || '').toLowerCase();
-                if (name.includes('shirt') || name.includes('top') || name.includes('jersey') || name.includes('torso')) {
-                    child.material = strikerShirtMat;
-                } else if (name.includes('short') || name.includes('pant')) {
-                    child.material = strikerShortMat;
-                } else if (name.includes('shoe') || name.includes('boot')) {
-                    child.material = new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
-                }
+                if (child.isMesh) child.castShadow = true;
             });
 
-            const numMesh = new THREE.Mesh(
+            strikerNumberMesh = new THREE.Mesh(
                 new THREE.PlaneGeometry(30, 30),
-                new THREE.MeshBasicMaterial({ map: createBackNumberTexture(num, numCol), transparent: true, side: THREE.DoubleSide, depthWrite: false })
+                new THREE.MeshBasicMaterial({ map: createBackNumberTexture('10', '#ffffff'), transparent: true, side: THREE.DoubleSide, depthWrite: false })
             );
             if (spineBone) {
-                numMesh.position.set(0, 2.0, -13.2);
-                numMesh.rotation.set(0.08, Math.PI, 0);
-                spineBone.add(numMesh);
+                strikerNumberMesh.position.set(0, 2.0, -13.2);
+                strikerNumberMesh.rotation.set(0.08, Math.PI, 0);
+                spineBone.add(strikerNumberMesh);
             }
+
             strikerContainer.add(model);
+            applyKitToStriker(getMyLocalKit());
         }
 
         const dracoLoader = new DRACOLoader();
@@ -1754,6 +1788,7 @@
             const shots = enemy.shots || [];
             if (duelSession.replayIndex >= shots.length) {
                 duelSession.isReplayMode = false;
+                applyKitToStriker(getMyLocalKit());
                 showDuelResultModal(duelSession.data);
                 return;
             }
@@ -1772,15 +1807,24 @@
             startShotRunup(s.bx, s.by, 0, 1.05);
         }
 
-        document.getElementById('btn-watch-replay').addEventListener('click', () => {
+        document.getElementById('btn-watch-replay').addEventListener('click', async () => {
             document.getElementById('duel-result-modal').classList.remove('active');
             duelSession.isReplayMode = true;
             duelSession.replayIndex = 0;
+
+            const enemy = duelSession.data[duelSession.enemyRole];
+            let enemyKit = enemy && enemy.kit && Object.keys(enemy.kit).length ? enemy.kit : null;
+            if (!enemyKit && enemy && enemy.id) {
+                const freshProfile = await fbRequest('GET', `/players/${enemy.id}.json`).catch(() => null);
+                if (freshProfile && freshProfile.kit) enemyKit = freshProfile.kit;
+            }
+            applyKitToStriker(enemyKit || { jerseys: 'j2', shorts: 's2', boots: 'b2', balls: 'ball1', number: '9', numColor: '#ffffff' });
+
             playNextOpponentShot();
         });
 
         document.getElementById('btn-refresh-duel').addEventListener('click', async () => {
-            const fresh = await fbRequest('GET', `/duels/${duelId}.json`);
+            const fresh = await fbRequest('GET', `/duels/${duelSession.id || duelId}.json`);
             if (fresh) showDuelResultModal(fresh);
         });
 
@@ -1813,6 +1857,7 @@
         }
 
         function openMatchLobby(data) {
+            applyKitToStriker(getMyLocalKit());
             const me = data[duelSession.role];
             const enemy = data[duelSession.enemyRole];
             const mySavedCount = Array.isArray(me.shots) ? me.shots.length : 0;
