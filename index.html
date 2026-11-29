@@ -1539,7 +1539,7 @@
 // ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
 // ║           ПОЧАТОК ЧАСТИНИ 12.2 з 13 (Підчастина 2 з 3)       ║
-// ║    Налаштування, звук, адмінка @AndroGame11 та бейдж турніру ║
+// ║    Налаштування, звук, реєстрація гравця та бейдж турніру    ║
 // ╚══════════════════════════════════════════════════════════════╝
         const settingsModal = document.getElementById('settings-modal');
         const quickSoundBtn = document.getElementById('quick-sound-btn');
@@ -1587,30 +1587,52 @@
             if (tgObj) {
                 tgObj.ready();
                 tgObj.expand();
-                const u = tgObj.initDataUnsafe && tgObj.initDataUnsafe.user;
-                if (u && u.id) {
-                    const id = 'tg_' + String(u.id);
-                    localStorage.setItem('tg_player_id', id);
-                    if (u.username) localStorage.setItem('tg_username', u.username);
-                    return id;
-                }
             }
-            try {
-                const raw = (window.location.hash || window.location.search || '').replace(/^[#?]/, '');
-                const webAppData = new URLSearchParams(raw).get('tgWebAppData');
-                if (webAppData) {
-                    const userJson = new URLSearchParams(webAppData).get('user');
-                    if (userJson) {
-                        const parsed = JSON.parse(userJson);
-                        if (parsed && parsed.id) {
-                            const id = 'tg_' + String(parsed.id);
-                            localStorage.setItem('tg_player_id', id);
-                            if (parsed.username) localStorage.setItem('tg_username', parsed.username);
-                            return id;
-                        }
+            let u = tgObj && tgObj.initDataUnsafe && tgObj.initDataUnsafe.user;
+            if (!u) {
+                try {
+                    const raw = (window.location.hash || window.location.search || '').replace(/^[#?]/, '');
+                    const webAppData = new URLSearchParams(raw).get('tgWebAppData');
+                    if (webAppData) {
+                        const userJson = new URLSearchParams(webAppData).get('user');
+                        if (userJson) u = JSON.parse(userJson);
                     }
+                } catch (e) {}
+            }
+
+            if (u && u.id) {
+                const prevId = localStorage.getItem('tg_player_id') || '';
+                const id = 'tg_' + String(u.id);
+                const parts = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
+                const login = u.username ? `@${u.username}` : '';
+                const fullName = parts ? (login ? `${parts} (${login})` : parts) : (login || `Гравець #${u.id}`);
+
+                localStorage.setItem('tg_player_id', id);
+                localStorage.setItem('tg_player_name', fullName);
+                if (u.username) localStorage.setItem('tg_username', u.username);
+                if (u.photo_url) localStorage.setItem('tg_player_avatar', u.photo_url);
+
+                // Автоматично оновлюємо профіль у базі при вході в гру
+                const d = new Date();
+                const today = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+                if (!localStorage.getItem('first_played_date')) localStorage.setItem('first_played_date', today);
+
+                if (prevId.startsWith('web_') && prevId !== id) {
+                    fbRequest('DELETE', `/players/${prevId}.json`).catch(() => {});
                 }
-            } catch (e) {}
+
+                fbRequest('PATCH', `/players/${id}.json`, {
+                    id,
+                    name: fullName,
+                    avatar: u.photo_url || '',
+                    coins: Number(localStorage.getItem('player_coins') || 500),
+                    wins: Number(localStorage.getItem('matches_won') || 0),
+                    joinedAt: localStorage.getItem('first_played_date') || today,
+                    updatedAt: Date.now()
+                }).catch(() => {});
+
+                return id;
+            }
             return localStorage.getItem('tg_player_id') || '';
         }
 
