@@ -1301,22 +1301,9 @@
 /* ==================== КІНЕЦЬ ЧАСТИНИ 10 з 13 ==================== */
 // ╔══════════════════════════════════════════════════════════════╗
 // ║                   ПОЧАТОК ЧАСТИНИ 11 з 13                    ║
-// ║          Завантаження 3D-гравця (без набивання м'яча)        ║
+// ║          Завантаження 3D-гравця та рукавиць                  ║
 // ╚══════════════════════════════════════════════════════════════╝
         const gloveItem = (CATALOG.gloves || []).find(x => x.id === eq.gloves) || (CATALOG.gloves && CATALOG.gloves.at(0)) || { c1: '#ffffff' };
-
-        const playerHolder = new THREE.Group();
-        scene.add(playerHolder);
-
-        const pShadow = new THREE.Mesh(
-            new THREE.CircleGeometry(0.65, 24),
-            new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38 })
-        );
-        pShadow.rotation.x = -Math.PI / 2;
-        pShadow.position.y = 0.01;
-        scene.add(pShadow);
-
-        let mixer = null;
 
         function mountGloveModel(gloveScene, gloveColor) {
             const leftWrist = bonesMap['lefthand'] || bonesMap['leftforearm'];
