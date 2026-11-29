@@ -831,7 +831,43 @@
             ctx.fillStyle = jersey.c2;
             if (jersey.pattern === 'stripes') { for (let x = 0; x < 512; x += 44) ctx.fillRect(x, 0, 22, 512); }
             else if (jersey.pattern === 'hoops') { for (let y = 0; y < 512; y += 44) ctx.fillRect(0, y, 512, 22); }
+            else if (jersey.pattern === 'half') { ctx.fillRect(105, 0, 60, 512); ctx.fillRect(265, 0, 85, 512); }
+            else if (jersey.pattern === 'centerBand') { ctx.fillRect(85, 0, 45, 512); ctx.fillRect(245, 0, 45, 512); }
+            else if (jersey.pattern === 'chestBand') { ctx.fillRect(0, 160, 512, 130); }
+            else if (jersey.pattern === 'sash') { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(120, 0); ctx.lineTo(512, 512); ctx.lineTo(392, 512); ctx.closePath(); ctx.fill(); }
+            else if (jersey.pattern === 'sleeves') { ctx.fillRect(203, 0, 22, 512); ctx.fillRect(398, 0, 114, 512); }
             const tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        function createBackNumberTex(num, numCol) {
+            const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = numCol || '#ffffff';
+            ctx.strokeStyle = numCol === '#000000' ? '#ffffff' : '#000000';
+            ctx.lineWidth = 10;
+            ctx.font = '900 165px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.strokeText(String(num || '10'), 128, 128);
+            ctx.fillText(String(num || '10'), 128, 128);
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        function createBallTex(c1, c2) {
+            const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = c1 || '#ffffff';
+            ctx.fillRect(0, 0, 256, 128);
+            ctx.fillStyle = c2 || '#0f172a';
+            for (let x = 16; x < 256; x += 48) {
+                for (let y = 20; y < 128; y += 44) {
+                    ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
             return tex;
         }
 
@@ -847,7 +883,6 @@
             document.getElementById('modal-coins').textContent = `💰 ${freshPlayer.coins || 0}`;
             document.getElementById('modal-joined').textContent = freshPlayer.joinedAt || 'Гравець';
 
-            // Статистика дуелей гравця
             const dStats = calcPlayerDuelStats(freshPlayer.id);
             document.getElementById('modal-duels-total').textContent = String(dStats.total);
             document.getElementById('modal-duels-avg').textContent = dStats.avg;
@@ -924,7 +959,26 @@
             }
 
             while (playerHolder.children.length) playerHolder.remove(playerHolder.children.at(0));
-            const kit = freshPlayer.kit || { jersey: 'j1', shorts: 's1', boots: 'b1' };
+            const kit = freshPlayer.kit || {
+                jersey: 'j1',
+                shorts: 's1',
+                boots: 'b1',
+                ball: 'ball1',
+                number: '10',
+                numColor: '#ffffff'
+            };
+
+            const ballItem = (CATALOG.balls || []).find(x => x.id === (kit.ball || kit.balls)) || CATALOG.balls.at(0);
+            const cardBallMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.11, 24, 24),
+                new THREE.MeshStandardMaterial({
+                    map: createBallTex(ballItem.c1, ballItem.c2),
+                    roughness: 0.4
+                })
+            );
+            cardBallMesh.position.set(0.34, 0.11, 0.24);
+            playerHolder.add(cardBallMesh);
+
             gltfLoader.load('player.glb?v=3', (gltf) => {
                 const model = gltf.scene || (gltf.scenes && gltf.scenes.at(0));
                 if (!model) return;
@@ -936,13 +990,44 @@
                 const bootItem = (CATALOG.boots || []).find(x => x.id === kit.boots) || CATALOG.boots.at(0);
                 const jTex = createJerseyTex(jersey);
 
+                let spineBone = null;
+
                 model.traverse(c => {
+                    if (c.isBone && c.name) {
+                        const bn = c.name.toLowerCase();
+                        if (bn.includes('spine2') || (!spineBone && bn.includes('spine1'))) {
+                            spineBone = c;
+                        }
+                    }
                     if (!c.isMesh) return;
                     const n = (c.name || '').toLowerCase();
                     if (n.includes('shirt') || n.includes('top') || n.includes('jersey') || n.includes('torso')) c.material = new THREE.MeshStandardMaterial({ map: jTex });
                     else if (n.includes('short') || n.includes('pant')) c.material = new THREE.MeshStandardMaterial({ color: shortItem.c1 });
                     else if (n.includes('shoe') || n.includes('boot')) c.material = new THREE.MeshStandardMaterial({ color: bootItem.c1 });
                 });
+
+                const backNumberMesh = new THREE.Mesh(
+                    new THREE.PlaneGeometry(34, 34),
+                    new THREE.MeshBasicMaterial({
+                        map: createBackNumberTex(kit.number || '10', kit.numColor || '#ffffff'),
+                        transparent: true,
+                        side: THREE.DoubleSide,
+                        polygonOffset: true,
+                        polygonOffsetFactor: -4
+                    })
+                );
+
+                if (spineBone) {
+                    backNumberMesh.position.set(0, 1.5, -11.3);
+                    backNumberMesh.rotation.set(0, Math.PI, 0);
+                    spineBone.add(backNumberMesh);
+                } else {
+                    backNumberMesh.scale.set(0.01, 0.01, 0.01);
+                    backNumberMesh.position.set(0, 1.21, -0.113);
+                    backNumberMesh.rotation.y = Math.PI;
+                    model.add(backNumberMesh);
+                }
+
                 playerHolder.add(model);
             });
 
