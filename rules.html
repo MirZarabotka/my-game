@@ -1,0 +1,343 @@
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 3                     ║ -->
+<!-- ║           Шапка сторінки правил та стилі розділів            ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Penalty 3D — Правила гри</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #0f294a 0%, #071326 65%, #040b17 100%);
+            color: #f8fafc;
+            padding: 14px 14px 32px;
+        }
+        .wrap { max-width: 620px; margin: 0 auto; }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            margin-bottom: 16px;
+        }
+        .back-btn {
+            text-decoration: none;
+            background: rgba(15, 23, 42, 0.88);
+            color: #f8fafc; padding: 9px 14px; border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-weight: 800; font-size: 0.85rem;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+        }
+        .title-box { text-align: center; }
+        .title-box h1 { font-size: 1.15rem; font-weight: 900; color: #38bdf8; }
+        .title-box p { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+
+        .intro-banner {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.25), rgba(15, 23, 42, 0.92));
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 20px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            font-size: 0.84rem;
+            line-height: 1.45;
+            color: #e2e8f0;
+        }
+
+        .accordion-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .acc-item {
+            background: rgba(15, 23, 42, 0.86);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+            transition: border-color 0.2s;
+        }
+        .acc-item.open {
+            border-color: #38bdf8;
+        }
+
+        .acc-header {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #f8fafc;
+            padding: 15px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            text-align: left;
+        }
+        .acc-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .acc-icon {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.35rem; flex-shrink: 0;
+        }
+        .acc-title { font-size: 0.96rem; font-weight: 900; color: #ffffff; }
+        .acc-sub { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+        .acc-arrow {
+            font-size: 0.95rem;
+            color: #38bdf8;
+            font-weight: 900;
+            transition: transform 0.25s ease;
+        }
+        .acc-item.open .acc-arrow {
+            transform: rotate(180deg);
+        }
+
+        .acc-body {
+            display: none;
+            padding: 0 16px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.84rem;
+            line-height: 1.55;
+            color: #cbd5e1;
+        }
+        .acc-item.open .acc-body {
+            display: block;
+            padding-top: 13px;
+        }
+
+        .tip-box {
+            background: rgba(34, 197, 94, 0.12);
+            border-left: 3px solid #22c55e;
+            padding: 9px 12px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 10px;
+            color: #dcfce7;
+            font-size: 0.8rem;
+        }
+        .warn-box {
+            background: rgba(245, 158, 11, 0.14);
+            border-left: 3px solid #f59e0b;
+            padding: 9px 12px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 10px;
+            color: #fef3c7;
+            font-size: 0.8rem;
+        }
+
+        .rule-list {
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .rule-list b { color: #f8fafc; }
+
+        .league-mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 0.78rem;
+        }
+        .league-mini-table th, .league-mini-table td {
+            padding: 7px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            text-align: left;
+        }
+        .league-mini-table th { color: #38bdf8; font-weight: 800; }
+        .league-mini-table td:last-child { text-align: right; font-weight: 900; color: #4ade80; }
+    </style>
+</head>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 1 з 3                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 2 з 3                     ║ -->
+<!-- ║             Інтерактивні розділи правил та підказок          ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<body>
+    <div class="wrap">
+        <div class="header">
+            <a href="index.html" class="back-btn">🏠 Меню</a>
+            <div class="title-box">
+                <h1>📖 Правила гри</h1>
+                <p>Натисни на розділ, щоб відкрити</p>
+            </div>
+            <a href="trening.html" class="back-btn" style="border-color:#22c55e; color:#4ade80;">🎯 Грати</a>
+        </div>
+
+        <div class="intro-banner">
+            👋 Ласкаво просимо до <b>Penalty 3D Arena</b>! Нижче зібрані всі секрети точних ударів, правила дуелей на монети та система просування по футбольних лігах.
+        </div>
+
+        <div class="accordion-list">
+            <!-- Розділ 1: Як правильно бити по воротах -->
+            <div class="acc-item open">
+                <button class="acc-header">
+                    <div class="acc-left">
+                        <div class="acc-icon">🎯</div>
+                        <div>
+                            <div class="acc-title">Як правильно бити по воротах</div>
+                            <div class="acc-sub">Сила свайпу, підкрутка та прицілювання</div>
+                        </div>
+                    </div>
+                    <span class="acc-arrow">▾</span>
+                </button>
+                <div class="acc-body">
+                    <ul class="rule-list">
+                        <li><b>Напрямок удару:</b> проведи пальцем (або мишкою) від м'яча у бік воріт. Лінія свайпу задає точку вльоту м'яча у площину воріт.</li>
+                        <li><b>Висота польоту:</b> чим довший свайп вгору по екрану, тим вище підніметься м'яч. Короткий свайп — удар низом по газону, довгий — у верхню дев'ятку.</li>
+                        <li><b>Сила удару:</b> залежить від швидкості руху пальця. Різкий швидкий свайп дає потужний постріл, але вимагає точнішого розрахунку висоти.</li>
+                        <li><b>Підкрутка м'яча (Кручений удар):</b> проведи свайп <b>дугою</b> вліво або вправо — м'яч змінить траєкторію в польоті й обігне перешкоду.</li>
+                    </ul>
+                    <div class="tip-box">
+                        💡 <b>Порада профі:</b> Для рухомих мішеней роби свайп трохи на випередження по ходу руху мішені — враховуй 0.5 секунди на розбіг гравця!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Розділ 2: Як грати PvP Дуелі -->
+            <div class="acc-item">
+                <button class="acc-header">
+                    <div class="acc-left">
+                        <div class="acc-icon">⚔️</div>
+                        <div>
+                            <div class="acc-title">Як грати PvP Дуелі</div>
+                            <div class="acc-sub">15 ударів, ставки монетами та повтори</div>
+                        </div>
+                    </div>
+                    <span class="acc-arrow">▾</span>
+                </button>
+                <div class="acc-body">
+                    <ul class="rule-list">
+                        <li><b>Як викликати суперника:</b> зайди в <b>«Ліга Гравців»</b> або <b>«Рейтинг»</b>, натисни на будь-якого гравця, обери суму ставки (від 100 💰) та підтвердь виклик.</li>
+                        <li><b>Час на відповідь:</b> у суперника є <b>12 годин</b>, щоб прийняти виклик. Якщо він відхилить його або час вийде — твоя ставка автоматично повернеться на баланс. Також ти можеш скасувати виклик сам у вкладці <i>«📤 Мої запити»</i>.</li>
+                        <li><b>Нарахування балів (15 ударів):</b>
+                            <br>• Влучання в зону мішені = <b>+1 бал</b>
+                            <br>• Влучання в центр («Яблучко») = <b>+2 бали</b>
+                            <br>• Повз мішень, у штангу чи мимо воріт = <b>0 балів</b>
+                        </li>
+                        <li><b>Винагорода переможцю:</b> переможець дуелі забирає <b>90% загального банку</b> (10% — комісія арени). При нічиїй кожен отримує свій внесок назад.</li>
+                        <li><b>Повтор гри суперника:</b> після завершення дуелі можна натиснути <i>«👁️ Подивитись як зіграв суперник»</i> і побачити всі його 15 ударів на полі.</li>
+                    </ul>
+                    <div class="warn-box">
+                        ⚠️ <b>Важливо:</b> Кожен твій удар миттєво зберігається в базі. Якщо під час дуелі пропаде інтернет або закриється гра, ти зможеш продовжити рівно з того удару, на якому зупинився!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Розділ 3: Система 10 футбольних ліг -->
+            <div class="acc-item">
+                <button class="acc-header">
+                    <div class="acc-left">
+                        <div class="acc-icon">🏆</div>
+                        <div>
+                            <div class="acc-title">Система 10 футбольних ліг</div>
+                            <div class="acc-sub">Шлях від Дворового футболіста до Ліги Чемпіонів</div>
+                        </div>
+                    </div>
+                    <span class="acc-arrow">▾</span>
+                </button>
+                <div class="acc-body">
+                    <p>Твоя ліга визначається загальною кількістю перемог у матчах та дуелях:</p>
+                    <table class="league-mini-table">
+                        <thead>
+                            <tr>
+                                <th>Ліга</th>
+                                <th>Потрібно перемог</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1. 👟 Дворовий футболіст</td><td>0</td></tr>
+                            <tr><td>2. 🏘️ Районний футбол</td><td>10</td></tr>
+                            <tr><td>3. 🏙️ Міська ліга</td><td>50</td></tr>
+                            <tr><td>4. 🗺️ Обласний чемпіонат</td><td>120</td></tr>
+                            <tr><td>5. 🥉 Друга ліга</td><td>250</td></tr>
+                            <tr><td>6. 🥈 Перша ліга</td><td>450</td></tr>
+                            <tr><td>7. 🥇 Вища ліга</td><td>750</td></tr>
+                            <tr><td>8. ⭐ Прем'єр-ліга</td><td>1 200</td></tr>
+                            <tr><td>9. 🔥 Ліга Європи</td><td>2 000</td></tr>
+                            <tr><td>10. 🏆 Ліга Чемпіонів</td><td>3 500+</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Розділ 4: Монети, бонуси та Гардероб -->
+            <div class="acc-item">
+                <button class="acc-header">
+                    <div class="acc-left">
+                        <div class="acc-icon">👕</div>
+                        <div>
+                            <div class="acc-title">Монети, Бонус 24г та Гардероб</div>
+                            <div class="acc-sub">Де брати монети та як змінити стиль гравця</div>
+                        </div>
+                    </div>
+                    <span class="acc-arrow">▾</span>
+                </button>
+                <div class="acc-body">
+                    <ul class="rule-list">
+                        <li><b>Щоденний бонус:</b> на головному екрані праворуч є кнопка <b>🎁 Бонус</b> — натискай раз на 24 години, щоб безкоштовно забирати <b>+150 💰</b>.</li>
+                        <li><b>Заробіток у Тренуванні:</b> у режимі <b>🎯 Тренування</b> за кожне влучання в мішень ти отримуєш монети (а за серію влучань без промахів діє множник нагороди).</li>
+                        <li><b>Гардероб (Магазин):</b> купуй та одягай нові футболки, шорти, бутси, воротарські рукавички, м'ячі, а також обирай свій <b>ігровий номер на спину</b>. Твій вигляд бачать усі суперники в 3D-профілі!</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Розділ 5: Профіль та чесна гра -->
+            <div class="acc-item">
+                <button class="acc-header">
+                    <div class="acc-left">
+                        <div class="acc-icon">🛡️</div>
+                        <div>
+                            <div class="acc-title">Профіль Telegram та чесна гра</div>
+                            <div class="acc-sub">Синхронізація прогресу та захист</div>
+                        </div>
+                    </div>
+                    <span class="acc-arrow">▾</span>
+                </button>
+                <div class="acc-body">
+                    <ul class="rule-list">
+                        <li><b>Автоматична прив'язка:</b> твої монети, перемоги, ліга та куплена форма прив'язані до твого <b>Telegram ID</b> і зберігаються у хмарній базі.</li>
+                        <li><b>Статистика дуелей:</b> у картці кожного гравця відображається його <b>середній бал за дуель</b> та <b>відсоток перемог</b> — використовуй це, щоб оцінити силу суперника перед ставкою!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 3                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 3                     ║ -->
+<!-- ║           Логіка перемикання розділів (акордеон)             ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+    <script>
+        document.querySelectorAll('.acc-header').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const currentItem = btn.closest('.acc-item');
+                const wasOpen = currentItem.classList.contains('open');
+
+                document.querySelectorAll('.acc-item').forEach((item) => {
+                    item.classList.remove('open');
+                });
+
+                if (!wasOpen) {
+                    currentItem.classList.add('open');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 3 з 3                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
