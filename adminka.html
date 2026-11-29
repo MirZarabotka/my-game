@@ -116,7 +116,7 @@
 <!-- ║                     КІНЕЦЬ ЧАСТИНИ 1 з 4                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 2 з 4                     ║ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 2 з 5                     ║ -->
 <!-- ║       Екран тривоги, скарбниця, техроботи та турніри         ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <body>
@@ -159,6 +159,16 @@
             font-weight: 900;
             color: #facc15;
             margin-top: 2px;
+        }
+        .tourn-live-box {
+            background: rgba(7, 19, 38, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 14px;
+            padding: 11px 12px;
+            margin-bottom: 12px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: #cbd5e1;
         }
     </style>
 
@@ -213,7 +223,44 @@
             </div>
         </div>
 
-        <!-- 2. Режим технічних робіт -->
+        <!-- 2. Керування турнірами -->
+        <div class="card" style="border-color: rgba(245, 158, 11, 0.55);">
+            <h2 style="color:#fbbf24;">🏆 Керування турнірами</h2>
+
+            <div class="tourn-live-box" id="tourn-live-info">
+                Завантаження стану турніру...
+            </div>
+
+            <label style="font-size:0.76rem; color:#94a3b8; display:block; margin-bottom:4px;">Назва турніру</label>
+            <input type="text" id="tourn-title" placeholder="Наприклад: Кубок Чемпіонів #1">
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;">
+                <div>
+                    <label style="font-size:0.72rem; color:#94a3b8; display:block; margin-bottom:4px;">Днів триває</label>
+                    <input type="number" id="tourn-days" value="7" min="1" max="60">
+                </div>
+                <div>
+                    <label style="font-size:0.72rem; color:#94a3b8; display:block; margin-bottom:4px;">Призерів (Топ-N)</label>
+                    <input type="number" id="tourn-winners" value="3" min="1" max="20">
+                </div>
+                <div>
+                    <label style="font-size:0.72rem; color:#94a3b8; display:block; margin-bottom:4px;">Фонд (💰)</label>
+                    <input type="number" id="tourn-prize" value="1000" min="0" step="50">
+                </div>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+                <button class="btn btn-green" id="btn-start-tourn">🚀 Запустити новий</button>
+                <button class="btn btn-blue" id="btn-edit-tourn">💾 Зберегти правки</button>
+            </div>
+
+            <div style="display:flex; gap:8px;">
+                <button class="btn" id="btn-add-day" style="background:#1e293b; color:#38bdf8; border:1px solid rgba(56,189,248,0.4);">➕ Додати 1 день</button>
+                <button class="btn btn-red" id="btn-finish-tourn">🏁 Завершити і роздати призи</button>
+            </div>
+        </div>
+
+        <!-- 3. Режим технічних робіт -->
         <div class="card">
             <h2>🔧 Доступ до головної (Техроботи)</h2>
             <div class="row-between">
@@ -227,43 +274,16 @@
             </div>
         </div>
 
-        <!-- 3. Пошук гравця і керування монетами -->
+        <!-- 4. Пошук гравця і керування монетами -->
         <div class="card">
             <h2>💰 Керування монетами гравців</h2>
             <input type="text" id="player-search-input" placeholder="🔍 Пошук за @логіном, іменем або ID...">
             <div style="font-size:0.74rem; color:#94a3b8;" id="players-count-lbl">Завантаження бази гравців...</div>
             <div id="admin-players-list"></div>
         </div>
-
-        <!-- 4. Налаштування майбутніх турнірів -->
-        <div class="card" style="border-color: rgba(245, 158, 11, 0.45);">
-            <h2 style="color:#fbbf24;">🏆 Налаштування турнірів (Підготовка)</h2>
-            <label style="font-size:0.76rem; color:#94a3b8; display:block; margin-bottom:4px;">Назва турніру</label>
-            <input type="text" id="tourn-title" placeholder="Наприклад: Кубок Чемпіонів">
-
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-                <div>
-                    <label style="font-size:0.76rem; color:#94a3b8; display:block; margin-bottom:4px;">Внесок (💰)</label>
-                    <input type="number" id="tourn-fee" value="200" min="0" step="50">
-                </div>
-                <div>
-                    <label style="font-size:0.76rem; color:#94a3b8; display:block; margin-bottom:4px;">Призовий фонд (💰)</label>
-                    <input type="number" id="tourn-prize" value="2000" min="0" step="100">
-                </div>
-            </div>
-
-            <label style="font-size:0.76rem; color:#94a3b8; display:block; margin-bottom:4px;">Статус турніру</label>
-            <select id="tourn-status">
-                <option value="soon">⏳ Скоро (Анонс)</option>
-                <option value="registration">📝 Відкрита реєстрація</option>
-                <option value="active">⚔️ Турнір триває</option>
-            </select>
-
-            <button class="btn btn-amber" id="btn-save-tourn">💾 Зберегти налаштування турніру</button>
-        </div>
     </div>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 4                     ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 5                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 4                     ║ -->
@@ -368,15 +388,16 @@
             document.getElementById('admin-content').style.display = 'block';
             initAdminPanel();
         }
-// ╔══════════════════════════════════════════════════════════════╗ -->
-//<!-- ║                     КІНЕЦЬ ЧАСТИНИ 3 з 4                     ║ -->
-//<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+// ╔══════════════════════════════════════════════════════════════╗ 
+// ║                     КІНЕЦЬ ЧАСТИНИ 3 з 4                     ║ 
+// ╚══════════════════════════════════════════════════════════════╝ 
 // ╔══════════════════════════════════════════════════════════════╗
-// ║                    ПОЧАТОК ЧАСТИНИ 4 з 5                     ║
-// ║      Скарбниця арени, список гравців та ініціалізація        ║
+// ║                    ПОЧАТОК ЧАСТИНИ 4 з 5                     ║ 
+// ║      Скарбниця арени, стан турніру та ініціалізація          ║ 
 // ╚══════════════════════════════════════════════════════════════╝
         let allPlayers = [];
         let treasuryBalance = 0;
+        let currentTournament = null;
 
         function updateMaintBadge(isEnabled) {
             const badge = document.getElementById('maint-badge');
@@ -393,6 +414,27 @@
             treasuryBalance = Math.max(0, Number(val) || 0);
             const el = document.getElementById('treasury-coins-val');
             if (el) el.textContent = `💰 ${treasuryBalance}`;
+        }
+
+        function updateTournamentLiveBox(t) {
+            currentTournament = t;
+            const box = document.getElementById('tourn-live-info');
+            if (!box) return;
+
+            if (!t || t.status !== 'active' || !t.endTime) {
+                box.innerHTML = `Стан: <b style="color:#94a3b8;">Немає активного турніру</b> (заповни поля нижче і натисни «🚀 Запустити новий»)`;
+                return;
+            }
+
+            const leftMs = Math.max(0, Number(t.endTime) - Date.now());
+            const daysLeft = Math.floor(leftMs / (1000 * 60 * 60 * 24));
+            const hrsLeft = Math.floor((leftMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minsLeft = Math.floor((leftMs % (1000 * 60 * 60)) / (1000 * 60));
+
+            box.innerHTML =
+                `🟢 <b>Активний турнір:</b> ${t.title}<br>` +
+                `⏳ <b>Залишилось часу:</b> ${leftMs > 0 ? `${daysLeft}д ${hrsLeft}г ${minsLeft}хв` : '<span style="color:#f87171;">Час вийшов!</span>'}<br>` +
+                `🏆 <b>Призерів:</b> Топ-${t.winnersCount || 3} • <b>Призовий фонд:</b> 💰 ${t.prize || 0}`;
         }
 
         function renderFilteredPlayers() {
@@ -472,11 +514,13 @@
                 }
             }
 
-            if (settingsData && settingsData.tournament) {
-                document.getElementById('tourn-title').value = settingsData.tournament.title || '';
-                document.getElementById('tourn-fee').value = settingsData.tournament.fee ?? 200;
-                document.getElementById('tourn-prize').value = settingsData.tournament.prize ?? 2000;
-                document.getElementById('tourn-status').value = settingsData.tournament.status || 'soon';
+            const tData = settingsData && settingsData.tournament;
+            updateTournamentLiveBox(tData);
+            if (tData) {
+                document.getElementById('tourn-title').value = tData.title || '';
+                document.getElementById('tourn-days').value = tData.durationDays || 7;
+                document.getElementById('tourn-winners').value = tData.winnersCount || 3;
+                document.getElementById('tourn-prize').value = tData.prize ?? 1000;
             }
 
             if (playersData && typeof playersData === 'object') {
@@ -489,9 +533,214 @@
 // ║                     КІНЕЦЬ ЧАСТИНИ 4 з 5                     ║
 // ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
-// ║                    ПОЧАТОК ЧАСТИНИ 5 з 5                     ║
-// ║     Кнопки виводу скарбниці, техробіт та турнірів            ║
+// ║                    ПОЧАТОК ЧАСТИНИ 5 з 6                     ║
+// ║      Розрахунок таблиці, запуск та редагування турніру       ║
 // ╚══════════════════════════════════════════════════════════════╝
+        function calculatePlacePrize(placeIndex, winnersCount, totalPrize) {
+            const wCount = Math.max(1, Number(winnersCount) || 3);
+            const fund = Math.max(0, Number(totalPrize) || 0);
+            if (placeIndex >= wCount || fund <= 0) return 0;
+
+            let totalWeight = 0;
+            const weights = [];
+            for (let i = 0; i < wCount; i++) {
+                const w = Math.pow(wCount - i, 1.45);
+                weights.push(w);
+                totalWeight += w;
+            }
+            return Math.floor((weights[placeIndex] / totalWeight) * fund);
+        }
+
+        function buildTournamentStandings(duelsObj, playersList, startTime, endTime) {
+            const playersMap = {};
+            playersList.forEach(p => { playersMap[p.id] = p; });
+            const tableMap = {};
+
+            const ensureRow = (id, fallbackName) => {
+                if (!tableMap[id]) {
+                    tableMap[id] = {
+                        id,
+                        name: (playersMap[id] && playersMap[id].name) || fallbackName || 'Гравець',
+                        played: 0, wins: 0, draws: 0, losses: 0,
+                        scored: 0, conceded: 0, points: 0
+                    };
+                }
+                return tableMap[id];
+            };
+
+            if (duelsObj && typeof duelsObj === 'object') {
+                Object.values(duelsObj).forEach(d => {
+                    if (!d || d.status !== 'finished' || !d.challenger || !d.opponent) return;
+                    const tStamp = Number(d.createdAt) || 0;
+                    if (startTime && tStamp < startTime) return;
+                    if (endTime && tStamp > endTime) return;
+
+                    const p1 = ensureRow(d.challenger.id, d.challenger.name);
+                    const p2 = ensureRow(d.opponent.id, d.opponent.name);
+                    const s1 = Number(d.challenger.score) || 0;
+                    const s2 = Number(d.opponent.score) || 0;
+
+                    p1.played += 1; p2.played += 1;
+                    p1.scored += s1; p1.conceded += s2;
+                    p2.scored += s2; p2.conceded += s1;
+
+                    if (s1 > s2) { p1.wins += 1; p1.points += 3; p2.losses += 1; }
+                    else if (s2 > s1) { p2.wins += 1; p2.points += 3; p1.losses += 1; }
+                    else { p1.draws += 1; p2.draws += 1; p1.points += 1; p2.points += 1; }
+                });
+            }
+
+            const rows = Object.values(tableMap);
+            rows.sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                const diffA = a.scored - a.conceded;
+                const diffB = b.scored - b.conceded;
+                if (diffB !== diffA) return diffB - diffA;
+                if (b.scored !== a.scored) return b.scored - a.scored;
+                return b.wins - a.wins;
+            });
+            return rows;
+        }
+
+        document.getElementById('btn-start-tourn').addEventListener('click', async () => {
+            const title = document.getElementById('tourn-title').value.trim() || 'Кубок Чемпіонів';
+            const days = Math.max(1, Number(document.getElementById('tourn-days').value) || 7);
+            const winnersCount = Math.max(1, Number(document.getElementById('tourn-winners').value) || 3);
+            const prize = Math.max(0, Number(document.getElementById('tourn-prize').value) || 0);
+
+            if (!confirm(`Запустити новий турнір «${title}» на ${days} дн. з фондом ${prize} 💰 для Топ-${winnersCount}?`)) return;
+
+            const now = Date.now();
+            const payload = {
+                id: 'tourn_' + now,
+                title,
+                durationDays: days,
+                winnersCount,
+                prize,
+                status: 'active',
+                startTime: now,
+                endTime: now + days * 24 * 60 * 60 * 1000,
+                updatedAt: now
+            };
+
+            await fbRequest('PUT', '/settings/tournament.json', payload);
+            updateTournamentLiveBox(payload);
+            alert(`🚀 Турнір «${title}» запущено! Усі нові дуелі вже йдуть у залік.`);
+        });
+
+        document.getElementById('btn-edit-tourn').addEventListener('click', async () => {
+            if (!currentTournament || currentTournament.status !== 'active') {
+                alert('⚠️ Спочатку запусти активний турнір кнопкою «🚀 Запустити новий».');
+                return;
+            }
+            const title = document.getElementById('tourn-title').value.trim() || currentTournament.title;
+            const days = Math.max(1, Number(document.getElementById('tourn-days').value) || currentTournament.durationDays || 7);
+            const winnersCount = Math.max(1, Number(document.getElementById('tourn-winners').value) || 3);
+            const prize = Math.max(0, Number(document.getElementById('tourn-prize').value) || 0);
+
+            const startT = Number(currentTournament.startTime) || Date.now();
+            const updated = {
+                ...currentTournament,
+                title,
+                durationDays: days,
+                winnersCount,
+                prize,
+                endTime: startT + days * 24 * 60 * 60 * 1000,
+                updatedAt: Date.now()
+            };
+
+            await fbRequest('PUT', '/settings/tournament.json', updated);
+            updateTournamentLiveBox(updated);
+            alert('💾 Зміни активного турніру збережено!');
+        });
+
+        document.getElementById('btn-add-day').addEventListener('click', async () => {
+            if (!currentTournament || currentTournament.status !== 'active') {
+                alert('⚠️ Немає активного турніру.');
+                return;
+            }
+            const newEnd = (Number(currentTournament.endTime) || Date.now()) + 24 * 60 * 60 * 1000;
+            const newDays = (Number(currentTournament.durationDays) || 1) + 1;
+            document.getElementById('tourn-days').value = String(newDays);
+
+            const updated = {
+                ...currentTournament,
+                durationDays: newDays,
+                endTime: newEnd,
+                updatedAt: Date.now()
+            };
+            await fbRequest('PUT', '/settings/tournament.json', updated);
+            updateTournamentLiveBox(updated);
+            alert('➕ Додано 1 день до завершення турніру!');
+        });
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                     КІНЕЦЬ ЧАСТИНИ 5 з 6                     ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 6 з 6                     ║
+// ║      Завершення турніру, виплата призів, скарбниця, техроботи║
+// ╚══════════════════════════════════════════════════════════════╝
+        document.getElementById('btn-finish-tourn').addEventListener('click', async () => {
+            if (!currentTournament || currentTournament.status !== 'active') {
+                alert('⚠️ Немає активного турніру для завершення.');
+                return;
+            }
+            if (!confirm(`Завершити турнір «${currentTournament.title}» та автоматично виплатити нагороди призерам?`)) return;
+
+            const duelsData = await fbRequest('GET', '/duels.json').catch(() => null);
+            const standings = buildTournamentStandings(
+                duelsData,
+                allPlayers,
+                Number(currentTournament.startTime) || 0,
+                Date.now()
+            );
+
+            const wCount = Number(currentTournament.winnersCount) || 3;
+            const prizePool = Number(currentTournament.prize) || 0;
+            let payoutReport = [];
+
+            for (let i = 0; i < Math.min(wCount, standings.length); i++) {
+                const row = standings[i];
+                const reward = calculatePlacePrize(i, wCount, prizePool);
+                if (reward > 0) {
+                    const dbPlayer = allPlayers.find(p => p.id === row.id);
+                    const prevCoins = dbPlayer ? (Number(dbPlayer.coins) || 0) : 0;
+                    const newCoins = prevCoins + reward;
+                    await fbRequest('PATCH', `/players/${row.id}.json`, { coins: newCoins });
+                    if (dbPlayer) dbPlayer.coins = newCoins;
+                    if (row.id === localStorage.getItem('tg_player_id')) {
+                        localStorage.setItem('player_coins', String(newCoins));
+                    }
+                    payoutReport.push(`${i + 1}. ${row.name}: +${reward} 💰`);
+                }
+            }
+
+            const archiveRecord = {
+                ...currentTournament,
+                status: 'finished',
+                finishedAt: Date.now(),
+                standings
+            };
+            await fbRequest('PUT', `/tournaments_archive/${currentTournament.id}.json`, archiveRecord);
+
+            const resetTourn = {
+                title: 'Новий Кубок Чемпіонів',
+                durationDays: 7,
+                winnersCount: 3,
+                prize: 0,
+                status: 'soon',
+                updatedAt: Date.now()
+            };
+            await fbRequest('PUT', '/settings/tournament.json', resetTourn);
+            updateTournamentLiveBox(resetTourn);
+            renderFilteredPlayers();
+
+            alert(
+                `🏁 Турнір завершено та перенесено в архів!\n\nВиплачені нагороди:\n` +
+                (payoutReport.length ? payoutReport.join('\n') : 'Учасників не було.')
+            );
+        });
+
         document.getElementById('btn-claim-treasury').addEventListener('click', async () => {
             if (treasuryBalance <= 0) {
                 alert('🏦 У скарбниці поки що 0 💰.');
@@ -506,10 +755,7 @@
             }
 
             const myId = localStorage.getItem('tg_player_id');
-            if (!myId) {
-                alert('❌ Не знайдено твій ID гравця!');
-                return;
-            }
+            if (!myId) return;
 
             const remaining = treasuryBalance - take;
             const myCurCoins = Number(localStorage.getItem('player_coins') || 0) + take;
@@ -545,16 +791,14 @@
             prizeInput.value = String(newPrize);
 
             await fbRequest('PUT', '/treasury/commission.json', remaining);
-            await fbRequest('PATCH', '/settings/tournament.json', {
-                title: document.getElementById('tourn-title').value.trim() || 'Кубок Чемпіонів',
-                fee: Number(document.getElementById('tourn-fee').value) || 0,
-                prize: newPrize,
-                status: document.getElementById('tourn-status').value,
-                updatedAt: Date.now()
-            });
+            await fbRequest('PATCH', '/settings/tournament.json', { prize: newPrize, updatedAt: Date.now() });
 
+            if (currentTournament) {
+                currentTournament.prize = newPrize;
+                updateTournamentLiveBox(currentTournament);
+            }
             updateTreasuryUI(remaining);
-            alert(`🏆 Переказано +${transfer} 💰 у Призовий фонд турніру! Новий фонд: ${newPrize} 💰. Залишок у скарбниці: ${remaining} 💰.`);
+            alert(`🏆 Призовий фонд поповнено на +${transfer} 💰! Новий фонд: ${newPrize} 💰.`);
         });
 
         document.getElementById('player-search-input').addEventListener('input', renderFilteredPlayers);
@@ -573,21 +817,9 @@
             updateMaintBadge(false);
             alert('🔓 Гру знову відкрито для всіх гравців!');
         });
-
-        document.getElementById('btn-save-tourn').addEventListener('click', async () => {
-            const payload = {
-                title: document.getElementById('tourn-title').value.trim() || 'Кубок Чемпіонів',
-                fee: Number(document.getElementById('tourn-fee').value) || 0,
-                prize: Number(document.getElementById('tourn-prize').value) || 0,
-                status: document.getElementById('tourn-status').value,
-                updatedAt: Date.now()
-            };
-            await fbRequest('PATCH', '/settings/tournament.json', payload);
-            alert('🏆 Налаштування турніру збережено в базі!');
-        });
     </script>
 </body>
 </html>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 5 з 5                     ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 6 з 6                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
