@@ -1,6 +1,6 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 6                     ║ -->
-<!-- ║            Адмін-панель: стилі та панель вкладок             ║ -->
+<!-- ║         Адмін-панель: стилі та вертикальні вкладки           ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
@@ -34,48 +34,46 @@
         .title-box h1 { font-size: 1.15rem; font-weight: 900; color: #f59e0b; }
         .title-box p { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
 
-        /* Панель вкладок */
+        /* Панель вкладок стовпчиком */
         .admin-tabs {
             display: flex;
-            gap: 6px;
-            overflow-x: auto;
+            flex-direction: column;
+            gap: 8px;
             background: rgba(15, 23, 42, 0.9);
-            padding: 6px;
-            border-radius: 16px;
+            padding: 8px;
+            border-radius: 18px;
             border: 1px solid rgba(255, 255, 255, 0.12);
-            margin-bottom: 14px;
-            scrollbar-width: none;
+            margin-bottom: 16px;
         }
-        .admin-tabs::-webkit-scrollbar { display: none; }
 
         .admin-tab-btn {
-            flex: 1 0 auto;
-            padding: 9px 11px;
-            border-radius: 11px;
-            border: none;
-            background: transparent;
-            color: #94a3b8;
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(11, 19, 36, 0.85);
+            color: #cbd5e1;
             font-weight: 900;
-            font-size: 0.78rem;
+            font-size: 0.9rem;
             cursor: pointer;
             transition: 0.18s;
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 5px;
-            white-space: nowrap;
+            justify-content: space-between;
+            text-align: left;
         }
         .admin-tab-btn.active {
             background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #38bdf8;
             color: #ffffff;
-            box-shadow: 0 5px 14px rgba(2, 132, 199, 0.4);
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.4);
         }
         .sec-badge {
             background: #ef4444;
             color: #fff;
-            font-size: 0.66rem;
-            padding: 1px 6px;
-            border-radius: 8px;
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 9px;
             display: none;
         }
 
