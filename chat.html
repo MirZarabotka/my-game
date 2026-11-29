@@ -399,6 +399,21 @@
                 </div>
             </div>
 
+            <div class="stats-grid" style="margin-top:8px;">
+                <div class="stat-box">
+                    <div class="stat-val" id="modal-duels-total" style="color:#38bdf8;">0</div>
+                    <div class="stat-lbl">⚔️ Дуелей</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="modal-duels-avg" style="color:#a855f7;">0.0</div>
+                    <div class="stat-lbl">🎯 Середній бал</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val green" id="modal-duels-wr">0%</div>
+                    <div class="stat-lbl">🏅 Перемог у дуелях</div>
+                </div>
+            </div>
+
             <div id="duel-challenge-box" style="display:none;">
                 <button class="full-btn btn-duel" id="open-bet-btn">⚔️ ВИКЛИКАТИ НА ДУЕЛЬ</button>
                 <div class="bet-selector" id="bet-selector">
@@ -451,7 +466,7 @@
         }
     </script>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!--                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 4 з 7                     ║ -->
@@ -570,9 +585,11 @@
 // ║                     КІНЕЦЬ ЧАСТИНИ 4 з 7                     ║
 // ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
-// ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║ -->
+// ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║
 // ║       Перевірка банів та відмальовка повідомлень з реакціями ║
 // ╚══════════════════════════════════════════════════════════════╝
+        let duelsMap = {};
+
         function isUserFounder(userId, userObj) {
             if (userId === me.id && me.isFounder) return true;
             const n = String((userObj && userObj.name) || '').toLowerCase();
@@ -666,7 +683,8 @@
                     reactsHTML += `<button class="react-btn ${iClicked ? 'active' : ''}" data-emoji="${emoji}">${emoji}${count > 0 ? ` <span>${count}</span>` : ''}</button>`;
                 });
 
-                const canDelete = me.isFounder || msg.senderId === me.id || (canModerate() && !founderFlag);
+                // Видаляти повідомлення можуть ЛИШЕ Засновник та призначені Модератори
+                const canDelete = me.isFounder || (isUserModer(me.id) && !founderFlag);
                 const canMuteTarget = canModerate() && msg.senderId !== me.id && !founderFlag && !(isUserModer(msg.senderId) && !me.isFounder);
 
                 card.innerHTML = `
@@ -745,8 +763,28 @@
 // ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
 // ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║
-// ║      Відправка повідомлень та відкриття 3D-картки гравця     ║
+// ║      Відправка повідомлень, статистика дуелей та 3D-картка   ║
 // ╚══════════════════════════════════════════════════════════════╝
+        function calcPlayerDuelStats(playerId) {
+            let total = 0, wins = 0, pointsSum = 0;
+            if (duelsMap && typeof duelsMap === 'object') {
+                Object.values(duelsMap).forEach(d => {
+                    if (!d || d.status !== 'finished' || !d.challenger || !d.opponent) return;
+                    const isC = d.challenger.id === playerId;
+                    const isO = d.opponent.id === playerId;
+                    if (!isC && !isO) return;
+                    total++;
+                    const myScore = Number(isC ? d.challenger.score : d.opponent.score) || 0;
+                    const oppScore = Number(isC ? d.opponent.score : d.challenger.score) || 0;
+                    pointsSum += myScore;
+                    if (myScore > oppScore) wins++;
+                });
+            }
+            const avg = total > 0 ? (pointsSum / total).toFixed(1) : '0.0';
+            const wr = total > 0 ? Math.round((wins / total) * 100) + '%' : '0%';
+            return { total, avg, wr };
+        }
+
         async function sendChatMessage() {
             if (checkMyBanStatus()) return;
             const input = document.getElementById('chat-input');
@@ -798,22 +836,29 @@
         }
 
         function openPlayer3DCard(player) {
-            const league = getLeagueForWins(player.wins || 0);
-            document.getElementById('modal-player-name').textContent = player.name;
+            const freshPlayer = (player && player.id && playersMap[player.id]) ? playersMap[player.id] : player;
+            const league = getLeagueForWins(freshPlayer.wins || 0);
+            document.getElementById('modal-player-name').textContent = freshPlayer.name;
             const lEl = document.getElementById('modal-player-league');
             lEl.textContent = `${league.icon} ${league.name}`;
             lEl.style.color = league.color;
 
-            document.getElementById('modal-wins').textContent = `🏆 ${player.wins || 0}`;
-            document.getElementById('modal-coins').textContent = `💰 ${player.coins || 0}`;
-            document.getElementById('modal-joined').textContent = player.joinedAt || 'Гравець';
+            document.getElementById('modal-wins').textContent = `🏆 ${freshPlayer.wins || 0}`;
+            document.getElementById('modal-coins').textContent = `💰 ${freshPlayer.coins || 0}`;
+            document.getElementById('modal-joined').textContent = freshPlayer.joinedAt || 'Гравець';
+
+            // Статистика дуелей гравця
+            const dStats = calcPlayerDuelStats(freshPlayer.id);
+            document.getElementById('modal-duels-total').textContent = String(dStats.total);
+            document.getElementById('modal-duels-avg').textContent = dStats.avg;
+            document.getElementById('modal-duels-wr').textContent = dStats.wr;
 
             const duelBox = document.getElementById('duel-challenge-box');
             const openBetBtn = document.getElementById('open-bet-btn');
             const betSelector = document.getElementById('bet-selector');
             const betSlider = document.getElementById('bet-slider');
 
-            if (player.id !== me.id) {
+            if (freshPlayer.id && freshPlayer.id !== me.id) {
                 duelBox.style.display = 'block';
                 betSelector.style.display = 'none';
                 openBetBtn.onclick = () => { betSelector.style.display = 'block'; };
@@ -830,8 +875,8 @@
                     myCoins -= bet;
                     localStorage.setItem('player_coins', String(myCoins));
                     await fbRequest('PATCH', `/players/${me.id}.json`, { coins: myCoins });
-                    await createDuelChallenge(playersMap[me.id] || me, player, bet);
-                    alert(`⚔️ Виклик на дуель надіслано гравцю ${player.name}!`);
+                    await createDuelChallenge(playersMap[me.id] || me, freshPlayer, bet);
+                    alert(`⚔️ Виклик на дуель надіслано гравцю ${freshPlayer.name}!`);
                     modalEl.classList.remove('open');
                 };
             } else {
@@ -847,21 +892,21 @@
             const adminCtrl = document.getElementById('admin-player-controls');
             const modBtn = document.getElementById('toggle-moder-btn');
             const banBtn = document.getElementById('open-ban-from-profile-btn');
-            const targetIsFounder = isUserFounder(player.id, player);
+            const targetIsFounder = isUserFounder(freshPlayer.id, freshPlayer);
 
-            if (canModerate() && player.id !== me.id && !targetIsFounder) {
+            if (canModerate() && freshPlayer.id !== me.id && !targetIsFounder) {
                 adminCtrl.style.display = 'block';
                 if (me.isFounder) {
                     modBtn.style.display = 'block';
-                    const isMod = isUserModer(player.id);
+                    const isMod = isUserModer(freshPlayer.id);
                     modBtn.textContent = isMod ? '❌ Зняти права Модератора' : '🛡️ Призначити Модером чату';
                     modBtn.onclick = async () => {
                         if (isMod) {
-                            await fbRequest('DELETE', `/chat/moderators/${player.id}.json`);
-                            alert(`З гравця ${player.name} знято права модератора.`);
+                            await fbRequest('DELETE', `/chat/moderators/${freshPlayer.id}.json`);
+                            alert(`З гравця ${freshPlayer.name} знято права модератора.`);
                         } else {
-                            await fbRequest('PUT', `/chat/moderators/${player.id}.json`, { name: player.name, assignedAt: Date.now() });
-                            alert(`🛡️ ${player.name} призначено Модератором чату!`);
+                            await fbRequest('PUT', `/chat/moderators/${freshPlayer.id}.json`, { name: freshPlayer.name, assignedAt: Date.now() });
+                            alert(`🛡️ ${freshPlayer.name} призначено Модератором чату!`);
                         }
                         modalEl.classList.remove('open');
                         syncChatData();
@@ -872,14 +917,14 @@
 
                 banBtn.onclick = () => {
                     modalEl.classList.remove('open');
-                    openBanModal(player);
+                    openBanModal(freshPlayer);
                 };
             } else {
                 adminCtrl.style.display = 'none';
             }
 
             while (playerHolder.children.length) playerHolder.remove(playerHolder.children.at(0));
-            const kit = player.kit || { jersey: 'j1', shorts: 's1', boots: 'b1' };
+            const kit = freshPlayer.kit || { jersey: 'j1', shorts: 's1', boots: 'b1' };
             gltfLoader.load('player.glb?v=3', (gltf) => {
                 const model = gltf.scene || (gltf.scenes && gltf.scenes.at(0));
                 if (!model) return;
@@ -936,16 +981,18 @@
         };
 
         async function syncChatData() {
-            const [pData, mData, modData, bData] = await Promise.all([
+            const [pData, mData, modData, bData, dData] = await Promise.all([
                 fbRequest('GET', '/players.json').catch(() => ({})),
                 fbRequest('GET', '/chat/messages.json').catch(() => ({})),
                 fbRequest('GET', '/chat/moderators.json').catch(() => ({})),
-                fbRequest('GET', '/chat/bans.json').catch(() => ({}))
+                fbRequest('GET', '/chat/bans.json').catch(() => ({})),
+                fbRequest('GET', '/duels.json').catch(() => ({}))
             ]);
             playersMap = pData || {};
             messagesMap = mData || {};
             moderatorsMap = modData || {};
             bansMap = bData || {};
+            duelsMap = dData || {};
 
             checkMyBanStatus();
             renderChatMessages();
@@ -973,4 +1020,3 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                     КІНЕЦЬ ЧАСТИНИ 7 з 7                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
-
