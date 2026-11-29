@@ -1,4 +1,7 @@
-<!-- ==================== ПОЧАТОК ЧАСТИНИ 1 з 10 ==================== -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║              ПОЧАТОК ЧАСТИНИ 1.1 з 10 (Блок 1 з 3)           ║ -->
+<!-- ║           Базові стилі, верхня панель та банери              ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -93,6 +96,13 @@
         }
         #duels-hub-modal.active, #match-lobby-modal.active, #duel-result-modal.active, #mini-stats-modal.active { display: flex; }
         #mini-stats-modal { z-index: 75; background: rgba(2, 6, 23, 0.92); }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║               КІНЕЦЬ ЧАСТИНИ 1.1 з 10 (Блок 1 з 3)           ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║              ПОЧАТОК ЧАСТИНИ 1.2 з 10 (Блок 2 з 3)           ║ */
+/* ║       Стилі 4 вкладок, афіші VS та карток результатів        ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         .result-card {
             width: 100%; max-width: 410px;
             background: linear-gradient(170deg, #132744, #0b172a);
@@ -105,9 +115,10 @@
             display: flex; gap: 6px; margin: 12px 0;
             background: rgba(15, 23, 42, 0.85); padding: 5px; border-radius: 14px;
             border: 1px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap;
         }
         .hub-tab {
-            flex: 1; padding: 8px 4px; border-radius: 10px; border: none;
+            flex: 1 1 45%; padding: 8px 4px; border-radius: 10px; border: none;
             background: transparent; color: #94a3b8; font-weight: 800; font-size: 0.78rem;
             cursor: pointer; transition: 0.2s;
         }
@@ -169,6 +180,13 @@
         .btn-other { background: #334155; color: #f8fafc; }
     </style>
 </head>
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║               КІНЕЦЬ ЧАСТИНИ 1.2 з 10 (Блок 2 з 3)           ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║              ПОЧАТОК ЧАСТИНИ 1.3 з 10 (Блок 3 з 3)           ║ -->
+<!-- ║        HTML-розмітка 4 вкладок, лобі матчу та модалок        ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <body>
 
     <div id="loader-screen">
@@ -202,6 +220,7 @@
             <div class="res-title" style="color:#38bdf8; margin-bottom:2px;">⚔️ МОЇ ДУЕЛІ</div>
             <div class="hub-tabs">
                 <button class="hub-tab active" data-tab="pending" id="tab-pending">🔥 Прийняти (0)</button>
+                <button class="hub-tab" data-tab="outgoing" id="tab-outgoing">📤 Мої запити (0)</button>
                 <button class="hub-tab" data-tab="active" id="tab-active">⚔️ Активні (0)</button>
                 <button class="hub-tab" data-tab="finished" id="tab-finished">🏁 Завершені (0)</button>
             </div>
@@ -299,7 +318,9 @@
             }
         }
     </script>
-<!-- ==================== КІНЕЦЬ ЧАСТИНИ 1 з 10 ==================== -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║               КІНЕЦЬ ЧАСТИНИ 1.3 з 10 (Блок 3 з 3)           ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
 // ==================== ПОЧАТОК ЧАСТИНИ 2 з 10 ====================
     <script type="module">
         import * as THREE from 'three';
@@ -1387,7 +1408,10 @@
             startShotRunup(tx, ty, curve, power);
         });
 // ==================== КІНЕЦЬ ЧАСТИНИ 8 з 10 ====================
-// ==================== ПОЧАТОК ЧАСТИНИ 9 з 10 ====================
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                ПОЧАТОК ЧАСТИНИ 9.1 з 10 (Блок 1 з 4)         ║
+// ║         Спалахи, статистика гравців та вікно результатів     ║
+// ╚══════════════════════════════════════════════════════════════╝
         const hitFlashMesh = new THREE.Mesh(
             new THREE.RingGeometry(0.12, 0.58, 32),
             new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0, side: THREE.DoubleSide })
@@ -1413,7 +1437,7 @@
         function getShortInitials(name) {
             const clean = String(name || '').replace(/^@/, '').trim();
             const words = clean.split(/\s+/).filter(Boolean);
-            if (words.length >= 2) return (words[0].slice(0, 1) + words[1].slice(0, 1)).toUpperCase();
+            if (words.length >= 2) return (words.at(0).slice(0, 1) + words.at(1).slice(0, 1)).toUpperCase();
             return clean.slice(0, 2).toUpperCase() || '⚽';
         }
 
@@ -1526,6 +1550,13 @@
 
             modal.classList.add('active');
         }
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                 КІНЕЦЬ ЧАСТИНИ 9.1 з 10 (Блок 1 з 4)         ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                ПОЧАТОК ЧАСТИНИ 9.2 з 10 (Блок 2 з 4)         ║
+// ║    Збереження ударів, наступний удар та оцінка влучань       ║
+// ╚══════════════════════════════════════════════════════════════╝
         async function savePartialProgress() {
             const isFinishedAll = duelSession.shotsLog.length >= duelSession.maxShots;
             await fbRequest('PATCH', `/duels/${duelId}/${duelSession.role}.json`, {
@@ -1686,6 +1717,13 @@
 
             setTimeout(resetForNextShot, duelSession.isReplayMode ? 1150 : 1550);
         }
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                 КІНЕЦЬ ЧАСТИНИ 9.2 з 10 (Блок 2 з 4)         ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                ПОЧАТОК ЧАСТИНИ 9.3 з 10 (Блок 3 з 4)         ║
+// ║         Реплей суперника, реванш та афіша матчу VS           ║
+// ╚══════════════════════════════════════════════════════════════╝
         function playNextOpponentShot() {
             const enemy = duelSession.data[duelSession.enemyRole];
             const shots = enemy.shots || [];
@@ -1794,8 +1832,15 @@
                 }
             };
         }
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                 КІНЕЦЬ ЧАСТИНИ 9.3 з 10 (Блок 3 з 4)         ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║            ПОЧАТОК ЧАСТИНИ 9.4.1 з 10 (Підчастина 1 з 2)     ║
+// ║    Відображення 4 вкладок хабу та скасування запиту          ║
+// ╚══════════════════════════════════════════════════════════════╝
         let currentHubTab = 'pending';
-        let cachedGroupedDuels = { pending: [], active: [], finished: [] };
+        let cachedGroupedDuels = { pending: [], outgoing: [], active: [], finished: [] };
 
         function renderHubTab(tabName) {
             currentHubTab = tabName;
@@ -1808,10 +1853,13 @@
             const items = cachedGroupedDuels[tabName] || [];
 
             if (!items.length) {
-                const emptyText = tabName === 'pending'
-                    ? 'Немає нових викликів, які чекають на прийняття.'
-                    : (tabName === 'active' ? 'Немає активних дуелей. Виклич когось у рейтингу!' : 'Історія завершених дуелей поки порожня.');
-                listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:24px 10px; font-size:0.85rem;">${emptyText}</div>`;
+                const emptyMap = {
+                    pending: 'Немає нових викликів, які чекають на прийняття.',
+                    outgoing: 'У тебе немає активних вихідних запитів.',
+                    active: 'Немає активних дуелей. Виклич когось у рейтингу!',
+                    finished: 'Історія завершених дуелей поки порожня.'
+                };
+                listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:24px 10px; font-size:0.85rem;">${emptyMap[tabName] || ''}</div>`;
                 return;
             }
 
@@ -1848,6 +1896,34 @@
                         await respondToDuel(duel, false, 0);
                         openDuelsHub();
                     };
+                } else if (tabName === 'outgoing') {
+                    card.style.borderColor = '#fbbf24';
+                    card.innerHTML = `
+                        <div style="font-weight:800; font-size:0.9rem; margin-bottom:4px;">📤 Виклик гравцю ${duel.opponent.name}</div>
+                        <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:10px;">Заморожено: <b style="color:#facc15;">${duel.bet} 💰</b> • Очікуємо відповідь (${formatRemainingTime(duel.expiresAt)})</div>
+                        <button class="cancel-req-btn" style="width:100%; padding:9px; border-radius:10px; border:none; background:#ef4444; color:#fff; font-weight:800; cursor:pointer;">✕ Скасувати виклик і повернути ${duel.bet} 💰</button>
+                    `;
+                    card.querySelector('.cancel-req-btn').onclick = async () => {
+                        if (!confirm(`Скасувати виклик гравцю ${duel.opponent.name} та повернути ${duel.bet} 💰 на баланс?`)) return;
+
+                        const fresh = await fbRequest('GET', `/duels/${duel.id}.json`).catch(() => null);
+                        if (!fresh || fresh.status !== 'pending') {
+                            alert('⚠️ Суперник вже відповів на цей виклик!');
+                            openDuelsHub();
+                            return;
+                        }
+
+                        coins += duel.bet;
+                        localStorage.setItem('player_coins', String(coins));
+                        coinsEl.textContent = `💰 ${coins}`;
+
+                        await fbRequest('PATCH', `/players/${myId}.json`, { coins });
+                        await fbRequest('PATCH', `/duels/${duel.id}.json`, {
+                            status: 'cancelled',
+                            refunded: true
+                        });
+                        openDuelsHub();
+                    };
                 } else {
                     const playedCnt = Array.isArray(mySide.shots) ? mySide.shots.length : 0;
                     const statusText = duel.status === 'finished'
@@ -1873,7 +1949,13 @@
         document.querySelectorAll('.hub-tab').forEach(btn => {
             btn.addEventListener('click', () => renderHubTab(btn.dataset.tab));
         });
-
+// ╔══════════════════════════════════════════════════════════════╗
+// ║             КІНЕЦЬ ЧАСТИНИ 9.4.1 з 10 (Підчастина 1 з 2)     ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║            ПОЧАТОК ЧАСТИНИ 9.4.2 з 10 (Підчастина 2 з 2)     ║
+// ║       Завантаження та сортування дуелей, старт сесії         ║
+// ╚══════════════════════════════════════════════════════════════╝
         async function openDuelsHub() {
             shotState = 'lobby';
             document.getElementById('duels-hub-modal').classList.add('active');
@@ -1882,7 +1964,7 @@
 
             const rawDuels = await fbRequest('GET', '/duels.json').catch(() => null);
             const now = Date.now();
-            const grouped = { pending: [], active: [], finished: [] };
+            const grouped = { pending: [], outgoing: [], active: [], finished: [] };
 
             if (rawDuels) {
                 const sorted = Object.values(rawDuels).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -1891,6 +1973,8 @@
                     const isChallenger = duel.challenger && duel.challenger.id === myId;
                     const isOpponent = duel.opponent && duel.opponent.id === myId;
                     if (!isChallenger && !isOpponent) continue;
+
+                    if (duel.status === 'cancelled') continue;
 
                     if ((duel.status === 'pending' && now > duel.expiresAt) || duel.status === 'declined') {
                         if (isChallenger && !duel.refunded) {
@@ -1908,6 +1992,8 @@
 
                     if (duel.status === 'pending' && isOpponent) {
                         grouped.pending.push(duel);
+                    } else if (duel.status === 'pending' && isChallenger) {
+                        grouped.outgoing.push(duel);
                     } else if (duel.status === 'active') {
                         grouped.active.push(duel);
                     } else if (duel.status === 'finished') {
@@ -1918,10 +2004,13 @@
 
             cachedGroupedDuels = grouped;
             document.getElementById('tab-pending').textContent = `🔥 Прийняти (${grouped.pending.length})`;
+            document.getElementById('tab-outgoing').textContent = `📤 Мої запити (${grouped.outgoing.length})`;
             document.getElementById('tab-active').textContent = `⚔️ Активні (${grouped.active.length})`;
             document.getElementById('tab-finished').textContent = `🏁 Завершені (${grouped.finished.length})`;
 
-            const defaultTab = grouped.pending.length > 0 ? 'pending' : (grouped.active.length > 0 ? 'active' : 'finished');
+            const defaultTab = grouped.pending.length > 0
+                ? 'pending'
+                : (grouped.active.length > 0 ? 'active' : (grouped.outgoing.length > 0 ? 'outgoing' : 'finished'));
             renderHubTab(defaultTab);
         }
 
@@ -1961,7 +2050,9 @@
                 openMatchLobby(data);
             }
         }
-// ==================== КІНЕЦЬ ЧАСТИНИ 9 з 10 ====================
+// ╔══════════════════════════════════════════════════════════════╗
+// ║             КІНЕЦЬ ЧАСТИНИ 9.4.2 з 10 (Підчастина 2 з 2)     ║
+// ╚══════════════════════════════════════════════════════════════╝
 // ==================== ПОЧАТОК ЧАСТИНИ 10 з 10 ====================
         function drawSwipeGuide() {
             if (!swipeStart || !swipeCurr) return;
