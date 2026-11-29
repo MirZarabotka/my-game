@@ -117,7 +117,7 @@
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 2 з 4                     ║ -->
-<!-- ║       Екран тривоги, техроботи, пошук гравців та турніри     ║ -->
+<!-- ║       Екран тривоги, скарбниця, техроботи та турніри         ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <body>
     <style>
@@ -145,6 +145,20 @@
             font-size: 0.78rem;
             color: #fca5a5;
             line-height: 1.55;
+        }
+        .treasury-balance-box {
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(15, 23, 42, 0.95));
+            border: 1.5px solid rgba(250, 204, 21, 0.5);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .treasury-val {
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: #facc15;
+            margin-top: 2px;
         }
     </style>
 
@@ -186,7 +200,20 @@
             <button class="back-btn" id="reload-all-btn" style="cursor:pointer;">🔄</button>
         </div>
 
-        <!-- 1. Режим технічних робіт -->
+        <!-- 1. Скарбниця арени (10% комісії з дуелей) -->
+        <div class="card" style="border-color: rgba(250, 204, 21, 0.55);">
+            <h2 style="color:#facc15;">🏦 Скарбниця арени (10% комісії)</h2>
+            <div class="treasury-balance-box">
+                <div style="font-size:0.75rem; color:#cbd5e1; font-weight:700;">Накопичено комісії з усіх дуелей:</div>
+                <div class="treasury-val" id="treasury-coins-val">💰 0</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-green" id="btn-claim-treasury">💸 Забрати собі</button>
+                <button class="btn btn-amber" id="btn-to-tournament">🏆 У фонд турніру</button>
+            </div>
+        </div>
+
+        <!-- 2. Режим технічних робіт -->
         <div class="card">
             <h2>🔧 Доступ до головної (Техроботи)</h2>
             <div class="row-between">
@@ -200,7 +227,7 @@
             </div>
         </div>
 
-        <!-- 2. Пошук гравця і керування монетами -->
+        <!-- 3. Пошук гравця і керування монетами -->
         <div class="card">
             <h2>💰 Керування монетами гравців</h2>
             <input type="text" id="player-search-input" placeholder="🔍 Пошук за @логіном, іменем або ID...">
@@ -208,7 +235,7 @@
             <div id="admin-players-list"></div>
         </div>
 
-        <!-- 3. Налаштування майбутніх турнірів -->
+        <!-- 4. Налаштування майбутніх турнірів -->
         <div class="card" style="border-color: rgba(245, 158, 11, 0.45);">
             <h2 style="color:#fbbf24;">🏆 Налаштування турнірів (Підготовка)</h2>
             <label style="font-size:0.76rem; color:#94a3b8; display:block; margin-bottom:4px;">Назва турніру</label>
@@ -345,10 +372,11 @@
 //<!-- ║                     КІНЕЦЬ ЧАСТИНИ 3 з 4                     ║ -->
 //<!-- ╚══════════════════════════════════════════════════════════════╝ -->
 // ╔══════════════════════════════════════════════════════════════╗
-// ║                    ПОЧАТОК ЧАСТИНИ 4 з 4                     ║
-// ║      Керування техроботами, монетами та турнірами            ║
+// ║                    ПОЧАТОК ЧАСТИНИ 4 з 5                     ║
+// ║      Скарбниця арени, список гравців та ініціалізація        ║
 // ╚══════════════════════════════════════════════════════════════╝
         let allPlayers = [];
+        let treasuryBalance = 0;
 
         function updateMaintBadge(isEnabled) {
             const badge = document.getElementById('maint-badge');
@@ -359,6 +387,12 @@
                 badge.className = 'status-pill status-off';
                 badge.textContent = '🟢 ГРА ВІДКРИТА';
             }
+        }
+
+        function updateTreasuryUI(val) {
+            treasuryBalance = Math.max(0, Number(val) || 0);
+            const el = document.getElementById('treasury-coins-val');
+            if (el) el.textContent = `💰 ${treasuryBalance}`;
         }
 
         function renderFilteredPlayers() {
@@ -423,10 +457,13 @@
         }
 
         async function initAdminPanel() {
-            const [settingsData, playersData] = await Promise.all([
+            const [settingsData, playersData, rawCommission] = await Promise.all([
                 fbRequest('GET', '/settings.json').catch(() => null),
-                fbRequest('GET', '/players.json').catch(() => null)
+                fbRequest('GET', '/players.json').catch(() => null),
+                fbRequest('GET', '/treasury/commission.json').catch(() => 0)
             ]);
+
+            updateTreasuryUI(rawCommission);
 
             if (settingsData && settingsData.maintenance) {
                 updateMaintBadge(Boolean(settingsData.maintenance.enabled));
@@ -448,6 +485,70 @@
             }
             renderFilteredPlayers();
         }
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                     КІНЕЦЬ ЧАСТИНИ 4 з 5                     ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 5 з 5                     ║
+// ║     Кнопки виводу скарбниці, техробіт та турнірів            ║
+// ╚══════════════════════════════════════════════════════════════╝
+        document.getElementById('btn-claim-treasury').addEventListener('click', async () => {
+            if (treasuryBalance <= 0) {
+                alert('🏦 У скарбниці поки що 0 💰.');
+                return;
+            }
+            const raw = prompt(`У скарбниці: ${treasuryBalance} 💰\nСкільки монет забрати на твій рахунок?`, String(treasuryBalance));
+            if (raw === null) return;
+            const take = Math.floor(Number(raw));
+            if (Number.isNaN(take) || take <= 0 || take > treasuryBalance) {
+                alert('❌ Некоректна сума!');
+                return;
+            }
+
+            const myId = localStorage.getItem('tg_player_id');
+            if (!myId) {
+                alert('❌ Не знайдено твій ID гравця!');
+                return;
+            }
+
+            const remaining = treasuryBalance - take;
+            const myCurCoins = Number(localStorage.getItem('player_coins') || 0) + take;
+            localStorage.setItem('player_coins', String(myCurCoins));
+
+            await fbRequest('PUT', '/treasury/commission.json', remaining);
+            await fbRequest('PATCH', `/players/${myId}.json`, { coins: myCurCoins });
+
+            updateTreasuryUI(remaining);
+            const meInList = allPlayers.find(p => p.id === myId);
+            if (meInList) meInList.coins = myCurCoins;
+            renderFilteredPlayers();
+
+            alert(`💸 Зараховано +${take} 💰 на твій баланс! Залишок у скарбниці: ${remaining} 💰.`);
+        });
+
+        document.getElementById('btn-to-tournament').addEventListener('click', async () => {
+            if (treasuryBalance <= 0) {
+                alert('🏦 У скарбниці поки що 0 💰.');
+                return;
+            }
+            if (!confirm(`Переказати всі ${treasuryBalance} 💰 зі скарбниці у Призовий фонд турніру?`)) return;
+
+            const prizeInput = document.getElementById('tourn-prize');
+            const newPrize = (Number(prizeInput.value) || 0) + treasuryBalance;
+            prizeInput.value = String(newPrize);
+
+            await fbRequest('PUT', '/treasury/commission.json', 0);
+            await fbRequest('PATCH', '/settings/tournament.json', {
+                title: document.getElementById('tourn-title').value.trim() || 'Кубок Чемпіонів',
+                fee: Number(document.getElementById('tourn-fee').value) || 0,
+                prize: newPrize,
+                status: document.getElementById('tourn-status').value,
+                updatedAt: Date.now()
+            });
+
+            updateTreasuryUI(0);
+            alert(`🏆 Призовий фонд турніру поповнено! Новий фонд: ${newPrize} 💰.`);
+        });
 
         document.getElementById('player-search-input').addEventListener('input', renderFilteredPlayers);
         document.getElementById('reload-all-btn').addEventListener('click', initAdminPanel);
@@ -481,5 +582,5 @@
 </body>
 </html>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 4 з 4                     ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 5 з 5                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
