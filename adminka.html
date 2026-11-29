@@ -1,0 +1,395 @@
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 4                     ║ -->
+<!-- ║            Адмін-панель: стилі та перевірка доступу          ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Penalty 3D — Адмін-панель</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #172554 0%, #090d16 70%, #030712 100%);
+            color: #f8fafc;
+            padding: 14px 14px 32px;
+        }
+        .wrap { max-width: 600px; margin: 0 auto; }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            margin-bottom: 16px;
+        }
+        .back-btn {
+            text-decoration: none;
+            background: rgba(15, 23, 42, 0.9);
+            color: #f8fafc; padding: 9px 14px; border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-weight: 800; font-size: 0.85rem;
+        }
+        .title-box { text-align: center; }
+        .title-box h1 { font-size: 1.15rem; font-weight: 900; color: #f59e0b; }
+        .title-box p { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+
+        .card {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 22px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+        }
+        .card h2 {
+            font-size: 1rem; font-weight: 900; color: #38bdf8;
+            margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+        }
+
+        .row-between {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            margin-bottom: 10px;
+        }
+        .status-pill {
+            padding: 5px 11px; border-radius: 10px; font-size: 0.76rem; font-weight: 900;
+        }
+        .status-on { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #f87171; }
+        .status-off { background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #4ade80; }
+
+        textarea, input[type="text"], input[type="number"], select {
+            width: 100%;
+            background: #0b1324;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+            padding: 10px 12px;
+            color: #f8fafc;
+            font-size: 0.88rem;
+            outline: none;
+            margin-bottom: 10px;
+        }
+        textarea:focus, input:focus { border-color: #38bdf8; }
+
+        .btn {
+            width: 100%; padding: 11px; border-radius: 13px; border: none;
+            font-weight: 900; font-size: 0.9rem; cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-blue { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+        .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+        .btn-green { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+        .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+
+        .player-item {
+            background: #0b1324;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 16px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+        .pi-top {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            margin-bottom: 8px;
+        }
+        .pi-name { font-weight: 900; font-size: 0.92rem; color: #f8fafc; }
+        .pi-id { font-size: 0.7rem; color: #64748b; }
+        .pi-coins { font-weight: 900; color: #facc15; font-size: 0.9rem; white-space: nowrap; }
+
+        .coin-controls {
+            display: flex; gap: 6px; flex-wrap: wrap;
+        }
+        .mini-btn {
+            flex: 1; min-width: 58px; padding: 7px 6px; border-radius: 10px; border: none;
+            font-weight: 900; font-size: 0.78rem; cursor: pointer;
+        }
+        .mb-plus { background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #4ade80; }
+        .mb-minus { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #f87171; }
+        .mb-custom { background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; color: #38bdf8; }
+
+        #denied-screen {
+            display: none; text-align: center; padding: 60px 20px;
+        }
+    </style>
+</head>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 1 з 4                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 2 з 4                     ║ -->
+<!-- ║       HTML-розмітка техробіт, пошуку гравців та турнірів     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<body>
+    <div class="wrap" id="denied-screen">
+        <div style="font-size:3rem; margin-bottom:10px;">⛔</div>
+        <h2 style="color:#ef4444; margin-bottom:8px;">Доступ заборонено</h2>
+        <p style="color:#94a3b8; font-size:0.88rem; margin-bottom:18px;">Ця сторінка доступна лише адміністратору @AndroGame11.</p>
+        <a href="index.html" class="back-btn">🏠 На головну</a>
+    </div>
+
+    <div class="wrap" id="admin-content" style="display:none;">
+        <div class="header">
+            <a href="index.html" class="back-btn">🏠 Гра</a>
+            <div class="title-box">
+                <h1>🛡️ Адмін-панель</h1>
+                <p id="admin-welcome">Вхід: @AndroGame11</p>
+            </div>
+            <button class="back-btn" id="reload-all-btn" style="cursor:pointer;">🔄</button>
+        </div>
+
+        <!-- 1. Режим технічних робіт -->
+        <div class="card">
+            <h2>🔧 Доступ до головної (Техроботи)</h2>
+            <div class="row-between">
+                <span style="font-size:0.82rem; color:#cbd5e1;">Стан гри для гравців:</span>
+                <span class="status-pill status-off" id="maint-badge">🟢 ГРА ВІДКРИТА</span>
+            </div>
+            <textarea id="maint-message" rows="3" placeholder="Текст повідомлення для гравців...">🔧 Ведуться технічні покращення гри. Скоро повернемося!</textarea>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-red" id="btn-maint-on">🔒 Закрити доступ</button>
+                <button class="btn btn-green" id="btn-maint-off">🔓 Відкрити гру</button>
+            </div>
+        </div>
+
+        <!-- 2. Пошук гравця і керування монетами -->
+        <div class="card">
+            <h2>💰 Керування монетами гравців</h2>
+            <input type="text" id="player-search-input" placeholder="🔍 Пошук за @логіном, іменем або ID...">
+            <div style="font-size:0.74rem; color:#94a3b8;" id="players-count-lbl">Завантаження бази гравців...</div>
+            <div id="admin-players-list"></div>
+        </div>
+
+        <!-- 3. Налаштування майбутніх турнірів -->
+        <div class="card" style="border-color: rgba(245, 158, 11, 0.45);">
+            <h2 style="color:#fbbf24;">🏆 Налаштування турнірів (Підготовка)</h2>
+            <label style="font-size:0.76rem; color:#94a3b8; display:block; margin-bottom:4px;">Назва турніру</label>
+            <input type="text" id="tourn-title" placeholder="Наприклад: Кубок Чемпіонів">
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                <div>
+                    <label style="font-size:0.76rem; color:#94a3b8; display:block; margin-bottom:4px;">Внесок (💰)</label>
+                    <input type="number" id="tourn-fee" value="200" min="0" step="50">
+                </div>
+                <div>
+                    <label style="font-size:0.76rem; color:#94a3b8; display:block; margin-bottom:4px;">Призовий фонд (💰)</label>
+                    <input type="number" id="tourn-prize" value="2000" min="0" step="100">
+                </div>
+            </div>
+
+            <label style="font-size:0.76rem; color:#94a3b8; display:block; margin-bottom:4px;">Статус турніру</label>
+            <select id="tourn-status">
+                <option value="soon">⏳ Скоро (Анонс)</option>
+                <option value="registration">📝 Відкрита реєстрація</option>
+                <option value="active">⚔️ Турнір триває</option>
+            </select>
+
+            <button class="btn btn-amber" id="btn-save-tourn">💾 Зберегти налаштування турніру</button>
+        </div>
+    </div>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 4                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 4                     ║ -->
+<!-- ║          Перевірка @AndroGame11 та робота з Firebase         ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+    <script type="module">
+        const ADMIN_USERNAME = 'androgame11';
+        const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
+        const FIREBASE_DB_URL = 'https://' + DB_HOST;
+
+        function fbRequest(method, path, bodyObj = null) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open(method, `${FIREBASE_DB_URL}${path}`, true);
+                xhr.timeout = 8000;
+                xhr.onload = () => {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        try { resolve(xhr.responseText ? JSON.parse(xhr.responseText) : null); }
+                        catch (e) { resolve(null); }
+                    } else {
+                        reject(new Error(`HTTP ${xhr.status}`));
+                    }
+                };
+                xhr.onerror = () => reject(new Error('Помилка мережі'));
+                xhr.ontimeout = () => reject(new Error('Таймаут Firebase'));
+                xhr.send(bodyObj ? JSON.stringify(bodyObj) : null);
+            });
+        }
+
+        function checkIsAdmin() {
+            const tgObj = window.Telegram && window.Telegram.WebApp;
+            if (tgObj) {
+                tgObj.ready();
+                tgObj.expand();
+            }
+            let tgUser = tgObj && tgObj.initDataUnsafe && tgObj.initDataUnsafe.user;
+            if (!tgUser) {
+                try {
+                    const raw = (window.location.hash || window.location.search || '').replace(/^[#?]/, '');
+                    const webAppData = new URLSearchParams(raw).get('tgWebAppData');
+                    if (webAppData) {
+                        const userJson = new URLSearchParams(webAppData).get('user');
+                        if (userJson) tgUser = JSON.parse(userJson);
+                    }
+                } catch (e) {}
+            }
+
+            const uname = (tgUser && tgUser.username ? tgUser.username : '').toLowerCase().replace(/^@/, '');
+            const savedName = (localStorage.getItem('tg_player_name') || '').toLowerCase();
+
+            if (uname === ADMIN_USERNAME || savedName.includes('@' + ADMIN_USERNAME)) {
+                localStorage.setItem('is_admin_androgame11', 'true');
+                return true;
+            }
+            return localStorage.getItem('is_admin_androgame11') === 'true';
+        }
+
+        if (!checkIsAdmin()) {
+            document.getElementById('denied-screen').style.display = 'block';
+        } else {
+            document.getElementById('admin-content').style.display = 'block';
+            initAdminPanel();
+        }
+// ╔══════════════════════════════════════════════════════════════╗ -->
+//<!-- ║                     КІНЕЦЬ ЧАСТИНИ 3 з 4                     ║ -->
+//<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 4 з 4                     ║
+// ║      Керування техроботами, монетами та турнірами            ║
+// ╚══════════════════════════════════════════════════════════════╝
+        let allPlayers = [];
+
+        function updateMaintBadge(isEnabled) {
+            const badge = document.getElementById('maint-badge');
+            if (isEnabled) {
+                badge.className = 'status-pill status-on';
+                badge.textContent = '🔒 ДОСТУП ЗАКРИТО (Техроботи)';
+            } else {
+                badge.className = 'status-pill status-off';
+                badge.textContent = '🟢 ГРА ВІДКРИТА';
+            }
+        }
+
+        function renderFilteredPlayers() {
+            const q = document.getElementById('player-search-input').value.trim().toLowerCase();
+            const listEl = document.getElementById('admin-players-list');
+            listEl.innerHTML = '';
+
+            const filtered = allPlayers.filter(p => {
+                if (!q) return true;
+                return String(p.name || '').toLowerCase().includes(q) ||
+                       String(p.id || '').toLowerCase().includes(q);
+            });
+
+            document.getElementById('players-count-lbl').textContent = `Знайдено гравців: ${filtered.length} з ${allPlayers.length}`;
+
+            filtered.slice(0, 30).forEach(player => {
+                const item = document.createElement('div');
+                item.className = 'player-item';
+                item.innerHTML = `
+                    <div class="pi-top">
+                        <div>
+                            <div class="pi-name">${player.name || 'Без імені'}</div>
+                            <div class="pi-id">ID: ${player.id} • 🏆 Перемог: ${player.wins || 0}</div>
+                        </div>
+                        <div class="pi-coins" id="coins-val-${player.id}">💰 ${player.coins || 0}</div>
+                    </div>
+                    <div class="coin-controls">
+                        <button class="mini-btn mb-plus" data-delta="100">+100</button>
+                        <button class="mini-btn mb-plus" data-delta="500">+500</button>
+                        <button class="mini-btn mb-minus" data-delta="-100">-100</button>
+                        <button class="mini-btn mb-minus" data-delta="-500">-500</button>
+                        <button class="mini-btn mb-custom" data-delta="custom">✏️ Інша сума</button>
+                    </div>
+                `;
+
+                item.querySelectorAll('.mini-btn').forEach(btn => {
+                    btn.onclick = async () => {
+                        let delta = 0;
+                        if (btn.dataset.delta === 'custom') {
+                            const raw = prompt(`Введи суму для ${player.name}\n(наприклад: 1000 щоб додати, або -250 щоб забрати):`, '100');
+                            if (raw === null) return;
+                            delta = Number(raw);
+                            if (Number.isNaN(delta) || delta === 0) return;
+                        } else {
+                            delta = Number(btn.dataset.delta);
+                        }
+
+                        const newCoins = Math.max(0, (Number(player.coins) || 0) + delta);
+                        player.coins = newCoins;
+                        document.getElementById(`coins-val-${player.id}`).textContent = `💰 ${newCoins}`;
+
+                        if (player.id === localStorage.getItem('tg_player_id')) {
+                            localStorage.setItem('player_coins', String(newCoins));
+                        }
+
+                        await fbRequest('PATCH', `/players/${player.id}.json`, { coins: newCoins });
+                    };
+                });
+
+                listEl.appendChild(item);
+            });
+        }
+
+        async function initAdminPanel() {
+            const [settingsData, playersData] = await Promise.all([
+                fbRequest('GET', '/settings.json').catch(() => null),
+                fbRequest('GET', '/players.json').catch(() => null)
+            ]);
+
+            if (settingsData && settingsData.maintenance) {
+                updateMaintBadge(Boolean(settingsData.maintenance.enabled));
+                if (settingsData.maintenance.message) {
+                    document.getElementById('maint-message').value = settingsData.maintenance.message;
+                }
+            }
+
+            if (settingsData && settingsData.tournament) {
+                document.getElementById('tourn-title').value = settingsData.tournament.title || '';
+                document.getElementById('tourn-fee').value = settingsData.tournament.fee ?? 200;
+                document.getElementById('tourn-prize').value = settingsData.tournament.prize ?? 2000;
+                document.getElementById('tourn-status').value = settingsData.tournament.status || 'soon';
+            }
+
+            if (playersData && typeof playersData === 'object') {
+                allPlayers = Object.values(playersData).filter(p => p && p.id);
+                allPlayers.sort((a, b) => (Number(b.coins) || 0) - (Number(a.coins) || 0));
+            }
+            renderFilteredPlayers();
+        }
+
+        document.getElementById('player-search-input').addEventListener('input', renderFilteredPlayers);
+        document.getElementById('reload-all-btn').addEventListener('click', initAdminPanel);
+
+        document.getElementById('btn-maint-on').addEventListener('click', async () => {
+            const msg = document.getElementById('maint-message').value.trim() || '🔧 Ведуться технічні покращення. Скоро повернемося!';
+            await fbRequest('PATCH', '/settings/maintenance.json', { enabled: true, message: msg, updatedAt: Date.now() });
+            updateMaintBadge(true);
+            alert('🔒 Доступ до головної сторінки закрито для гравців!');
+        });
+
+        document.getElementById('btn-maint-off').addEventListener('click', async () => {
+            const msg = document.getElementById('maint-message').value.trim();
+            await fbRequest('PATCH', '/settings/maintenance.json', { enabled: false, message: msg, updatedAt: Date.now() });
+            updateMaintBadge(false);
+            alert('🔓 Гру знову відкрито для всіх гравців!');
+        });
+
+        document.getElementById('btn-save-tourn').addEventListener('click', async () => {
+            const payload = {
+                title: document.getElementById('tourn-title').value.trim() || 'Кубок Чемпіонів',
+                fee: Number(document.getElementById('tourn-fee').value) || 0,
+                prize: Number(document.getElementById('tourn-prize').value) || 0,
+                status: document.getElementById('tourn-status').value,
+                updatedAt: Date.now()
+            };
+            await fbRequest('PATCH', '/settings/tournament.json', payload);
+            alert('🏆 Налаштування турніру збережено в базі!');
+        });
+    </script>
+</body>
+</html>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 4 з 4                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
