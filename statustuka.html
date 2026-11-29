@@ -307,10 +307,10 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 5                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 5                     ║ -->
-<!-- ║        Авторизація Telegram та завантаження бази Firebase    ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 3 з 5                     ║
+// ║        Авторизація Telegram та завантаження бази Firebase    ║
+// ╚══════════════════════════════════════════════════════════════╝
     <script type="module">
         import * as THREE from 'three';
         import { GLTFLoader } from './libs/GLTFLoader.js';
@@ -376,6 +376,8 @@
             return null;
         }
 
+        let legacyWebIdToDelete = null;
+
         function getCurrentTelegramPlayer() {
             const tgObj = window.Telegram && window.Telegram.WebApp;
             if (tgObj) {
@@ -389,14 +391,20 @@
             let avatarUrl = '';
 
             if (tgUser && tgUser.id) {
+                const prevSavedId = localStorage.getItem('tg_player_id') || '';
                 tgId = 'tg_' + String(tgUser.id);
+                if (prevSavedId.startsWith('web_') && prevSavedId !== tgId) {
+                    legacyWebIdToDelete = prevSavedId;
+                }
+
                 const nameParts = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ').trim();
                 const login = tgUser.username ? ('@' + tgUser.username) : '';
 
-                fullName = nameParts ? (login ? `${nameParts} (${login})` : nameParts) : login;
+                fullName = nameParts ? (login ? `${nameParts} (${login})` : nameParts) : (login || `Гравець #${tgUser.id}`);
                 avatarUrl = tgUser.photo_url || '';
 
                 localStorage.setItem('tg_player_id', tgId);
+                if (tgUser.username) localStorage.setItem('tg_username', tgUser.username);
                 if (fullName) localStorage.setItem('tg_player_name', fullName);
                 if (avatarUrl) localStorage.setItem('tg_player_avatar', avatarUrl);
             } else {
@@ -420,6 +428,7 @@
                     jersey: localStorage.getItem('eq_jerseys') || 'j1',
                     shorts: localStorage.getItem('eq_shorts') || 's1',
                     boots: localStorage.getItem('eq_boots') || 'b1',
+                    ball: localStorage.getItem('eq_balls') || 'ball1',
                     hair: localStorage.getItem('eq_hair') || 'h1',
                     number: localStorage.getItem('eq_number') || '10',
                     numColor: localStorage.getItem('eq_numColor') || '#ffffff'
@@ -441,6 +450,11 @@
             pendingChallengesByOpponent = new Set();
 
             try {
+                if (legacyWebIdToDelete) {
+                    await fbRequest('DELETE', `/players/${legacyWebIdToDelete}.json`).catch(() => {});
+                    legacyWebIdToDelete = null;
+                }
+
                 const payload = {
                     [currentPlayer.id]: {
                         id: currentPlayer.id,
