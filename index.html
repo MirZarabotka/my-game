@@ -1301,62 +1301,14 @@
 /* ==================== КІНЕЦЬ ЧАСТИНИ 10 з 13 ==================== */
 // ╔══════════════════════════════════════════════════════════════╗
 // ║                   ПОЧАТОК ЧАСТИНИ 11 з 13                    ║
-// ║          Завантаження 3D-гравця та рукавиць                  ║
+// ║           Налаштування пози гравця на стадіоні               ║
 // ╚══════════════════════════════════════════════════════════════╝
-        const gloveItem = (CATALOG.gloves || []).find(x => x.id === eq.gloves) || (CATALOG.gloves && CATALOG.gloves.at(0)) || { c1: '#ffffff' };
-
-        function mountGloveModel(gloveScene, gloveColor) {
-            const leftWrist = bonesMap['lefthand'] || bonesMap['leftforearm'];
-            const rightWrist = bonesMap['righthand'] || bonesMap['rightforearm'];
-            if (!leftWrist || !rightWrist) return;
-
-            const box = new THREE.Box3().setFromObject(gloveScene);
-            const size = box.getSize(new THREE.Vector3());
-            const maxDim = Math.max(size.x, size.y, size.z) || 1;
-
-            const targetWristSize = 18.0;
-            const normScale = targetWristSize / maxDim;
-
-            const prepareGlove = (isRight) => {
-                const clone = gloveScene.clone();
-                clone.traverse((c) => {
-                    if (c.isMesh) {
-                        c.material = new THREE.MeshStandardMaterial({
-                            color: gloveColor,
-                            roughness: 0.42,
-                            metalness: 0.1
-                        });
-                    }
-                });
-
-                const wrapper = new THREE.Group();
-                wrapper.scale.set(isRight ? -normScale : normScale, normScale, normScale);
-                wrapper.rotation.set(Math.PI / 2, 0, isRight ? -Math.PI / 2 : Math.PI / 2);
-                wrapper.position.set(0, 7.5, 0);
-                wrapper.add(clone);
-                return wrapper;
-            };
-
-            leftWrist.add(prepareGlove(false));
-            rightWrist.add(prepareGlove(true));
-        }
-
-        const dracoLoader = new DRACOLoader();
-        dracoLoader.setDecoderPath('./libs/');
-        const loader = new GLTFLoader();
-        loader.setDRACOLoader(dracoLoader);
-
-        loader.load('player.glb?v=3', (gltf) => {
-            const playerModel = gltf.scene || (gltf.scenes && gltf.scenes.at(0));
-            if (!playerModel) {
-                hideLoader();
-                return;
-            }
-            applyOutfit(playerModel);
-            playerHolder.add(playerModel);
+            playerHolder.position.set(0, 0, 0);
+            playerHolder.rotation.y = 0;
 // ╔══════════════════════════════════════════════════════════════╗
 // ║                    КІНЕЦЬ ЧАСТИНИ 11 з 13                    ║
 // ╚══════════════════════════════════════════════════════════════╝
+
 // ╔══════════════════════════════════════════════════════════════╗
 // ║           ПОЧАТОК ЧАСТИНИ 12.1 з 13 (Підчастина 1 з 2)       ║
 // ║         Рукавиці, ліга в шапці та бонус раз на 24 години     ║
