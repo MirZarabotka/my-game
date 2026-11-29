@@ -322,7 +322,7 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║               КІНЕЦЬ ЧАСТИНИ 1.3 з 10 (Блок 3 з 3)           ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
-// ==================== ПОЧАТОК ЧАСТИНИ 2 з 10 ====================
+<!-- ==================== ПОЧАТОК ЧАСТИНИ 2 з 10 ==================== -->
     <script type="module">
         import * as THREE from 'three';
         import { GLTFLoader } from './libs/GLTFLoader.js';
@@ -349,6 +349,7 @@
         const duelId = urlParams.get('id');
 
         const duelSession = {
+            id: duelId,
             data: null,
             role: 'challenger',
             enemyRole: 'opponent',
@@ -1565,8 +1566,10 @@
 // ║    Збереження ударів, наступний удар та оцінка влучань       ║
 // ╚══════════════════════════════════════════════════════════════╝
         async function savePartialProgress() {
+            const activeId = duelSession.id || duelId;
+            if (!activeId) return;
             const isFinishedAll = duelSession.shotsLog.length >= duelSession.maxShots;
-            await fbRequest('PATCH', `/duels/${duelId}/${duelSession.role}.json`, {
+            await fbRequest('PATCH', `/duels/${activeId}/${duelSession.role}.json`, {
                 played: isFinishedAll,
                 score: duelSession.score,
                 shots: duelSession.shotsLog
@@ -1574,35 +1577,50 @@
         }
 
         async function finishMy15Shots() {
+            const activeId = duelSession.id || duelId;
+            if (!activeId) {
+                alert('⚠️ Помилка ID дуелі. Повертаємось у список дуелей.');
+                window.location.href = 'duel.html';
+                return;
+            }
+
             setBanner('⏳ Зберігаємо твої 15 ударів...', 'goal');
             const myUpdate = {
                 played: true,
                 score: duelSession.score,
                 shots: duelSession.shotsLog
             };
-            await fbRequest('PATCH', `/duels/${duelId}/${duelSession.role}.json`, myUpdate);
+            await fbRequest('PATCH', `/duels/${activeId}/${duelSession.role}.json`, myUpdate);
 
-            const latestDuel = await fbRequest('GET', `/duels/${duelId}.json`);
+            const latestDuel = await fbRequest('GET', `/duels/${activeId}.json`) || duelSession.data;
+            if (!latestDuel) {
+                window.location.href = 'duel.html';
+                return;
+            }
+            latestDuel[duelSession.role] = { ...(latestDuel[duelSession.role] || {}), ...myUpdate };
             const enemy = latestDuel[duelSession.enemyRole];
 
             if (enemy && enemy.played) {
                 const winnerId = duelSession.score > enemy.score
                     ? myId
                     : (enemy.score > duelSession.score ? enemy.id : 'draw');
-                await fbRequest('PATCH', `/duels/${duelId}.json`, {
+                const finTime = Date.now();
+                await fbRequest('PATCH', `/duels/${activeId}.json`, {
                     status: 'finished',
-                    winnerId
+                    winnerId,
+                    finishedAt: finTime
                 });
                 latestDuel.status = 'finished';
                 latestDuel.winnerId = winnerId;
+                latestDuel.finishedAt = finTime;
 
                 await sendBotNotification('finished', enemy.id, {
-                    duelId,
+                    duelId: activeId,
                     opponentName: latestDuel[duelSession.role].name,
                     scoreText: `${enemy.score} : ${duelSession.score}`
                 });
                 await sendBotNotification('finished', myId, {
-                    duelId,
+                    duelId: activeId,
                     opponentName: enemy.name,
                     scoreText: `${duelSession.score} : ${enemy.score}`
                 });
@@ -1896,9 +1914,9 @@
                             coinsEl.textContent = `💰 ${coins}`;
                             await fbRequest('PATCH', `/players/${myId}.json`, { coins });
 
-                            // Відкриваємо дуель одразу без перезавантаження сторінки (фікс темного екрана на iOS)
                             document.getElementById('duels-hub-modal').classList.remove('active');
                             window.history.replaceState({}, '', `duel.html?id=${duel.id}`);
+                            duelSession.id = duel.id;
                             duelSession.data = updatedDuel;
                             duelSession.role = 'opponent';
                             duelSession.enemyRole = 'challenger';
@@ -1960,6 +1978,7 @@
                     card.querySelector('button').onclick = () => {
                         document.getElementById('duels-hub-modal').classList.remove('active');
                         window.history.replaceState({}, '', `duel.html?id=${duel.id}`);
+                        duelSession.id = duel.id;
                         duelSession.data = duel;
                         duelSession.role = isChallenger ? 'challenger' : 'opponent';
                         duelSession.enemyRole = isChallenger ? 'opponent' : 'challenger';
