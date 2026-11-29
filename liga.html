@@ -1,0 +1,954 @@
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 7                     ║ -->
+<!-- ║          Шапка сторінки та картка прогресу твоєї ліги        ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Penalty 3D — Ліга Гравців</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #0f294a 0%, #071326 65%, #040b17 100%);
+            color: #f8fafc;
+            padding: 14px 14px 28px;
+        }
+
+        .header {
+            max-width: 620px; margin: 0 auto 14px;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .back-btn {
+            text-decoration: none;
+            background: rgba(15, 23, 42, 0.85);
+            color: #f8fafc; padding: 9px 13px; border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-weight: 800; font-size: 0.85rem;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+        }
+        .title-box { text-align: center; }
+        .title-box h1 { font-size: 1.12rem; font-weight: 900; letter-spacing: 0.3px; color: #38bdf8; }
+        .title-box p { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+
+        .header-right { display: flex; align-items: center; gap: 6px; }
+        .refresh-btn {
+            background: rgba(15, 23, 42, 0.88);
+            color: #38bdf8; width: 36px; height: 36px; border-radius: 50%;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .my-coins {
+            background: rgba(15, 23, 42, 0.88);
+            color: #facc15; padding: 8px 13px; border-radius: 20px;
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            font-weight: 800; font-size: 0.88rem;
+        }
+
+        .my-league-card {
+            max-width: 620px; margin: 0 auto 14px;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.88));
+            border: 1.5px solid rgba(56, 189, 248, 0.5);
+            border-radius: 20px;
+            padding: 14px 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+        }
+        .ml-top {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            margin-bottom: 10px;
+        }
+        .ml-badge { display: flex; align-items: center; gap: 10px; }
+        .ml-icon {
+            width: 44px; height: 44px; border-radius: 14px;
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.45rem; flex-shrink: 0;
+        }
+        .ml-title { font-size: 1rem; font-weight: 900; color: #f8fafc; }
+        .ml-sub { font-size: 0.74rem; color: #94a3b8; margin-top: 2px; font-weight: 700; }
+        .ml-wins-pill {
+            background: rgba(74, 222, 128, 0.16);
+            border: 1px solid rgba(74, 222, 128, 0.45);
+            color: #4ade80;
+            padding: 6px 11px; border-radius: 12px;
+            font-weight: 900; font-size: 0.85rem; white-space: nowrap;
+        }
+        .progress-track {
+            width: 100%; height: 10px;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 99px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .progress-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #0284c7, #38bdf8, #4ade80);
+            border-radius: 99px;
+            transition: width 0.45s ease;
+        }
+        .progress-labels {
+            display: flex; justify-content: space-between;
+            font-size: 0.72rem; color: #cbd5e1; margin-top: 6px; font-weight: 700;
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 7                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 7                     ║ */
+/* ║               Стилі рядків списку гравців                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        .leaderboard-list {
+            max-width: 620px; margin: 0 auto;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .player-row {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 12px 14px;
+            display: flex; align-items: center; gap: 12px;
+            cursor: pointer;
+            transition: transform 0.16s, border-color 0.16s, background 0.16s;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+        }
+        .player-row:active { transform: scale(0.985); }
+        .player-row.is-me {
+            border: 1.5px solid #38bdf8;
+            background: linear-gradient(90deg, rgba(14, 116, 144, 0.32), rgba(15, 23, 42, 0.9));
+        }
+        .player-row.rank-1 { border-color: rgba(250, 204, 21, 0.65); }
+        .player-row.rank-2 { border-color: rgba(203, 213, 225, 0.55); }
+        .player-row.rank-3 { border-color: rgba(217, 119, 6, 0.55); }
+
+        .rank-badge {
+            width: 34px; height: 34px; border-radius: 12px;
+            background: rgba(30, 41, 59, 0.95);
+            display: flex; justify-content: center; align-items: center;
+            font-weight: 900; font-size: 0.95rem; flex-shrink: 0;
+        }
+        .rank-1 .rank-badge { background: rgba(250, 204, 21, 0.2); color: #facc15; font-size: 1.15rem; }
+        .rank-2 .rank-badge { background: rgba(226, 232, 240, 0.2); color: #e2e8f0; font-size: 1.15rem; }
+        .rank-3 .rank-badge { background: rgba(245, 158, 11, 0.2); color: #fbbf24; font-size: 1.15rem; }
+
+        .tg-avatar {
+            width: 42px; height: 42px; border-radius: 50%;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            display: flex; justify-content: center; align-items: center;
+            font-weight: 900; font-size: 0.95rem; letter-spacing: 0.5px; color: #fff;
+            flex-shrink: 0; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.22);
+        }
+        .tg-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .player-info { flex: 1; min-width: 0; }
+        .player-name {
+            font-weight: 800; font-size: 0.96rem; color: #f8fafc;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .player-name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .me-tag {
+            background: #0284c7; color: #fff; font-size: 0.65rem;
+            padding: 2px 6px; border-radius: 6px; font-weight: 900; flex-shrink: 0;
+        }
+        .challenge-sent-tag {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            color: #fbbf24; font-size: 0.68rem;
+            padding: 2px 7px; border-radius: 7px;
+            font-weight: 800; white-space: nowrap; flex-shrink: 0;
+        }
+        .player-league-line { font-size: 0.76rem; font-weight: 800; margin-top: 2px; }
+        .player-sub { font-size: 0.71rem; color: #94a3b8; margin-top: 1px; }
+
+        .player-wins-box {
+            background: rgba(74, 222, 128, 0.14);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            color: #4ade80; padding: 6px 11px; border-radius: 14px;
+            font-weight: 900; font-size: 0.88rem; white-space: nowrap;
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 2 з 7                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ -->
+<!-- ║          Стилі 3D-профілю та HTML-розмітка сторінки          ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+        .modal-backdrop {
+            position: fixed; inset: 0;
+            background: rgba(4, 11, 23, 0.86);
+            backdrop-filter: blur(10px);
+            display: none; justify-content: center; align-items: center;
+            padding: 16px; z-index: 100;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .profile-card {
+            width: 100%; max-width: 400px;
+            background: linear-gradient(180deg, #132744 0%, #0b172a 100%);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 26px; padding: 18px;
+            box-shadow: 0 24px 50px rgba(0,0,0,0.75);
+            position: relative;
+        }
+        .close-modal {
+            position: absolute; top: 14px; right: 14px;
+            width: 34px; height: 34px; border-radius: 50%;
+            background: rgba(30, 41, 59, 0.9); color: #cbd5e1;
+            border: 1px solid rgba(255,255,255,0.18);
+            font-size: 1.1rem; font-weight: 900; cursor: pointer;
+        }
+
+        .profile-header { text-align: center; padding-right: 24px; padding-left: 24px; }
+        .profile-header h2 { font-size: 1.18rem; font-weight: 900; color: #ffffff; }
+        .profile-header span { font-size: 0.78rem; color: #38bdf8; font-weight: 700; display: block; margin-top: 2px; }
+
+        .viewer-wrap {
+            width: 100%; height: 245px; margin: 12px 0;
+            border-radius: 20px;
+            background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.22), rgba(7, 19, 38, 0.92) 75%);
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative; overflow: hidden;
+            cursor: grab; touch-action: none;
+        }
+        .viewer-wrap:active { cursor: grabbing; }
+        #player-3d-canvas { width: 100%; height: 100%; display: block; }
+        .rotate-hint {
+            position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+            font-size: 0.68rem; color: #94a3b8; background: rgba(15,23,42,0.7);
+            padding: 3px 10px; border-radius: 10px; pointer-events: none;
+        }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .stat-box {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px; padding: 10px 6px; text-align: center;
+        }
+        .stat-val { font-size: 0.96rem; font-weight: 900; color: #f8fafc; }
+        .stat-val.gold { color: #facc15; }
+        .stat-val.green { color: #4ade80; }
+        .stat-lbl { font-size: 0.68rem; color: #94a3b8; margin-top: 3px; font-weight: 700; }
+
+        .duel-challenge-box { margin-top: 14px; display: none; }
+        .open-bet-btn {
+            width: 100%; padding: 12px; border-radius: 14px; border: none;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff; font-weight: 900; font-size: 0.95rem; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+        }
+        .bet-selector {
+            display: none; background: rgba(15, 23, 42, 0.95);
+            border: 1.5px solid #f59e0b; border-radius: 16px;
+            padding: 12px; margin-top: 8px; text-align: center;
+        }
+        .bet-title { font-size: 0.84rem; font-weight: 800; color: #fbbf24; margin-bottom: 8px; }
+        .bet-slider { width: 100%; accent-color: #f59e0b; margin-bottom: 10px; cursor: pointer; }
+        .bet-actions { display: flex; gap: 8px; }
+        .btn-confirm-duel {
+            flex: 1; padding: 10px; border-radius: 12px; border: none;
+            background: #22c55e; color: #fff; font-weight: 900; cursor: pointer;
+        }
+        .btn-cancel-duel {
+            flex: 1; padding: 10px; border-radius: 12px; border: none;
+            background: #334155; color: #cbd5e1; font-weight: 800; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="index.html" class="back-btn">🏠 Меню</a>
+        <div class="title-box">
+            <h1>⚽ Ліга Гравців</h1>
+            <p>Рейтинг за кількістю перемог</p>
+        </div>
+        <div class="header-right">
+            <button class="refresh-btn" id="refresh-btn" title="Оновити лігу">🔄</button>
+            <div class="my-coins" id="header-coins">💰 500</div>
+        </div>
+    </div>
+
+    <div class="my-league-card" id="my-league-card">
+        <div class="ml-top">
+            <div class="ml-badge">
+                <div class="ml-icon" id="ml-icon">👟</div>
+                <div>
+                    <div class="ml-title" id="ml-title">Дворовий футболіст</div>
+                    <div class="ml-sub" id="ml-sub">Ліга 1 з 10</div>
+                </div>
+            </div>
+            <div class="ml-wins-pill" id="ml-wins-pill">🏆 0 перемог</div>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="ml-progress-fill"></div>
+        </div>
+        <div class="progress-labels">
+            <span id="ml-prog-left">Прогрес: 0 / 10</span>
+            <span id="ml-prog-right">До «Районний футбол»: 10</span>
+        </div>
+    </div>
+
+    <div class="leaderboard-list" id="leaderboard-list"></div>
+
+    <div class="modal-backdrop" id="profile-modal">
+        <div class="profile-card">
+            <button class="close-modal" id="close-modal-btn">✕</button>
+            <div class="profile-header">
+                <h2 id="modal-player-name">Ім'я гравця</h2>
+                <span id="modal-player-league">👟 Дворовий футболіст • #1</span>
+            </div>
+
+            <div class="viewer-wrap" id="viewer-wrap">
+                <canvas id="player-3d-canvas"></canvas>
+                <div class="rotate-hint">🔄 Потягни вліво/вправо, щоб покрутити</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-val green" id="modal-wins">0</div>
+                    <div class="stat-lbl">Перемог</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val gold" id="modal-coins">💰 0</div>
+                    <div class="stat-lbl">Монети</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="modal-joined">23.11.2026</div>
+                    <div class="stat-lbl">Почав грати</div>
+                </div>
+            </div>
+
+            <div class="duel-challenge-box" id="duel-challenge-box">
+                <button class="open-bet-btn" id="open-bet-btn">⚔️ ВИКЛИКАТИ НА ДУЕЛЬ</button>
+                <div class="bet-selector" id="bet-selector">
+                    <div class="bet-title">
+                        Внесок: <span id="bet-amount-lbl">100</span> 💰 (Банк: <span id="bet-bank-lbl">200</span> 💰)
+                    </div>
+                    <input type="range" class="bet-slider" id="bet-slider" min="100" max="1000" step="50" value="100">
+                    <div class="bet-actions">
+                        <button class="btn-confirm-duel" id="confirm-duel-btn">✅ Підтвердити</button>
+                        <button class="btn-cancel-duel" id="cancel-duel-btn">✕ Відхилити</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "./libs/three.module.js"
+            }
+        }
+    </script>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+/* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 4 з 7                     ║
+// ║      Система 10 ліг, розрахунок прогресу та Firebase         ║
+// ╚══════════════════════════════════════════════════════════════╝
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from './libs/GLTFLoader.js';
+        import { DRACOLoader } from './libs/DRACOLoader.js';
+        import { CATALOG } from './shop-catalog.js';
+        import { createDuelChallenge } from './duel-api.js';
+
+        const LEAGUES = [
+            { id: 1, name: 'Дворовий футболіст', icon: '👟', minWins: 0, color: '#94a3b8' },
+            { id: 2, name: 'Районний футбол', icon: '🏘️', minWins: 10, color: '#38bdf8' },
+            { id: 3, name: 'Міська ліга', icon: '🏙️', minWins: 50, color: '#22d3ee' },
+            { id: 4, name: 'Обласний чемпіонат', icon: '🗺️', minWins: 120, color: '#34d399' },
+            { id: 5, name: 'Друга ліга', icon: '🥉', minWins: 250, color: '#fb923c' },
+            { id: 6, name: 'Перша ліга', icon: '🥈', minWins: 450, color: '#cbd5e1' },
+            { id: 7, name: 'Вища ліга', icon: '🥇', minWins: 750, color: '#facc15' },
+            { id: 8, name: "Прем'єр-ліга", icon: '⭐', minWins: 1200, color: '#a855f7' },
+            { id: 9, name: 'Ліга Європи', icon: '🔥', minWins: 2000, color: '#f97316' },
+            { id: 10, name: 'Ліга Чемпіонів', icon: '🏆', minWins: 3500, color: '#fde047' }
+        ];
+
+        function getPlayerLeagueInfo(winsCount) {
+            const w = Math.max(0, Number(winsCount) || 0);
+            let currentIdx = 0;
+            for (let i = 0; i < LEAGUES.length; i++) {
+                if (w >= LEAGUES.at(i).minWins) {
+                    currentIdx = i;
+                }
+            }
+            const current = LEAGUES.at(currentIdx);
+            const next = LEAGUES.at(currentIdx + 1) || null;
+
+            let progressPct = 100;
+            let remaining = 0;
+            if (next) {
+                const span = next.minWins - current.minWins;
+                const earnedInLeague = w - current.minWins;
+                progressPct = Math.min(100, Math.max(0, Math.round((earnedInLeague / span) * 100)));
+                remaining = Math.max(0, next.minWins - w);
+            }
+
+            return { current, next, wins: w, progressPct, remaining };
+        }
+
+        function updateMyLeagueCard(winsCount) {
+            const info = getPlayerLeagueInfo(winsCount);
+            document.getElementById('ml-icon').textContent = info.current.icon;
+            document.getElementById('ml-title').textContent = info.current.name;
+            document.getElementById('ml-title').style.color = info.current.color;
+            document.getElementById('ml-sub').textContent = `Ліга ${info.current.id} з ${LEAGUES.length}`;
+            document.getElementById('ml-wins-pill').textContent = `🏆 ${info.wins} перемог`;
+            document.getElementById('ml-progress-fill').style.width = `${info.progressPct}%`;
+
+            if (info.next) {
+                document.getElementById('ml-prog-left').textContent = `Прогрес: ${info.wins} / ${info.next.minWins}`;
+                document.getElementById('ml-prog-right').textContent = `До «${info.next.name}»: ${info.remaining}`;
+            } else {
+                document.getElementById('ml-prog-left').textContent = `Максимальна ліга досягнута!`;
+                document.getElementById('ml-prog-right').textContent = `🏆 Еліта турніру`;
+            }
+
+            const prevLeagueId = Number(localStorage.getItem('last_notified_league_id') || info.current.id);
+            if (info.current.id > prevLeagueId) {
+                alert(`🎉 Вітаємо! Ти піднявся у нову лігу:\n${info.current.icon} ${info.current.name}!`);
+            }
+            localStorage.setItem('last_notified_league_id', String(info.current.id));
+        }
+
+        const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
+        const FIREBASE_DB_URL = 'https://' + DB_HOST;
+
+        function fbRequest(method, path, bodyObj = null) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open(method, `${FIREBASE_DB_URL}${path}`, true);
+                xhr.timeout = 8000;
+                xhr.onload = () => {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        try {
+                            resolve(xhr.responseText ? JSON.parse(xhr.responseText) : null);
+                        } catch (e) {
+                            resolve(null);
+                        }
+                    } else {
+                        reject(new Error(`HTTP ${xhr.status}: ${xhr.statusText}`));
+                    }
+                };
+                xhr.onerror = () => reject(new Error(`Немає звʼязку з ${DB_HOST}`));
+                xhr.ontimeout = () => reject(new Error('Таймаут підключення до бази'));
+                xhr.send(bodyObj ? JSON.stringify(bodyObj) : null);
+            });
+        }
+
+        function formatTodayDate() {
+            const d = new Date();
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            return `${dd}.${mm}.${yyyy}`;
+        }
+
+        if (!localStorage.getItem('first_played_date')) {
+            localStorage.setItem('first_played_date', formatTodayDate());
+        }
+        if (localStorage.getItem('player_coins') === null) {
+            localStorage.setItem('player_coins', '500');
+        }
+        if (localStorage.getItem('matches_won') === null) {
+            localStorage.setItem('matches_won', '0');
+        }
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                     КІНЕЦЬ ЧАСТИНИ 4 з 7                     ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║
+// ║    Авторизація Telegram та сортування гравців за перемогами  ║
+// ╚══════════════════════════════════════════════════════════════╝
+        function parseTelegramUserFromUrl() {
+            try {
+                const rawHash = (window.location.hash || '').replace(/^#/, '');
+                const rawSearch = (window.location.search || '').replace(/^\?/, '');
+                const params = new URLSearchParams(rawHash || rawSearch);
+                const webAppData = params.get('tgWebAppData');
+                if (webAppData) {
+                    const inner = new URLSearchParams(webAppData);
+                    const userJson = inner.get('user');
+                    if (userJson) return JSON.parse(userJson);
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function getCurrentTelegramPlayer() {
+            const tgObj = window.Telegram && window.Telegram.WebApp;
+            if (tgObj) {
+                tgObj.ready();
+                tgObj.expand();
+            }
+
+            const tgUser = (tgObj && tgObj.initDataUnsafe && tgObj.initDataUnsafe.user) || parseTelegramUserFromUrl();
+            let fullName = '';
+            let tgId = '';
+            let avatarUrl = '';
+
+            if (tgUser && tgUser.id) {
+                tgId = 'tg_' + String(tgUser.id);
+                const nameParts = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ').trim();
+                const login = tgUser.username ? ('@' + tgUser.username) : '';
+
+                fullName = nameParts ? (login ? `${nameParts} (${login})` : nameParts) : login;
+                avatarUrl = tgUser.photo_url || '';
+
+                localStorage.setItem('tg_player_id', tgId);
+                if (fullName) localStorage.setItem('tg_player_name', fullName);
+                if (avatarUrl) localStorage.setItem('tg_player_avatar', avatarUrl);
+            } else {
+                if (!localStorage.getItem('tg_player_id')) {
+                    localStorage.setItem('tg_player_id', 'web_' + Math.floor(100000 + Math.random() * 900000));
+                }
+                tgId = localStorage.getItem('tg_player_id');
+                fullName = localStorage.getItem('tg_player_name') || ('Гравець #' + tgId.slice(-4));
+                avatarUrl = localStorage.getItem('tg_player_avatar') || '';
+            }
+
+            return {
+                id: tgId,
+                isMe: true,
+                name: fullName,
+                avatar: avatarUrl,
+                coins: Number(localStorage.getItem('player_coins') || 500),
+                wins: Number(localStorage.getItem('matches_won') || 0),
+                joinedAt: localStorage.getItem('first_played_date') || formatTodayDate(),
+                kit: {
+                    jersey: localStorage.getItem('eq_jerseys') || 'j1',
+                    shorts: localStorage.getItem('eq_shorts') || 's1',
+                    boots: localStorage.getItem('eq_boots') || 'b1',
+                    hair: localStorage.getItem('eq_hair') || 'h1',
+                    number: localStorage.getItem('eq_number') || '10',
+                    numColor: localStorage.getItem('eq_numColor') || '#ffffff'
+                }
+            };
+        }
+
+        let currentPlayer = getCurrentTelegramPlayer();
+        let pendingChallengesByOpponent = new Set();
+        document.getElementById('header-coins').textContent = `💰 ${currentPlayer.coins}`;
+        updateMyLeagueCard(currentPlayer.wins);
+
+        async function syncAndLoadLeagueLeaderboard() {
+            currentPlayer = getCurrentTelegramPlayer();
+            const listEl = document.getElementById('leaderboard-list');
+            const subTitleEl = document.querySelector('.title-box p');
+            listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:24px;font-weight:700;">⏳ Завантаження таблиці ліги...</div>';
+
+            let players = [];
+            pendingChallengesByOpponent = new Set();
+
+            try {
+                const payload = {
+                    [currentPlayer.id]: {
+                        id: currentPlayer.id,
+                        name: currentPlayer.name,
+                        avatar: currentPlayer.avatar,
+                        coins: currentPlayer.coins,
+                        wins: currentPlayer.wins,
+                        joinedAt: currentPlayer.joinedAt,
+                        kit: currentPlayer.kit,
+                        updatedAt: Date.now()
+                    }
+                };
+
+                await fbRequest('PATCH', '/players.json', payload);
+                const [data, duelsData] = await Promise.all([
+                    fbRequest('GET', '/players.json'),
+                    fbRequest('GET', '/duels.json').catch(() => null)
+                ]);
+
+                const now = Date.now();
+                if (duelsData && typeof duelsData === 'object') {
+                    Object.values(duelsData).forEach(d => {
+                        if (
+                            d &&
+                            d.status === 'pending' &&
+                            d.challenger && d.challenger.id === currentPlayer.id &&
+                            d.opponent && d.opponent.id &&
+                            (!d.expiresAt || now <= d.expiresAt)
+                        ) {
+                            pendingChallengesByOpponent.add(d.opponent.id);
+                        }
+                    });
+                }
+
+                if (data && typeof data === 'object') {
+                    players = Object.values(data)
+                        .filter(p => p && p.name)
+                        .map(p => ({
+                            ...p,
+                            isMe: p.id === currentPlayer.id
+                        }));
+                }
+
+                const meInDb = players.find(p => p.isMe);
+                if (meInDb) {
+                    const syncedWins = Math.max(currentPlayer.wins, Number(meInDb.wins) || 0);
+                    localStorage.setItem('matches_won', String(syncedWins));
+                    updateMyLeagueCard(syncedWins);
+                }
+
+                if (subTitleEl) {
+                    subTitleEl.textContent = `🟢 Учасників ліги: ${players.length}`;
+                    subTitleEl.style.color = '#4ade80';
+                }
+            } catch (err) {
+                console.error('Firebase error:', err);
+                if (subTitleEl) {
+                    subTitleEl.textContent = `🔴 ${err.message}`;
+                    subTitleEl.style.color = '#f87171';
+                }
+            }
+
+            if (!players.length) {
+                players = [currentPlayer];
+            }
+
+            players.sort((a, b) => {
+                const diffWins = (Number(b.wins) || 0) - (Number(a.wins) || 0);
+                if (diffWins !== 0) return diffWins;
+                return (Number(b.coins) || 0) - (Number(a.coins) || 0);
+            });
+            renderLeagueLeaderboard(players);
+        }
+
+        document.getElementById('refresh-btn').addEventListener('click', syncAndLoadLeagueLeaderboard);
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                     КІНЕЦЬ ЧАСТИНИ 5 з 7                     ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║
+// ║          Відмальовка списку за лігами та 3D-сцена            ║
+// ╚══════════════════════════════════════════════════════════════╝
+        function getInitials(name) {
+            const clean = String(name || '').replace(/^@/, '').trim();
+            const words = clean.split(/\s+/).filter(Boolean);
+            if (words.length >= 2) {
+                return (words.at(0).slice(0, 1) + words.at(1).slice(0, 1)).toUpperCase();
+            }
+            return clean.slice(0, 2).toUpperCase() || '⚽';
+        }
+
+        function renderLeagueLeaderboard(players) {
+            const listEl = document.getElementById('leaderboard-list');
+            listEl.innerHTML = '';
+
+            players.forEach((player, index) => {
+                const rank = index + 1;
+                const leagueInfo = getPlayerLeagueInfo(player.wins || 0);
+                const isChallenged = !player.isMe && pendingChallengesByOpponent.has(player.id);
+
+                const row = document.createElement('div');
+                row.className = 'player-row' +
+                    (player.isMe ? ' is-me' : '') +
+                    (rank <= 3 ? ` rank-${rank}` : '');
+
+                const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
+                const avatarHtml = player.avatar
+                    ? `<img src="${player.avatar}" alt="">`
+                    : getInitials(player.name);
+
+                row.innerHTML = `
+                    <div class="rank-badge">${medal}</div>
+                    <div class="tg-avatar">${avatarHtml}</div>
+                    <div class="player-info">
+                        <div class="player-name">
+                            <span class="player-name-text">${player.name}</span>
+                            ${player.isMe ? '<span class="me-tag">ТИ</span>' : ''}
+                            ${isChallenged ? '<span class="challenge-sent-tag">⏳ Виклик кинуто</span>' : ''}
+                        </div>
+                        <div class="player-league-line" style="color:${leagueInfo.current.color};">
+                            ${leagueInfo.current.icon} ${leagueInfo.current.name}
+                        </div>
+                        <div class="player-sub">💰 ${player.coins || 0} • У грі з ${player.joinedAt || 'нещодавно'}</div>
+                    </div>
+                    <div class="player-wins-box">🏆 ${player.wins || 0}</div>
+                `;
+
+                row.addEventListener('click', () => openPlayerProfile(player, rank, leagueInfo));
+                listEl.appendChild(row);
+            });
+        }
+
+        const modalEl = document.getElementById('profile-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const canvasEl = document.getElementById('player-3d-canvas');
+        const viewerWrap = document.getElementById('viewer-wrap');
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(36, 1.4, 0.1, 50);
+        camera.position.set(0, 1.05, 3.15);
+        camera.lookAt(0, 0.92, 0);
+
+        const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+
+        scene.add(new THREE.AmbientLight(0xdbeafe, 1.35));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+        keyLight.position.set(2.5, 4, 3);
+        scene.add(keyLight);
+
+        const backLight = new THREE.DirectionalLight(0x38bdf8, 1.2);
+        backLight.position.set(-2.5, 3, -3);
+        scene.add(backLight);
+
+        const podium = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.68, 0.75, 0.08, 32),
+            new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.3 })
+        );
+        podium.position.y = -0.04;
+        scene.add(podium);
+
+        const podiumRing = new THREE.Mesh(
+            new THREE.RingGeometry(0.66, 0.72, 32),
+            new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+        );
+        podiumRing.rotation.x = -Math.PI / 2;
+        podiumRing.position.y = 0.005;
+        scene.add(podiumRing);
+
+        const playerHolder = new THREE.Group();
+        scene.add(playerHolder);
+
+        let activeMixer = null;
+
+        function createJerseyTexture(jersey) {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = jersey.c1; ctx.fillRect(0, 0, 512, 512);
+            ctx.fillStyle = jersey.c2;
+            if (jersey.pattern === 'stripes') { for (let x = 0; x < 512; x += 44) ctx.fillRect(x, 0, 22, 512); }
+            else if (jersey.pattern === 'hoops') { for (let y = 0; y < 512; y += 44) ctx.fillRect(0, y, 512, 22); }
+            else if (jersey.pattern === 'half') { ctx.fillRect(105, 0, 60, 512); ctx.fillRect(265, 0, 85, 512); }
+            else if (jersey.pattern === 'centerBand') { ctx.fillRect(85, 0, 45, 512); ctx.fillRect(245, 0, 45, 512); }
+            else if (jersey.pattern === 'chestBand') { ctx.fillRect(0, 160, 512, 130); }
+            else if (jersey.pattern === 'sash') { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(120, 0); ctx.lineTo(512, 512); ctx.lineTo(392, 512); ctx.closePath(); ctx.fill(); }
+            else if (jersey.pattern === 'sleeves') { ctx.fillRect(203, 0, 22, 512); ctx.fillRect(398, 0, 114, 512); }
+            const tex = new THREE.CanvasTexture(c);
+            tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        function createBackNumberTexture(num, numCol) {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = numCol;
+            ctx.strokeStyle = numCol === '#000000' ? '#ffffff' : '#000000';
+            ctx.lineWidth = 10;
+            ctx.font = '900 165px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.strokeText(num, 128, 128);
+            ctx.fillText(num, 128, 128);
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                     КІНЕЦЬ ЧАСТИНИ 6 з 7                     ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 7 з 7                     ║
+// ║      Відкриття 3D-картки гравця, виклик на дуель та старт    ║
+// ╚══════════════════════════════════════════════════════════════╝
+        const dracoLoader = new DRACOLoader();
+        dracoLoader.setDecoderPath('./libs/');
+        const loader = new GLTFLoader();
+        loader.setDRACOLoader(dracoLoader);
+
+        function buildDressedPlayer(kit) {
+            while (playerHolder.children.length) {
+                playerHolder.remove(playerHolder.children.at(0));
+            }
+            activeMixer = null;
+
+            loader.load('player.glb?v=' + Date.now(), (gltf) => {
+                const model = gltf.scene || (gltf.scenes && gltf.scenes.at(0));
+                if (!model) return;
+
+                const anim = gltf.animations && gltf.animations.at(0);
+                if (anim) {
+                    activeMixer = new THREE.AnimationMixer(model);
+                    activeMixer.clipAction(anim).play();
+                    activeMixer.update(0.01);
+                }
+
+                const jersey = (CATALOG.jerseys || []).find(x => x.id === kit.jersey) || CATALOG.jerseys.at(0);
+                const shortItem = (CATALOG.shorts || []).find(x => x.id === kit.shorts) || CATALOG.shorts.at(0);
+                const bootItem = (CATALOG.boots || []).find(x => x.id === kit.boots) || CATALOG.boots.at(0);
+                const jerseyTex = createJerseyTexture(jersey);
+
+                let spineBone = null;
+                model.traverse((child) => {
+                    if (child.isBone && child.name) {
+                        const n = child.name.toLowerCase();
+                        if (n.includes('spine2') || (!spineBone && n.includes('spine1'))) spineBone = child;
+                    }
+                    if (!child.isMesh || !child.material) return;
+                    const name = (child.name || '').toLowerCase();
+                    if (name.includes('shirt') || name.includes('top') || name.includes('jersey') || name.includes('torso')) {
+                        child.material = new THREE.MeshStandardMaterial({ map: jerseyTex, roughness: 0.65 });
+                    } else if (name.includes('short') || name.includes('pant')) {
+                        child.material = new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.72 });
+                    } else if (name.includes('shoe') || name.includes('boot')) {
+                        child.material = new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.38 });
+                    }
+                });
+
+                const numMesh = new THREE.Mesh(
+                    new THREE.PlaneGeometry(30, 30),
+                    new THREE.MeshBasicMaterial({
+                        map: createBackNumberTexture(kit.number || '10', kit.numColor || '#ffffff'),
+                        transparent: true, side: THREE.DoubleSide, depthWrite: false
+                    })
+                );
+                if (spineBone) {
+                    numMesh.position.set(0, 2.0, -13.2);
+                    numMesh.rotation.set(0.08, Math.PI, 0);
+                    spineBone.add(numMesh);
+                }
+
+                playerHolder.add(model);
+            });
+        }
+
+        function resizeViewer() {
+            const w = viewerWrap.clientWidth || 340;
+            const h = viewerWrap.clientHeight || 245;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+        }
+
+        function openPlayerProfile(player, rank, leagueInfo) {
+            const lInfo = leagueInfo || getPlayerLeagueInfo(player.wins || 0);
+            document.getElementById('modal-player-name').textContent = player.name;
+            const leagueEl = document.getElementById('modal-player-league');
+            leagueEl.textContent = `${lInfo.current.icon} ${lInfo.current.name} • Місце #${rank}`;
+            leagueEl.style.color = lInfo.current.color;
+
+            document.getElementById('modal-wins').textContent = `🏆 ${player.wins || 0}`;
+            document.getElementById('modal-coins').textContent = `💰 ${player.coins || 0}`;
+            document.getElementById('modal-joined').textContent = player.joinedAt || 'Невідомо';
+
+            const challengeBox = document.getElementById('duel-challenge-box');
+            const openBetBtn = document.getElementById('open-bet-btn');
+            const betSelector = document.getElementById('bet-selector');
+            const betSlider = document.getElementById('bet-slider');
+
+            if (!player.isMe) {
+                challengeBox.style.display = 'block';
+                betSelector.style.display = 'none';
+
+                if (pendingChallengesByOpponent.has(player.id)) {
+                    openBetBtn.textContent = '⏳ ВИКЛИК КИНУТО (Керувати в Дуелях)';
+                    openBetBtn.style.background = '#334155';
+                    openBetBtn.style.boxShadow = 'none';
+                    openBetBtn.onclick = () => {
+                        window.location.href = 'duel.html';
+                    };
+                } else {
+                    openBetBtn.textContent = '⚔️ ВИКЛИКАТИ НА ДУЕЛЬ';
+                    openBetBtn.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+                    openBetBtn.style.boxShadow = '0 8px 20px rgba(245, 158, 11, 0.35)';
+                    betSlider.value = '100';
+                    document.getElementById('bet-amount-lbl').textContent = '100';
+                    document.getElementById('bet-bank-lbl').textContent = '200';
+
+                    openBetBtn.onclick = () => {
+                        betSelector.style.display = 'block';
+                    };
+                }
+            } else {
+                challengeBox.style.display = 'none';
+            }
+
+            document.getElementById('cancel-duel-btn').onclick = () => {
+                betSelector.style.display = 'none';
+            };
+            betSlider.oninput = () => {
+                const val = Number(betSlider.value);
+                document.getElementById('bet-amount-lbl').textContent = val;
+                document.getElementById('bet-bank-lbl').textContent = val * 2;
+            };
+
+            document.getElementById('confirm-duel-btn').onclick = async () => {
+                if (pendingChallengesByOpponent.has(player.id)) return;
+
+                const bet = Number(betSlider.value);
+                let myCoins = Number(localStorage.getItem('player_coins') || 0);
+
+                if (myCoins < bet) {
+                    alert('❌ Недостатньо монет на балансі!');
+                    return;
+                }
+
+                myCoins -= bet;
+                localStorage.setItem('player_coins', String(myCoins));
+                document.getElementById('header-coins').textContent = `💰 ${myCoins}`;
+
+                await fbRequest('PATCH', `/players/${currentPlayer.id}.json`, { coins: myCoins });
+                await createDuelChallenge(currentPlayer, player, bet);
+
+                pendingChallengesByOpponent.add(player.id);
+                alert(`⚔️ Виклик надіслано гравцю ${player.name}! Очікуємо відповідь 12 годин.`);
+                modalEl.classList.remove('open');
+                syncAndLoadLeagueLeaderboard();
+            };
+
+            playerHolder.rotation.y = 0.35;
+            modalEl.classList.add('open');
+            resizeViewer();
+            buildDressedPlayer(player.kit || { jersey: 'j1', shorts: 's1', boots: 'b1', number: '10', numColor: '#ffffff' });
+        }
+
+        closeModalBtn.addEventListener('click', () => modalEl.classList.remove('open'));
+        modalEl.addEventListener('click', (e) => {
+            if (e.target === modalEl) modalEl.classList.remove('open');
+        });
+
+        let isDragging = false;
+        let prevX = 0;
+        viewerWrap.addEventListener('pointerdown', (e) => { isDragging = true; prevX = e.clientX; });
+        window.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            playerHolder.rotation.y += (e.clientX - prevX) * 0.014;
+            prevX = e.clientX;
+        });
+        window.addEventListener('pointerup', () => { isDragging = false; });
+
+        let lastT = performance.now();
+        function animateViewer(now) {
+            requestAnimationFrame(animateViewer);
+            const dt = Math.min(0.05, (now - lastT) * 0.001);
+            lastT = now;
+
+            if (modalEl.classList.contains('open')) {
+                if (activeMixer) activeMixer.update(dt);
+                if (!isDragging) playerHolder.rotation.y += dt * 0.55;
+                renderer.render(scene, camera);
+            }
+        }
+
+        syncAndLoadLeagueLeaderboard();
+        requestAnimationFrame(animateViewer);
+    </script>
+</body>
+</html>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 7 з 7                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
