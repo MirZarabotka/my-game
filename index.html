@@ -125,14 +125,13 @@
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
             white-space: nowrap;
         }
-/* ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    КІНЕЦЬ ЧАСТИНИ 1 з 13                     ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 13                    ║ -->
-/* ║     Стилі лівих іконок, правих бонусів та нижньої панелі     ║ -->
-/* ╚══════════════════════════════════════════════════════════════╝ -->
-        /* Ліва колонка: тільки іконки */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 1 з 13                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 13                    ║ */
+/* ║     Стилі лівих іконок, правих бонусів та нижньої панелі     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         .left-icon-rail {
             position: absolute;
             left: 12px;
@@ -199,7 +198,6 @@
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
         }
 
-        /* Права колонка: Бонус 24г та Чат (Скоро) */
         .right-action-rail {
             position: absolute;
             right: 12px;
@@ -241,7 +239,6 @@
         .sp-title { font-size: 0.72rem; font-weight: 900; color: #f8fafc; }
         .sp-sub { font-size: 0.62rem; font-weight: 800; color: #facc15; }
 
-        /* Нижня панель: Гардероб і Рейтинг (іконка + напис) */
         .bottom-dock {
             position: absolute;
             bottom: 16px;
@@ -296,13 +293,13 @@
             padding: 20px;
             box-shadow: 0 24px 48px rgba(0,0,0,0.75);
         }
-/* ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    КІНЕЦЬ ЧАСТИНИ 2 з 13                     ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 13                    ║ -->
-<!-- ║             HTML-розмітка нового головного екрана            ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 2 з 13                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 3 з 13                    ║ */
+/* ║             HTML-розмітка нового головного екрана            ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         .modal-header {
             display: flex;
             justify-content: space-between;
@@ -386,7 +383,6 @@
     <div id="canvas-container"></div>
 
     <div class="ui-layer">
-        <!-- Верхня панель: інформація про лігу зліва + шестерня, звук, монети справа -->
         <div class="top-hud">
             <a href="liga.html" class="player-league-hud" title="Відкрити Лігу Гравців">
                 <div class="plh-top">
@@ -408,7 +404,6 @@
             </div>
         </div>
 
-        <!-- Ліва колонка: тільки іконки -->
         <div class="left-icon-rail">
             <a href="trening.html" class="rail-icon-btn train" title="Тренування">🎯</a>
             <a href="duel.html" class="rail-icon-btn duel" title="Дуелі">
@@ -422,7 +417,6 @@
             </button>
         </div>
 
-        <!-- Права колонка: Бонус раз на 24 год та Чат (Скоро) -->
         <div class="right-action-rail">
             <button class="side-pill-btn ready-bonus" id="daily-bonus-btn">
                 <span class="sp-icon">🎁</span>
@@ -437,7 +431,6 @@
             </button>
         </div>
 
-        <!-- Нижня панель: Гардероб та Рейтинг (іконка + напис) -->
         <div class="bottom-dock">
             <a href="shop.html" class="bottom-nav-btn wardrobe">
                 <span>👕</span>
@@ -1310,8 +1303,7 @@
 // ║                   ПОЧАТОК ЧАСТИНИ 11 з 13                    ║
 // ║          Завантаження 3D-гравця (без набивання м'яча)        ║
 // ╚══════════════════════════════════════════════════════════════╝
-        const ballItem = CATALOG.balls.find(x => x.id === eq.balls) || CATALOG.balls[0];
-        const gloveItem = CATALOG.gloves.find(x => x.id === eq.gloves) || CATALOG.gloves[0];
+        const gloveItem = (CATALOG.gloves || []).find(x => x.id === eq.gloves) || (CATALOG.gloves && CATALOG.gloves.at(0)) || { c1: '#ffffff' };
 
         const playerHolder = new THREE.Group();
         scene.add(playerHolder);
@@ -1368,7 +1360,7 @@
         loader.setDRACOLoader(dracoLoader);
 
         loader.load('player.glb?v=3', (gltf) => {
-            const playerModel = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+            const playerModel = gltf.scene || (gltf.scenes && gltf.scenes.at(0));
             if (!playerModel) {
                 hideLoader();
                 return;
