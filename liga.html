@@ -1,6 +1,6 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 7                     ║ -->
-<!-- ║          Шапка сторінки, картка прогресу та стрічка ліг      ║ -->
+<!-- ║          Шапка сторінки, картка прогресу та кнопка ліги      ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
@@ -95,43 +95,110 @@
             font-size: 0.72rem; color: #cbd5e1; margin-top: 6px; font-weight: 700;
         }
 
-        .league-filter-bar {
+        .league-select-wrap {
             max-width: 620px;
             margin: 0 auto 14px;
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding: 4px 2px 8px;
-            scrollbar-width: none;
         }
-        .league-filter-bar::-webkit-scrollbar { display: none; }
-
-        .league-chip {
-            flex-shrink: 0;
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #cbd5e1;
-            padding: 8px 13px;
-            border-radius: 14px;
-            font-size: 0.78rem;
+        .open-league-picker-btn {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            color: #f8fafc;
+            padding: 11px 15px;
+            border-radius: 16px;
+            font-size: 0.88rem;
             font-weight: 800;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 6px;
-            transition: all 0.18s;
+            justify-content: space-between;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            transition: border-color 0.18s, background 0.18s;
         }
-        .league-chip.active {
-            background: linear-gradient(135deg, #0284c7, #2563eb);
+        .open-league-picker-btn:hover {
             border-color: #38bdf8;
-            color: #ffffff;
-            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.4);
+            background: rgba(30, 41, 59, 0.95);
         }
-        .chip-cnt {
-            background: rgba(255, 255, 255, 0.14);
-            padding: 1px 6px;
-            border-radius: 8px;
+        .picker-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .picker-badge {
+            background: rgba(56, 189, 248, 0.2);
+            color: #38bdf8;
+            padding: 2px 8px;
+            border-radius: 9px;
+            font-size: 0.75rem;
+            font-weight: 900;
+        }
+
+        .league-picker-card {
+            width: 100%;
+            max-width: 420px;
+            max-height: 84vh;
+            background: linear-gradient(180deg, #132744 0%, #0b172a 100%);
+            border: 1.5px solid rgba(56, 189, 248, 0.5);
+            border-radius: 26px;
+            padding: 18px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .league-picker-list {
+            margin-top: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 2px;
+        }
+        .league-option-btn {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 10px 12px;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.16s;
+        }
+        .league-option-btn.active {
+            border: 1.5px solid #38bdf8;
+            background: rgba(2, 132, 199, 0.28);
+        }
+        .lo-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .lo-icon {
+            font-size: 1.35rem;
+            width: 34px;
+            text-align: center;
+        }
+        .lo-name {
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+        .lo-req {
             font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 1px;
+        }
+        .lo-count {
+            background: rgba(255, 255, 255, 0.12);
+            padding: 4px 9px;
+            border-radius: 10px;
+            font-size: 0.76rem;
+            font-weight: 900;
+            color: #e2e8f0;
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 7                     ║ */
@@ -212,10 +279,10 @@
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 2 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ -->
-<!-- ║          Стилі 3D-профілю та HTML-розмітка сторінки          ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ */
+/* ║          Стилі 3D-профілю та HTML-розмітка сторінки          ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         .modal-backdrop {
             position: fixed; inset: 0;
             background: rgba(4, 11, 23, 0.86);
@@ -331,11 +398,30 @@
         </div>
     </div>
 
-    <div class="league-filter-bar" id="league-filter-bar"></div>
+    <div class="league-select-wrap">
+        <button class="open-league-picker-btn" id="open-league-picker-btn">
+            <span class="picker-left" id="current-filter-label">🌍 Всі гравці (усі ліги)</span>
+            <span style="display:flex; align-items:center; gap:6px;">
+                <span class="picker-badge" id="current-filter-count">0</span>
+                <span style="color:#38bdf8;">▾</span>
+            </span>
+        </button>
+    </div>
 
     <div class="leaderboard-list" id="leaderboard-list"></div>
 
-    <div class="modal-backdrop" id="profile-modal">
+    <div class="modal-backdrop" id="league-picker-modal" style="display:none;">
+        <div class="league-picker-card">
+            <button class="close-modal" id="close-league-picker-btn">✕</button>
+            <div class="profile-header">
+                <h2>🏆 Оберіть лігу</h2>
+                <span>Перегляд учасників по кожній лізі</span>
+            </div>
+            <div class="league-picker-list" id="league-picker-list"></div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="profile-modal" style="display:none;">
         <div class="profile-card">
             <button class="close-modal" id="close-modal-btn">✕</button>
             <div class="profile-header">
@@ -507,8 +593,8 @@
 // ║                     КІНЕЦЬ ЧАСТИНИ 4 з 7                     ║
 // ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
-// ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║
-// ║    Авторизація Telegram та сортування гравців за перемогами  ║
+// ║            ПОЧАТОК ЧАСТИНИ 5.1 з 7 (Підчастина 1 з 2)        ║
+// ║    Авторизація Telegram та спливаюче вікно вибору ліг        ║
 // ╚══════════════════════════════════════════════════════════════╝
         function parseTelegramUserFromUrl() {
             try {
@@ -581,43 +667,103 @@
         let allLeaguePlayers = [];
         let selectedLeagueFilter = 'all';
 
+        const leaguePickerModal = document.getElementById('league-picker-modal');
+        document.getElementById('open-league-picker-btn').addEventListener('click', () => {
+            renderLeaguePickerModal();
+            leaguePickerModal.style.display = 'flex';
+            leaguePickerModal.classList.add('open');
+        });
+        document.getElementById('close-league-picker-btn').addEventListener('click', () => {
+            leaguePickerModal.classList.remove('open');
+            leaguePickerModal.style.display = 'none';
+        });
+        leaguePickerModal.addEventListener('click', (e) => {
+            if (e.target === leaguePickerModal) {
+                leaguePickerModal.classList.remove('open');
+                leaguePickerModal.style.display = 'none';
+            }
+        });
+
         document.getElementById('header-coins').textContent = `💰 ${currentPlayer.coins}`;
         updateMyLeagueCard(currentPlayer.wins);
 
-        function renderLeagueFilterBar() {
-            const barEl = document.getElementById('league-filter-bar');
-            if (!barEl) return;
-            barEl.innerHTML = '';
+        function updateLeagueFilterButton() {
+            const labelEl = document.getElementById('current-filter-label');
+            const countEl = document.getElementById('current-filter-count');
+            if (!labelEl || !countEl) return;
+
+            if (selectedLeagueFilter === 'all') {
+                labelEl.textContent = '🌍 Всі гравці (усі ліги)';
+                countEl.textContent = `${allLeaguePlayers.length}`;
+            } else {
+                const target = LEAGUES.find(l => l.id === selectedLeagueFilter);
+                const cnt = allLeaguePlayers.filter(p => getPlayerLeagueInfo(p.wins || 0).current.id === selectedLeagueFilter).length;
+                labelEl.textContent = target ? `${target.icon} ${target.name}` : 'Ліга';
+                countEl.textContent = `${cnt}`;
+            }
+        }
+// ╔══════════════════════════════════════════════════════════════╗
+// ║             КІНЕЦЬ ЧАСТИНИ 5.1 з 7 (Підчастина 1 з 2)        ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║            ПОЧАТОК ЧАСТИНИ 5.2 з 7 (Підчастина 2 з 2)        ║
+// ║      Заповнення списку 10 ліг та синхронізація з Firebase    ║
+// ╚══════════════════════════════════════════════════════════════╝
+        function renderLeaguePickerModal() {
+            const listEl = document.getElementById('league-picker-list');
+            if (!listEl) return;
+            listEl.innerHTML = '';
 
             const countsByLeague = {};
             LEAGUES.forEach(l => { countsByLeague[l.id] = 0; });
-
             allLeaguePlayers.forEach(p => {
                 const info = getPlayerLeagueInfo(p.wins || 0);
                 countsByLeague[info.current.id] = (countsByLeague[info.current.id] || 0) + 1;
             });
 
             const allBtn = document.createElement('button');
-            allBtn.className = 'league-chip' + (selectedLeagueFilter === 'all' ? ' active' : '');
-            allBtn.innerHTML = `🌍 Всі гравці <span class="chip-cnt">${allLeaguePlayers.length}</span>`;
+            allBtn.className = 'league-option-btn' + (selectedLeagueFilter === 'all' ? ' active' : '');
+            allBtn.innerHTML = `
+                <div class="lo-left">
+                    <div class="lo-icon">🌍</div>
+                    <div>
+                        <div class="lo-name">Всі гравці</div>
+                        <div class="lo-req">Загальний рейтинг усіх учасників</div>
+                    </div>
+                </div>
+                <div class="lo-count">${allLeaguePlayers.length}</div>
+            `;
             allBtn.onclick = () => {
                 selectedLeagueFilter = 'all';
-                renderLeagueFilterBar();
+                updateLeagueFilterButton();
                 renderLeagueLeaderboard();
+                leaguePickerModal.classList.remove('open');
+                leaguePickerModal.style.display = 'none';
             };
-            barEl.appendChild(allBtn);
+            listEl.appendChild(allBtn);
 
             LEAGUES.forEach(league => {
                 const cnt = countsByLeague[league.id] || 0;
                 const btn = document.createElement('button');
-                btn.className = 'league-chip' + (selectedLeagueFilter === league.id ? ' active' : '');
-                btn.innerHTML = `${league.icon} ${league.name} <span class="chip-cnt">${cnt}</span>`;
+                btn.className = 'league-option-btn' + (selectedLeagueFilter === league.id ? ' active' : '');
+                btn.innerHTML = `
+                    <div class="lo-left">
+                        <div class="lo-icon">${league.icon}</div>
+                        <div>
+                            <div class="lo-name" style="color:${league.color};">${league.id}. ${league.name}</div>
+                            <div class="lo-req">Від ${league.minWins} перемог</div>
+                        </div>
+                    </div>
+                    <div class="lo-count">${cnt}</div>
+                `;
                 btn.onclick = () => {
                     selectedLeagueFilter = league.id;
-                    renderLeagueFilterBar();
+                    updateLeagueFilterButton();
                     renderLeagueLeaderboard();
+                    leaguePickerModal.classList.remove('open');
+                    leaguePickerModal.style.display = 'none';
                 };
-                barEl.appendChild(btn);
+                listEl.appendChild(btn);
             });
         }
 
@@ -706,14 +852,15 @@
             players.forEach((p, idx) => { p.globalRank = idx + 1; });
             allLeaguePlayers = players;
 
-            renderLeagueFilterBar();
+            updateLeagueFilterButton();
             renderLeagueLeaderboard();
         }
 
         document.getElementById('refresh-btn').addEventListener('click', syncAndLoadLeagueLeaderboard);
 // ╔══════════════════════════════════════════════════════════════╗
-// ║                     КІНЕЦЬ ЧАСТИНИ 5 з 7                     ║
+// ║             КІНЕЦЬ ЧАСТИНИ 5.2 з 7 (Підчастина 2 з 2)        ║
 // ╚══════════════════════════════════════════════════════════════╝
+
 // ╔══════════════════════════════════════════════════════════════╗
 // ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║
 // ║          Відмальовка списку за лігами та 3D-сцена            ║
@@ -1014,18 +1161,26 @@
                 pendingChallengesByOpponent.add(player.id);
                 alert(`⚔️ Виклик надіслано гравцю ${player.name}! Очікуємо відповідь 12 годин.`);
                 modalEl.classList.remove('open');
+                modalEl.style.display = 'none';
                 syncAndLoadLeagueLeaderboard();
             };
 
             playerHolder.rotation.y = 0.35;
+            modalEl.style.display = 'flex';
             modalEl.classList.add('open');
             resizeViewer();
             buildDressedPlayer(player.kit || { jersey: 'j1', shorts: 's1', boots: 'b1', number: '10', numColor: '#ffffff' });
         }
 
-        closeModalBtn.addEventListener('click', () => modalEl.classList.remove('open'));
+        closeModalBtn.addEventListener('click', () => {
+            modalEl.classList.remove('open');
+            modalEl.style.display = 'none';
+        });
         modalEl.addEventListener('click', (e) => {
-            if (e.target === modalEl) modalEl.classList.remove('open');
+            if (e.target === modalEl) {
+                modalEl.classList.remove('open');
+                modalEl.style.display = 'none';
+            }
         });
 
         let isDragging = false;
@@ -1059,3 +1214,4 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                     КІНЕЦЬ ЧАСТИНИ 7 з 7                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
+
