@@ -1,474 +1,587 @@
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 5                     ║ -->
+<!-- ║       Турніри: стилі шапки, вкладок та картки турніру        ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>3D Champions Penalty — Ліга Чемпіонів</title>
-<script>const tgS=document.createElement('script');tgS.src=['https:/','/telegram.org','/js/telegram-web-app.js'].join('');document.head.appendChild(tgS);</script>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:sans-serif;background:#080e1a;color:#fff;margin:0;padding:8px;display:flex;flex-direction:column;min-height:100vh;user-select:none}
-.top-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
-.tnav{background:#121b2b;border:1px solid #24344d;color:#dce6f7;text-decoration:none;text-align:center;padding:9px 4px;border-radius:11px;font-size:12px;font-weight:bold;cursor:pointer}
-.tnav.act{background:#192740;border-color:#feca57;color:#feca57}
-.box{background:#111927;border:1px solid #22314a;border-radius:13px;padding:9px 12px;margin-bottom:8px}
-.row{display:flex;justify-content:space-between;align-items:center}
-.bar{width:100%;height:5px;background:#1c293d;border-radius:4px;overflow:hidden;margin:5px 0}
-.fill{height:100%;background:#1dd1a1;transition:width .3s}
-.match-hero{background:linear-gradient(180deg,#152238,#0f1829);border:1.5px solid #2c436b;border-radius:15px;padding:12px;margin-bottom:9px;text-align:center}
-.mh-sub{font-size:11px;font-weight:800;color:#70a1ff;letter-spacing:.4px;margin-bottom:5px}
-.mh-vs{font-size:15px;font-weight:900;color:#fff;margin-bottom:11px;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
-.btn-blue{width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(180deg,#4073e8,#2c54b8);color:#fff;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(44,84,184,.4)}
-.btn-blue:active{transform:scale(.98)}
-.btn-gold{width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,#feca57,#ff9f43);color:#1c1202;font-weight:900;font-size:14px;cursor:pointer}
-.btn-sec{width:100%;padding:9px;border-radius:11px;border:1px solid #2a3c59;background:#152033;color:#9fb0c7;font-weight:bold;font-size:12px;cursor:pointer;margin-top:6px}
-.sub-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:9px}
-.stab{background:#111927;border:1px solid #22314a;color:#8c9eb5;padding:8px 4px;border-radius:10px;font-size:11px;font-weight:bold;cursor:pointer;text-align:center}
-.stab.act{background:#18263d;border-color:#70a1ff;color:#fff}
-.grp-card{background:#101826;border:1px solid #202f47;border-radius:13px;padding:9px 10px;margin-bottom:8px}
-.grp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;font-weight:900;color:#70a1ff}
-.grp-h span:last-child{font-size:10px;color:#1dd1a1;font-weight:bold}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{color:#6f839c;font-size:10px;text-align:center;padding:4px 3px;border-bottom:1px solid #1d2b42}
-th:nth-child(2),td:nth-child(2){text-align:left}
-td{padding:7px 3px;text-align:center;border-bottom:1px solid #162133;color:#dce6f7}
-tr:last-child td{border-bottom:none}
-tr.me{background:rgba(29,209,161,.14)}
-tr.me td{color:#1dd1a1;font-weight:900}
-tr.qual td:first-child{color:#1dd1a1;font-weight:bold}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
-.modal{position:fixed;inset:0;background:rgba(4,8,16,.88);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
-.modal.open{display:flex}
-.mcard-box{background:#121b2b;border:1.5px solid #feca57;border-radius:16px;width:100%;max-width:360px;padding:16px;text-align:center}
-.po-row{background:#141e30;border:1px solid #253654;border-radius:11px;padding:9px 11px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
-.po-row.me{border-color:#feca57;background:#1b263d}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Penalty 3D — Турніри</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #172554 0%, #071326 65%, #040b17 100%);
+            color: #f8fafc;
+            padding: 14px 12px 32px;
+        }
+        .wrap { max-width: 680px; margin: 0 auto; }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            margin-bottom: 14px;
+        }
+        .back-btn {
+            text-decoration: none;
+            background: rgba(15, 23, 42, 0.88);
+            color: #f8fafc; padding: 9px 13px; border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-weight: 800; font-size: 0.84rem;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+            cursor: pointer;
+        }
+        .title-box { text-align: center; }
+        .title-box h1 { font-size: 1.15rem; font-weight: 900; color: #facc15; }
+        .title-box p { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+
+        .my-coins {
+            background: rgba(15, 23, 42, 0.88);
+            color: #facc15; padding: 8px 13px; border-radius: 20px;
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            font-weight: 800; font-size: 0.86rem; white-space: nowrap;
+        }
+
+        .tabs-bar {
+            display: flex; gap: 8px;
+            background: rgba(15, 23, 42, 0.88);
+            padding: 6px; border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 14px;
+        }
+        .tab-btn {
+            flex: 1; padding: 10px 8px; border-radius: 12px; border: none;
+            background: transparent; color: #94a3b8;
+            font-weight: 900; font-size: 0.85rem; cursor: pointer;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35);
+        }
+
+        .tourn-hero {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.94), rgba(15, 23, 42, 0.96));
+            border: 1.5px solid rgba(250, 204, 21, 0.55);
+            border-radius: 22px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+        }
+        .th-top {
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+            margin-bottom: 12px;
+        }
+        .th-title { font-size: 1.18rem; font-weight: 900; color: #ffffff; }
+        .th-sub { font-size: 0.75rem; color: #94a3b8; margin-top: 3px; }
+        .th-status-badge {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid #22c55e;
+            color: #4ade80;
+            padding: 4px 10px; border-radius: 10px;
+            font-size: 0.72rem; font-weight: 900; white-space: nowrap;
+        }
+        .th-status-badge.ended {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #f87171;
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 5                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 5                     ║ */
+/* ║       Стилі таблиці чемпіонату та HTML-розмітка сторінки     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        .th-metrics {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+        }
+        .metric-box {
+            background: rgba(7, 19, 38, 0.85);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px; padding: 9px 6px; text-align: center;
+        }
+        .m-val { font-size: 0.95rem; font-weight: 900; color: #facc15; }
+        .m-val.blue { color: #38bdf8; }
+        .m-val.green { color: #4ade80; }
+        .m-lbl { font-size: 0.66rem; color: #94a3b8; margin-top: 2px; font-weight: 700; }
+
+        .rules-strip {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 0.74rem;
+            color: #bae6fd;
+            margin-bottom: 12px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .table-card {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 20px;
+            overflow-x: auto;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+        }
+        table.standings {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 470px;
+            font-size: 0.8rem;
+        }
+        table.standings th {
+            background: rgba(30, 41, 59, 0.95);
+            color: #94a3b8;
+            font-weight: 800;
+            font-size: 0.7rem;
+            padding: 10px 6px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+        table.standings th.col-player, table.standings td.col-player {
+            text-align: left;
+            padding-left: 10px;
+        }
+        table.standings td {
+            padding: 10px 6px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            font-weight: 700;
+        }
+        table.standings tr.is-me {
+            background: rgba(2, 132, 199, 0.25);
+        }
+        table.standings tr.prize-zone {
+            border-left: 3px solid #22c55e;
+        }
+        table.standings tr.rank-1 { border-left: 3px solid #facc15; background: rgba(250, 204, 21, 0.08); }
+        table.standings tr.rank-2 { border-left: 3px solid #cbd5e1; }
+        table.standings tr.rank-3 { border-left: 3px solid #fb923c; }
+
+        .pts-cell { font-weight: 900; color: #38bdf8; font-size: 0.88rem; }
+        .prize-cell { font-weight: 900; color: #facc15; white-space: nowrap; }
+        .diff-pos { color: #4ade80; }
+        .diff-neg { color: #f87171; }
+
+        .finished-card {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            padding: 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: border-color 0.18s;
+        }
+        .finished-card:hover { border-color: #f59e0b; }
+        .fc-top {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            margin-bottom: 6px;
+        }
+        .fc-title { font-size: 0.98rem; font-weight: 900; color: #f8fafc; }
+        .fc-prize { font-size: 0.85rem; font-weight: 900; color: #facc15; }
+        .fc-meta { font-size: 0.74rem; color: #94a3b8; }
+    </style>
 </head>
 <body>
-<div class="top-nav">
-  <a href="index.html" class="tnav" onclick="localStorage.removeItem('pc_play_ucl')">🏠 Головна</a>
-  <a href="turnir.html" class="tnav act">🏆 Ліга Чемпіонів</a>
-  <a href="index.html" class="tnav">🛍 Магазин</a>
-</div>
+    <div class="wrap">
+        <div class="header">
+            <a href="index.html" class="back-btn">🏠 Меню</a>
+            <div class="title-box">
+                <h1>🏆 Турніри Арени</h1>
+                <p>Чемпіонат за результатами дуелей</p>
+            </div>
+            <div class="my-coins" id="header-coins">💰 500</div>
+        </div>
 
-<div class="box">
-  <div class="row">
-    <b style="color:#feca57;font-size:14px">Рівень <span id="lv">1</span> • 🏆 ЛЧ: <span id="cp">0</span></b>
-    <b style="color:#feca57;font-size:14px">💰 <span id="cn">20</span></b>
-  </div>
-  <div class="bar"><div class="fill" id="xb"></div></div>
-  <div class="row" style="font-size:11px;color:#8c9eb5">
-    <span>XP: <span id="pt">0</span>/<span id="nx">100</span></span>
-    <span style="color:#1dd1a1;font-weight:bold">Групи (Вдома/Виїзд) + Плей-оф</span>
-  </div>
-</div>
+        <div class="tabs-bar">
+            <button class="tab-btn active" id="tab-active-btn">🔥 Активні турніри</button>
+            <button class="tab-btn" id="tab-finished-btn">🏁 Завершені</button>
+        </div>
 
-<div id="app"></div>
+        <div id="active-view">
+            <div id="active-tourn-container">
+                <div style="text-align:center; color:#94a3b8; padding:30px;">⏳ Завантаження турніру...</div>
+            </div>
+        </div>
 
-<div class="modal" id="mConfirm" onclick="if(event.target===this)closeConfirm()">
-  <div class="mcard-box">
-    <div style="font-size:34px;margin-bottom:6px">🏆</div>
-    <h3 style="margin:0 0 6px;color:#feca57;font-size:17px">Вступний внесок у Лігу Чемпіонів</h3>
-    <p style="margin:0 0 14px;font-size:13px;color:#b8c6db;line-height:1.4">
-      Для участі у новому сезоні Ліги Чемпіонів (8 груп A–H по 6 турів + Плей-оф) потрібно сплатити <b style="color:#feca57">100 💰</b>.<br>
-      <span style="font-size:11px;color:#1dd1a1">Нагорода за Кубок ЛЧ: +500 💰 та +1 🏆 трофей!</span>
-    </p>
-    <div id="confirmErr" style="color:#ff6b81;font-size:12px;font-weight:bold;margin-bottom:8px;display:none"></div>
-    <button class="btn-gold" onclick="confirmStartUCL()">✅ Підтвердити та сплатити 100 💰</button>
-    <button class="btn-sec" onclick="closeConfirm()">Скасувати</button>
-  </div>
-</div>
-<script>
-try{window.Telegram.WebApp.ready();window.Telegram.WebApp.expand();}catch(e){}
-const BIN_ID='6b01a76bffd5d16053d39022',API_KEY='$2a$10$FfzYgApncFFRJpoFkrYgyOZHPwjviuwu1N64Suvm4DneHJP..xKna',API_URL=['https:/','/api.jsonbin.io','/v3/b/',BIN_ID].join('');
-
-const ALL_CLUBS=[
-  {n:'Астон Вілла',i:'🦁',str:85,col:'#9b2c48'},{n:'Атлетіко',i:'🔴⚪',str:89,col:'#eb4d4b'},{n:'Динамо Загреб',i:'🔵',str:79,col:'#3867d6'},
-  {n:'Реал Мадрид',i:'👑',str:95,col:'#f5f6fa'},{n:'ПСВ',i:'💡',str:83,col:'#eb4d4b'},{n:'Спарта Прага',i:'🔴',str:78,col:'#b33939'},{n:'Монако',i:'🇲🇨',str:84,col:'#eb4d4b'},
-  {n:'Зальцбург',i:'🐂',str:80,col:'#eb4d4b'},{n:'Барселона',i:'🔵🔴',str:92,col:'#0652DD'},{n:'Штурм Грац',i:'⚫',str:77,col:'#dfe4ea'},{n:'Боруссія Д',i:'🐝',str:88,col:'#feca57'},
-  {n:'Шахтар',i:'💎',str:83,col:'#fa8231'},{n:'Манчестер Сіті',i:'🩵',str:94,col:'#00d2ff'},{n:'Арсенал',i:'🔫',str:90,col:'#eb4d4b'},{n:'Ліверпуль',i:'🦅',str:91,col:'#b33939'},
-  {n:'Баварія',i:'🔴⚪',str:93,col:'#EA2027'},{n:'ПСЖ',i:'🗼',str:91,col:'#273c75'},{n:'Інтер Мілан',i:'🐍',str:90,col:'#0652DD'},{n:'Мілан',i:'⚫🔴',str:88,col:'#eb4d4b'},
-  {n:'Ювентус',i:'🦓',str:87,col:'#dfe4ea'},{n:'Бенфіка',i:'🦅',str:85,col:'#EA2027'},{n:'Спортінг',i:'🦁',str:86,col:'#1dd1a1'},{n:'Байєр',i:'💊',str:90,col:'#EA2027'},
-  {n:'Аталанта',i:'🔵',str:86,col:'#3867d6'},{n:'Штутгарт',i:'⚪',str:84,col:'#eb4d4b'},{n:'Феєнорд',i:'🔴',str:82,col:'#eb4d4b'},{n:'Брюгге',i:'🔵',str:80,col:'#3867d6'},
-  {n:'Селтік',i:'🍀',str:80,col:'#1dd1a1'},{n:'Жирона',i:'🔴',str:83,col:'#eb4d4b'},{n:'Болонья',i:'🔴',str:82,col:'#273c75'},{n:'Лілль',i:'🔵',str:83,col:'#eb4d4b'}
-];
-
-let p={pt:0,lv:1,cp:0,cn:20,ow:['j1','p1','s1','b1','k1'],ej:'j1',ep:'p1',es:'s1',eb:'b1',ek:'k1',num:'10',numCol:'#ffffff',ucl:null,nick:'',uid:'',lastBonus:0,opt:{snd:true,vib:true,fx:true}};
-
-function loadWallet(){
-  try{
-    const v=JSON.parse(localStorage.getItem('pc_ucl1'));
-    if(v)p=Object.assign(p,v);
-  }catch(e){}
-  if(!p.uid)p.uid='u'+Math.floor(100000+Math.random()*900000);
-  if(isNaN(Number(p.cn)))p.cn=20;
-  // Якщо в збереженні старий формат без 8 груп — скидаємо
-  if(p.ucl && !Array.isArray(p.ucl.groups)){
-    p.ucl=null;
-  }
-  save();
-}
-function save(){try{localStorage.setItem('pc_ucl1',JSON.stringify(p));}catch(e){}}
-loadWallet();
-function absorbGameHtmlResult(){
-  if(!p.ucl)return;
-  // Коли game.html завершує матч, він записує рахунок у p.ucl.r16[0].sc (напр. "5:4")
-  if(Array.isArray(p.ucl.r16) && p.ucl.r16.length && p.ucl.r16.at(0).sc){
-    const scStr=String(p.ucl.r16.at(0).sc);
-    const parts=scStr.split(':').map(Number);
-    const myG=parts.at(0)||0;
-    const oppG=parts.at(1)||0;
-
-    // Очищаємо міст r16/qf, щоб не зарахувати двічі, і записуємо результат у групу або плей-оф
-    p.ucl.r16=[];
-    p.ucl.qf=[];
-    p.ucl.rnd=0;
-
-    // Якщо це був фінал ЛЧ у нашому турнірі, компенсуємо зайвий трофей, якщо game.html його ще не мав давати на стадії груп
-    if(p.ucl.stage==='group' && p.cp>0 && p.ucl._cpBefore!==undefined){
-      p.cp=p.ucl._cpBefore;
-    }
-
-    processUserMatch(myG,oppG);
-    save();
-  }
-}
-
-function updHeader(){
-  lv.textContent=p.lv;cp.textContent=p.cp;cn.textContent=p.cn;
-  const nxXp=p.lv*100;pt.textContent=p.pt;nx.textContent=nxXp;
-  xb.style.width=Math.min(100,(p.pt/nxXp)*100)+'%';
-}
-function openConfirm(){
-  confirmErr.style.display='none';
-  mConfirm.classList.add('open');
-}
-function closeConfirm(){
-  mConfirm.classList.remove('open');
-}
-
-function confirmStartUCL(){
-  if((Number(p.cn)||0)<100){
-    confirmErr.textContent=`❌ Недостатньо монет! Потрібно 100 💰 (у тебе ${p.cn} 💰). Зароби у спарингу або набиванням м’яча!`;
-    confirmErr.style.display='block';
-    return;
-  }
-  p.cn-=100;
-  closeConfirm();
-  create8GroupsSeason();
-  save();updHeader();render();
-}
-
-function create8GroupsSeason(){
-  const myTitle='🇺🇦 '+(p.nick||'Твій Клуб');
-  const pool=[...ALL_CLUBS].sort(()=>Math.random()-0.5);
-  const letters=['A','B','C','D','E','F','G','H'];
-  let idx=0;
-
-  const groups=letters.map((letName,gIdx)=>{
-    const teams=[];
-    if(gIdx===0){
-      teams.push({n:myTitle,i:'🇺🇦',str:88,col:'#1dd1a1',me:true,p:0,w:0,l:0,gf:0,ga:0,pts:0});
-      for(let k=0;k<3;k++){
-        const c=pool.at(idx++);
-        teams.push({n:c.n,i:c.i,str:c.str,col:c.col,me:false,p:0,w:0,l:0,gf:0,ga:0,pts:0});
-      }
-    }else{
-      for(let k=0;k<4;k++){
-        const c=pool.at(idx++);
-        teams.push({n:c.n,i:c.i,str:c.str,col:c.col,me:false,p:0,w:0,l:0,gf:0,ga:0,pts:0});
-      }
-    }
-    return{name:letName,teams};
-  });
-
-  p.ucl={
-    active:true,
-    stage:'group',
-    round:0,
-    myClub:myTitle,
-    groups:groups,
-    poStage:0,
-    poPairs:[],
-    poHistory:[],
-    champion:false,
-    r16:[],
-    qf:[],
-    sf:[],
-    fn:[],
-    rnd:0
-  };
-}
-const SCHEDULE=[
-  ['0-1','2-3'], // Тур 1: Вдома
-  ['2-0','3-1'], // Тур 2: Виїзд
-  ['0-3','1-2'], // Тур 3: Вдома
-  ['1-0','3-2'], // Тур 4: Виїзд
-  ['0-2','1-3'], // Тур 5: Вдома
-  ['3-0','2-1']  // Тур 6: Виїзд
-];
-
-function applyMatch(t1,t2,g1,g2){
-  t1.p++;t2.p++;t1.gf+=g1;t1.ga+=g2;t2.gf+=g2;t2.ga+=g1;
-  if(g1>g2){t1.w++;t1.pts+=3;t2.l++;}
-  else if(g2>g1){t2.w++;t2.pts+=3;t1.l++;}
-  else{t1.pts+=1;t2.pts+=1;}
-}
-
-function simBotPair(t1,t2){
-  const diff=(t1.str-t2.str)/18;
-  const g1=Math.max(0,Math.min(5,Math.round(2.2+diff+(Math.random()*2.6-1.3))));
-  const g2=Math.max(0,Math.min(5,Math.round(2.2-diff+(Math.random()*2.6-1.3))));
-  applyMatch(t1,t2,g1,g2);
-}
-
-function sortTeams(teams){
-  return [...teams].sort((a,b)=>(b.pts-a.pts)||((b.gf-b.ga)-(a.gf-a.ga))||(b.gf-a.gf));
-}
-function processUserMatch(myG,oppG){
-  const u=p.ucl;if(!u)return;
-
-  if(u.stage==='group'&&u.round<6){
-    const pairs=SCHEDULE.at(u.round);
-    u.groups.forEach(grp=>{
-      pairs.forEach(ps=>{
-        const sp=ps.split('-');
-        const t1=grp.teams.at(Number(sp.at(0)));
-        const t2=grp.teams.at(Number(sp.at(1)));
-        if(t1.me||t2.me){
-          applyMatch(t1,t2,t1.me?myG:oppG,t2.me?myG:oppG);
-        }else{
-          simBotPair(t1,t2);
-        }
-      });
-    });
-
-    u.round++;
-
-    if(u.round>=6){
-      const grpA=sortTeams(u.groups.at(0).teams);
-      const myPos=grpA.findIndex(t=>t.me);
-      if(myPos<=1){
-        const qual=[];
-        u.groups.forEach(g=>{
-          const st=sortTeams(g.teams);
-          qual.push(st.at(0),st.at(1));
-        });
-        const myTeam=qual.find(t=>t.me);
-        const others=qual.filter(t=>!t.me).sort(()=>Math.random()-0.5);
-        u.stage='po';u.poStage=0;
-        u.poPairs=[[myTeam,others.at(0)]];
-        for(let i=1;i<15;i+=2)u.poPairs.push([others.at(i),others.at(i+1)]);
-        p.cn+=80;
-      }else{
-        u.stage='done';u.champion=false;u.active=false;
-      }
-    }
-  }else if(u.stage==='po'){
-    const stages=['1/8 фіналу','1/4 фіналу','1/2 фіналу','ФІНАЛ ЛЧ'];
-    let win=myG>oppG;
-    if(myG===oppG)win=Math.random()>0.45;
-    const fMy=win&&myG===oppG?myG+1:myG;
-    const fOpp=!win&&myG===oppG?oppG+1:oppG;
-
-    const myPair=u.poPairs.at(0);
-    const oppTeam=myPair.at(1);
-    u.poHistory.push({st:stages.at(u.poStage),opp:oppTeam.n,sc:`${fMy}:${fOpp}`,win});
-
-    if(win){
-      u.poStage++;
-      if(u.poStage>=4){
-        u.stage='done';u.champion=true;u.active=false;
-        p.cp=(Number(p.cp)||0)+1;
-        p.cn+=300;
-      }else{
-        const nextWinners=[];
-        for(let i=1;i<u.poPairs.length;i++){
-          const pair=u.poPairs.at(i);
-          const pick=Math.random()<(pair.at(0).str/(pair.at(0).str+pair.at(1).str))?pair.at(0):pair.at(1);
-          nextWinners.push(pick);
-        }
-        const newPairs=[[myPair.at(0),nextWinners.at(0)]];
-        for(let i=1;i<nextWinners.length;i+=2)newPairs.push([nextWinners.at(i),nextWinners.at(i+1)]);
-        u.poPairs=newPairs;
-      }
-    }else{
-      u.stage='done';u.champion=false;u.active=false;
-    }
-  }
-  save();updHeader();
-}
-function getMyNextFixture(){
-  const u=p.ucl;
-  if(!u)return null;
-  if(u.stage==='group'&&u.round<6){
-    const grpA=u.groups.at(0);
-    const pairs=SCHEDULE.at(u.round);
-    for(const ps of pairs){
-      const sp=ps.split('-');
-      const i1=Number(sp.at(0)),i2=Number(sp.at(1));
-      const t1=grpA.teams.at(i1),t2=grpA.teams.at(i2);
-      if(t1.me)return{opp:t2,venue:'🏟 ВДОМА',label:`ГРУПА A • ТУР ${u.round+1} з 6 (🏟 ВДОМА)`,btn:`⚽ Грати матч Туру ${u.round+1}`};
-      if(t2.me)return{opp:t1,venue:'✈ ВИЇЗД',label:`ГРУПА A • ТУР ${u.round+1} з 6 (✈ ВИЇЗД)`,btn:`⚽ Грати матч Туру ${u.round+1}`};
-    }
-  }
-  if(u.stage==='po'){
-    const stages=['1/8 ФІНАЛУ','1/4 ФІНАЛУ','1/2 ФІНАЛУ','ФІНАЛ ЛЧ'];
-    const opp=u.poPairs.at(0).at(1);
-    return{opp,venue:'🏟 ПЛЕЙ-ОФ',label:`ПЛЕЙ-ОФ • ${stages.at(u.poStage)}`,btn:`⚽ Грати ${stages.at(u.poStage)}`};
-  }
-  return null;
-}
-
-function startArenaMatch(){
-  const fix=getMyNextFixture();
-  if(!fix)return;
-
-  // Підкладаємо міст r16 для game.html, щоб game.html показав суперника Ліги Чемпіонів і повернув рахунок після матчу
-  p.ucl.active=true;
-  p.ucl.rnd=0;
-  p.ucl._cpBefore=p.cp;
-  p.ucl.r16=[{
-    a:{n:p.nick||'Твій Клуб',i:'🇺🇦',c:'#1dd1a1',dark:'#0d8a68',isMe:true},
-    b:{n:fix.opp.n,i:fix.opp.i||'⚽',c:fix.opp.col||'#eb4d4b',dark:'#7a1c1c',isMe:false},
-    sc:''
-  }];
-  save();
-
-  localStorage.setItem('pc_play_ucl','1');
-  location.href='game.html?mode=ucl';
-}
-
-function quickSimTour(){
-  const fix=getMyNextFixture();
-  if(!fix)return;
-  const myG=Math.floor(Math.random()*4)+1;
-  const oppG=Math.floor(Math.random()*4);
-  processUserMatch(myG,oppG);
-  render();
-}
-let subTab='my';
-
-function render(){
-  updHeader();
-  const app=document.getElementById('app');
-
-  if(!p.ucl){
-    app.innerHTML=`
-      <div class="match-hero">
-        <div class="mh-sub">UEFA CHAMPIONS LEAGUE • НОВИЙ СЕЗОН</div>
-        <div class="mh-vs">🏆 32 КЛУБИ • 8 ГРУП (A–H) • ПЛЕЙ-ОФ</div>
-        <p style="font-size:12px;color:#9fb0c7;margin:0 0 12px">
-          Зіграй 6 турів (Вдома/Виїзд) у Групі А, вийди з 1–2 місця в 1/8 фіналу та виграй Кубок Ліги Чемпіонів!
-        </p>
-        <button class="btn-gold" onclick="openConfirm()">🏆 Розпочати Лігу Чемпіонів (100 💰)</button>
-      </div>`;
-    return;
-  }
-
-  const u=p.ucl;
-
-  if(u.stage==='done'){
-    app.innerHTML=`
-      <div class="match-hero" style="border-color:${u.champion?'#feca57':'#eb4d4b'}">
-        <div class="mh-sub" style="color:${u.champion?'#feca57':'#ff6b81'}">${u.champion?'🏆 ЧЕМПІОН ЛІГИ ЧЕМПІОНІВ!':'💔 СЕЗОН ЗАВЕРШЕНО'}</div>
-        <div class="mh-vs">${u.champion?`${u.myClub} здобув Кубок ЛЧ (+300 💰 та +1 🏆)!`:'На жаль, команда вибула з турніру.'}</div>
-        <button class="btn-gold" onclick="openConfirm()">🔄 Новий сезон Ліги Чемпіонів (100 💰)</button>
-      </div>
-      ${renderGroupCard(u.groups.at(0))}`;
-    return;
-  }
-
-  const fix=getMyNextFixture();
-
-  app.innerHTML=`
-    <div class="match-hero">
-      <div class="mh-sub">${fix.label}</div>
-      <div class="mh-vs">
-        <span>${u.myClub}</span>
-        <span style="color:#70a1ff;font-size:13px">vs</span>
-        <span>${fix.opp.i||''} ${fix.opp.n}</span>
-      </div>
-      <button class="btn-blue" onclick="startArenaMatch()">${fix.btn}</button>
-      <button class="btn-sec" onclick="quickSimTour()">⚡ Швидка симуляція туру</button>
+        <div id="finished-view" style="display:none;">
+            <div id="finished-list-container"></div>
+            <div id="finished-detail-container" style="display:none;"></div>
+        </div>
     </div>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 5                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 5                     ║ -->
+<!-- ║     Розрахунок очок, різниці балів та призового фонду        ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+    <script type="module">
+        const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
+        const FIREBASE_DB_URL = 'https://' + DB_HOST;
 
-    <div class="sub-tabs">
-      <button class="stab ${subTab==='my'?'act':''}" onclick="subTab='my';render()">🇺🇦 Моя група</button>
-      <button class="stab ${subTab==='all'?'act':''}" onclick="subTab='all';render()">📊 Усі групи (A–H)</button>
-      <button class="stab ${subTab==='po'?'act':''}" onclick="subTab='po';render()">🏆 Плей-оф</button>
-    </div>
+        function fbRequest(method, path, bodyObj = null) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open(method, `${FIREBASE_DB_URL}${path}`, true);
+                xhr.timeout = 8000;
+                xhr.onload = () => {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        try { resolve(xhr.responseText ? JSON.parse(xhr.responseText) : null); }
+                        catch (e) { resolve(null); }
+                    } else {
+                        reject(new Error(`HTTP ${xhr.status}`));
+                    }
+                };
+                xhr.onerror = () => reject(new Error('Помилка мережі'));
+                xhr.ontimeout = () => reject(new Error('Таймаут Firebase'));
+                xhr.send(bodyObj ? JSON.stringify(bodyObj) : null);
+            });
+        }
 
-    ${subTab==='my'?renderGroupCard(u.groups.at(0)):(subTab==='all'?u.groups.map(g=>renderGroupCard(g)).join(''):renderPlayoffTree())}`;
-}
-function renderGroupCard(grp){
-  const sorted=sortTeams(grp.teams);
-  return `
-    <div class="grp-card">
-      <div class="grp-h">
-        <span>ГРУПА ${grp.name}</span>
-        <span>1–2 місця → 1/8 фіналу</span>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th style="width:22px">#</th>
-            <th>Команда</th>
-            <th style="width:24px">І</th>
-            <th style="width:24px">В</th>
-            <th style="width:24px">П</th>
-            <th style="width:42px">З:П</th>
-            <th style="width:26px">О</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${sorted.map((t,idx)=>`
-            <tr class="${t.me?'me':''} ${idx<2?'qual':''}">
-              <td>${idx+1}</td>
-              <td><span class="dot" style="background:${t.col||'#70a1ff'}"></span>${t.i?t.i+' ':''}${t.n}</td>
-              <td>${t.p}</td>
-              <td>${t.w}</td>
-              <td>${t.l}</td>
-              <td>${t.gf}:${t.ga}</td>
-              <td style="color:${idx<2?'#1dd1a1':'#fff'};font-weight:bold">${t.pts}</td>
-            </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>`;
-}
-function renderPlayoffTree(){
-  const u=p.ucl;
-  const stages=['1/8 фіналу','1/4 фіналу','1/2 фіналу','ФІНАЛ ЛЧ'];
-  let html=`<div class="grp-card"><div class="grp-h"><span>СІТКА ПЛЕЙ-ОФ ЛЧ</span><span>На виліт</span></div>`;
+        function resolveMyId() {
+            const tgObj = window.Telegram && window.Telegram.WebApp;
+            if (tgObj) {
+                tgObj.ready();
+                tgObj.expand();
+                const u = tgObj.initDataUnsafe && tgObj.initDataUnsafe.user;
+                if (u && u.id) {
+                    const id = 'tg_' + String(u.id);
+                    localStorage.setItem('tg_player_id', id);
+                    return id;
+                }
+            }
+            return localStorage.getItem('tg_player_id') || '';
+        }
 
-  stages.forEach((st,idx)=>{
-    const done=u.poHistory.at(idx);
-    const isCur=(u.stage==='po'&&u.poStage===idx);
-    if(done){
-      html+=`<div class="po-row me"><span><b>${st}:</b> vs ${done.opp}</span><b style="color:${done.win?'#1dd1a1':'#ff6b81'}">${done.sc} ${done.win?'✔':'✖'}</b></div>`;
-    }else if(isCur){
-      const opp=u.poPairs.at(0).at(1);
-      html+=`<div class="po-row me"><span><b>${st}:</b> vs ${opp.n}</span><b style="color:#feca57">▶ Зараз</b></div>`;
-    }else{
-      html+=`<div class="po-row" style="opacity:.55"><span><b>${st}</b></span><span>Очікується</span></div>`;
-    }
-  });
+        const myId = resolveMyId();
+        document.getElementById('header-coins').textContent = `💰 ${localStorage.getItem('player_coins') || 500}`;
 
-  if(u.stage==='po'&&u.poPairs.length>1){
-    html+=`<div style="font-size:11px;color:#70a1ff;font-weight:bold;margin:8px 0 5px">Інші пари поточного раунду:</div>`;
-    for(let i=1;i<u.poPairs.length;i++){
-      const pair=u.poPairs.at(i);
-      html+=`<div class="po-row"><span>${pair.at(0).n}</span><span style="color:#8c9eb5">vs</span><span>${pair.at(1).n}</span></div>`;
-    }
-  }
+        function calculatePlacePrize(placeIndex, winnersCount, totalPrize) {
+            const wCount = Math.max(1, Number(winnersCount) || 3);
+            const fund = Math.max(0, Number(totalPrize) || 0);
+            if (placeIndex >= wCount || fund <= 0) return 0;
 
-  html+=`</div>`;
-  return html;
-}
+            let totalWeight = 0;
+            const weights = [];
+            for (let i = 0; i < wCount; i++) {
+                const w = Math.pow(wCount - i, 1.45);
+                weights.push(w);
+                totalWeight += w;
+            }
+            return Math.floor((weights[placeIndex] / totalWeight) * fund);
+        }
 
-absorbGameHtmlResult();
-localStorage.removeItem('pc_play_ucl');
-render();
-</script>
+        function formatCountdown(endMs) {
+            const diff = Math.max(0, endMs - Date.now());
+            if (diff <= 0) return 'Час вийшов';
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hrs = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            return days > 0 ? `${days}д ${hrs}г ${mins}хв` : `${hrs}г ${mins}хв`;
+        }
+
+        function buildStandingsFromDuels(duelsObj, playersObj, startTime, endTime) {
+            const tableMap = {};
+
+            const ensureRow = (id, fallbackName) => {
+                if (!tableMap[id]) {
+                    const dbP = playersObj && playersObj[id];
+                    tableMap[id] = {
+                        id,
+                        name: (dbP && dbP.name) || fallbackName || 'Гравець',
+                        played: 0,
+                        wins: 0,
+                        draws: 0,
+                        losses: 0,
+                        scored: 0,
+                        conceded: 0,
+                        points: 0
+                    };
+                }
+                return tableMap[id];
+            };
+
+            if (duelsObj && typeof duelsObj === 'object') {
+                Object.values(duelsObj).forEach(d => {
+                    if (!d || d.status !== 'finished' || !d.challenger || !d.opponent) return;
+                    const tStamp = Number(d.createdAt) || 0;
+                    if (startTime && tStamp < startTime) return;
+                    if (endTime && tStamp > endTime) return;
+
+                    const p1 = ensureRow(d.challenger.id, d.challenger.name);
+                    const p2 = ensureRow(d.opponent.id, d.opponent.name);
+
+                    const s1 = Number(d.challenger.score) || 0;
+                    const s2 = Number(d.opponent.score) || 0;
+
+                    p1.played += 1;
+                    p2.played += 1;
+                    p1.scored += s1;
+                    p1.conceded += s2;
+                    p2.scored += s2;
+                    p2.conceded += s1;
+
+                    if (s1 > s2) {
+                        p1.wins += 1;
+                        p1.points += 3;
+                        p2.losses += 1;
+                    } else if (s2 > s1) {
+                        p2.wins += 1;
+                        p2.points += 3;
+                        p1.losses += 1;
+                    } else {
+                        p1.draws += 1;
+                        p2.draws += 1;
+                        p1.points += 1;
+                        p2.points += 1;
+                    }
+                });
+            }
+
+            const rows = Object.values(tableMap);
+            rows.sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                const diffA = a.scored - a.conceded;
+                const diffB = b.scored - b.conceded;
+                if (diffB !== diffA) return diffB - diffA;
+                if (b.scored !== a.scored) return b.scored - a.scored;
+                return b.wins - a.wins;
+            });
+            return rows;
+        }
+// ╔══════════════════════════════════════════════════════════════╗ 
+// ║                     КІНЕЦЬ ЧАСТИНИ 3 з 5                     ║ 
+// ╚══════════════════════════════════════════════════════════════╝ 
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 4 з 5                     ║
+// ║       Генерація HTML таблиці та активний турнір              ║
+// ╚══════════════════════════════════════════════════════════════╝
+        function renderStandingsTableHTML(rows, winnersCount, totalPrize) {
+            if (!rows.length) {
+                return `<div style="background:rgba(15,23,42,0.85); border:1px dashed rgba(255,255,255,0.2); border-radius:18px; padding:26px; text-align:center; color:#94a3b8; font-size:0.86rem;">
+                    ⚽ У цьому турнірі ще не зіграно жодної дуелі. Зіграй дуель, щоб очолити таблицю!
+                </div>`;
+            }
+
+            let trs = '';
+            rows.forEach((r, idx) => {
+                const place = idx + 1;
+                const isPrize = idx < winnersCount;
+                const prizeVal = calculatePlacePrize(idx, winnersCount, totalPrize);
+                const diff = r.scored - r.conceded;
+                const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
+                const diffClass = diff > 0 ? 'diff-pos' : (diff < 0 ? 'diff-neg' : '');
+                const medal = place === 1 ? '🥇' : (place === 2 ? '🥈' : (place === 3 ? '🥉' : place));
+
+                const rowClasses = [
+                    r.id === myId ? 'is-me' : '',
+                    isPrize ? 'prize-zone' : '',
+                    place <= 3 ? `rank-${place}` : ''
+                ].filter(Boolean).join(' ');
+
+                trs += `
+                    <tr class="${rowClasses}">
+                        <td><b>${medal}</b></td>
+                        <td class="col-player">
+                            <div style="font-weight:800; color:#f8fafc; max-width:130px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                ${r.name} ${r.id === myId ? '<span style="color:#38bdf8;font-size:0.68rem;">(ТИ)</span>' : ''}
+                            </div>
+                        </td>
+                        <td>${r.played}</td>
+                        <td style="white-space:nowrap;"><span style="color:#4ade80;">${r.wins}</span>/${r.draws}/<span style="color:#f87171;">${r.losses}</span></td>
+                        <td style="white-space:nowrap;">${r.scored}-${r.conceded} <span class="${diffClass}">(${diffStr})</span></td>
+                        <td class="pts-cell">${r.points}</td>
+                        <td class="prize-cell">${prizeVal > 0 ? `💰 ${prizeVal}` : '—'}</td>
+                    </tr>
+                `;
+            });
+
+            return `
+                <div class="table-card">
+                    <table class="standings">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th class="col-player">Гравець</th>
+                                <th title="Зіграно дуелей">І</th>
+                                <th title="Виграші / Нічиї / Поразки">В/Н/П</th>
+                                <th title="Забиті - Пропущені (Різниця)">З-П</th>
+                                <th title="Турнірні очки">О</th>
+                                <th>Приз</th>
+                            </tr>
+                        </thead>
+                        <tbody>${trs}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        let countdownTimerId = null;
+
+        async function loadTournamentsPage() {
+            const activeContainer = document.getElementById('active-tourn-container');
+            const finishedListEl = document.getElementById('finished-list-container');
+            const finishedDetailEl = document.getElementById('finished-detail-container');
+
+            const [settingsTourn, duelsData, playersData, archivedData] = await Promise.all([
+                fbRequest('GET', '/settings/tournament.json').catch(() => null),
+                fbRequest('GET', '/duels.json').catch(() => null),
+                fbRequest('GET', '/players.json').catch(() => null),
+                fbRequest('GET', '/tournaments_archive.json').catch(() => null)
+            ]);
+
+            if (!settingsTourn || settingsTourn.status === 'soon' || !settingsTourn.endTime) {
+                activeContainer.innerHTML = `
+                    <div class="tourn-hero" style="text-align:center; padding:28px 16px;">
+                        <div style="font-size:2.8rem; margin-bottom:8px;">🏆</div>
+                        <div class="th-title">${(settingsTourn && settingsTourn.title) || 'Турнір скоро розпочнеться'}</div>
+                        <div class="th-sub" style="margin-top:6px;">Адміністратор готує старт нового чемпіонату. Слідкуй за оновленнями!</div>
+                        <div style="margin-top:12px; font-weight:900; color:#facc15;">Призовий фонд: 💰 ${(settingsTourn && settingsTourn.prize) || 0}</div>
+                    </div>
+                `;
+            } else {
+                const startTime = Number(settingsTourn.startTime) || 0;
+                const endTime = Number(settingsTourn.endTime) || Date.now();
+                const isEndedByTime = Date.now() >= endTime || settingsTourn.status === 'finished';
+                const winnersCount = Number(settingsTourn.winnersCount) || 3;
+                const prizePool = Number(settingsTourn.prize) || 0;
+
+                const rows = buildStandingsFromDuels(duelsData, playersData, startTime, endTime);
+
+                activeContainer.innerHTML = `
+                    <div class="tourn-hero">
+                        <div class="th-top">
+                            <div>
+                                <div class="th-title">🏆 ${settingsTourn.title || 'Кубок Чемпіонів'}</div>
+                                <div class="th-sub">Усі зіграні дуелі автоматично йдуть у залік</div>
+                            </div>
+                            <span class="th-status-badge ${isEndedByTime ? 'ended' : ''}">
+                                ${isEndedByTime ? '🏁 Завершено' : '🟢 Триває'}
+                            </span>
+                        </div>
+                        <div class="th-metrics">
+                            <div class="metric-box">
+                                <div class="m-val">💰 ${prizePool}</div>
+                                <div class="m-lbl">Призовий фонд</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="m-val blue" id="tourn-timer-val">${formatCountdown(endTime)}</div>
+                                <div class="m-lbl">До завершення</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="m-val green">Топ-${winnersCount}</div>
+                                <div class="m-lbl">Призових місць</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rules-strip">
+                        Перемога = <b>3 очки</b> • Нічия = <b>1 очко</b> • Поразка = <b>0 очок</b>
+                    </div>
+                    ${renderStandingsTableHTML(rows, winnersCount, prizePool)}
+                `;
+
+                if (countdownTimerId) clearInterval(countdownTimerId);
+                countdownTimerId = setInterval(() => {
+                    const tEl = document.getElementById('tourn-timer-val');
+                    if (tEl) tEl.textContent = formatCountdown(endTime);
+                }, 30000);
+            }
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                     КІНЕЦЬ ЧАСТИНИ 4 з 5                     ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 5 з 5                     ║
+// ║       Архів завершених турнірів, вкладки та старт            ║
+// ╚══════════════════════════════════════════════════════════════╝
+            finishedListEl.innerHTML = '';
+            finishedDetailEl.style.display = 'none';
+            finishedListEl.style.display = 'block';
+
+            const archiveList = archivedData && typeof archivedData === 'object'
+                ? Object.values(archivedData).sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0))
+                : [];
+
+            if (!archiveList.length) {
+                finishedListEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:28px; font-size:0.86rem;">Архів завершених турнірів поки порожній.</div>`;
+            } else {
+                archiveList.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'finished-card';
+                    const dateStr = item.finishedAt ? new Date(item.finishedAt).toLocaleDateString('uk-UA') : '';
+                    const top1 = item.standings && item.standings.at(0);
+                    card.innerHTML = `
+                        <div class="fc-top">
+                            <div class="fc-title">🏆 ${item.title || 'Турнір'}</div>
+                            <div class="fc-prize">Фонд: 💰 ${item.prize || 0}</div>
+                        </div>
+                        <div class="fc-meta">
+                            Завершено: ${dateStr} • Призерів: Топ-${item.winnersCount || 3} ${top1 ? `• Переможець: 🥇 ${top1.name}` : ''}
+                        </div>
+                    `;
+                    card.onclick = () => {
+                        finishedListEl.style.display = 'none';
+                        finishedDetailEl.style.display = 'block';
+                        finishedDetailEl.innerHTML = `
+                            <button class="back-btn" id="back-to-archive-btn" style="margin-bottom:12px;">← До списку завершених</button>
+                            <div class="tourn-hero">
+                                <div class="th-top">
+                                    <div>
+                                        <div class="th-title">🏆 ${item.title}</div>
+                                        <div class="th-sub">Підсумкова таблиця чемпіонату (${dateStr})</div>
+                                    </div>
+                                    <span class="th-status-badge ended">🏁 Завершено</span>
+                                </div>
+                                <div class="th-metrics">
+                                    <div class="metric-box">
+                                        <div class="m-val">💰 ${item.prize || 0}</div>
+                                        <div class="m-lbl">Розіграно</div>
+                                    </div>
+                                    <div class="metric-box">
+                                        <div class="m-val blue">${(item.standings || []).length}</div>
+                                        <div class="m-lbl">Учасників</div>
+                                    </div>
+                                    <div class="metric-box">
+                                        <div class="m-val green">Топ-${item.winnersCount || 3}</div>
+                                        <div class="m-lbl">Нагороджено</div>
+                                    </div>
+                                </div>
+                            </div>
+                            ${renderStandingsTableHTML(item.standings || [], item.winnersCount || 3, item.prize || 0)}
+                        `;
+                        document.getElementById('back-to-archive-btn').onclick = () => {
+                            finishedDetailEl.style.display = 'none';
+                            finishedListEl.style.display = 'block';
+                        };
+                    };
+                    finishedListEl.appendChild(card);
+                });
+            }
+        }
+
+        const tabActiveBtn = document.getElementById('tab-active-btn');
+        const tabFinishedBtn = document.getElementById('tab-finished-btn');
+        tabActiveBtn.onclick = () => {
+            tabActiveBtn.classList.add('active');
+            tabFinishedBtn.classList.remove('active');
+            document.getElementById('active-view').style.display = 'block';
+            document.getElementById('finished-view').style.display = 'none';
+        };
+        tabFinishedBtn.onclick = () => {
+            tabFinishedBtn.classList.add('active');
+            tabActiveBtn.classList.remove('active');
+            document.getElementById('active-view').style.display = 'none';
+            document.getElementById('finished-view').style.display = 'block';
+        };
+
+        loadTournamentsPage();
+    </script>
 </body>
 </html>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 5 з 5                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
