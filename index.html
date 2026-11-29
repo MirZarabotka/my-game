@@ -296,10 +296,10 @@
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 2 з 13                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 3 з 13                    ║ */
-/* ║             HTML-розмітка нового головного екрана            ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 13                    ║ -->
+<!-- ║             HTML-розмітка нового головного екрана            ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
         .modal-header {
             display: flex;
             justify-content: space-between;
@@ -436,11 +436,11 @@
                 <span class="sp-title">Гайд</span>
             </a>
 
-            <button class="side-pill-btn chat-btn" id="chat-soon-btn">
+            <a href="chat.html" class="side-pill-btn" id="home-chat-btn" style="text-decoration:none; border-color:rgba(56, 189, 248, 0.65);">
                 <span class="sp-icon">💬</span>
                 <span class="sp-title">Чат</span>
-                <span class="soon-tag">Скоро</span>
-            </button>
+                <span class="duel-badge" id="chat-unread-badge">0</span>
+            </a>
         </div>
 
         <div class="bottom-dock">
@@ -1534,16 +1534,12 @@
             }
             alert(`🎁 Щоденний бонус отримано: +${BONUS_REWARD} 💰!`);
         });
-
-        document.getElementById('chat-soon-btn').addEventListener('click', () => {
-            alert('💬 Загальний чат гравців скоро з\'явиться!');
-        });
 // ╔══════════════════════════════════════════════════════════════╗
 // ║            КІНЕЦЬ ЧАСТИНИ 12.1 з 13 (Підчастина 1 з 2)       ║
 // ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
-// ║           ПОЧАТОК ЧАСТИНИ 12.2 з 13 (Підчастина 2 з 2)       ║
-// ║    Налаштування, звук, адмінка, турнір-бейдж та лічильник    ║
+// ║           ПОЧАТОК ЧАСТИНИ 12.2 з 13 (Підчастина 2 з 3)       ║
+// ║    Налаштування, звук, адмінка @AndroGame11 та бейдж турніру ║
 // ╚══════════════════════════════════════════════════════════════╝
         const settingsModal = document.getElementById('settings-modal');
         const quickSoundBtn = document.getElementById('quick-sound-btn');
@@ -1639,7 +1635,6 @@
                 }
             }).catch(() => {});
 
-            // Перевіряємо активний турнір і показуємо бейдж "1" на іконці 🏆
             fbRequest('GET', '/settings/tournament.json').then(tourn => {
                 const tBadge = document.getElementById('active-tourn-badge');
                 if (!tBadge) return;
@@ -1652,6 +1647,43 @@
             }).catch(() => {});
         }
         checkAdminAndMaintenance();
+// ╔══════════════════════════════════════════════════════════════╗
+// ║            КІНЕЦЬ ЧАСТИНИ 12.2 з 13 (Підчастина 2 з 3)       ║
+// ╚══════════════════════════════════════════════════════════════╝
+        // ╔══════════════════════════════════════════════════════════════╗
+// ║           ПОЧАТОК ЧАСТИНИ 12.3 з 13 (Підчастина 3 з 3)       ║
+// ║      Лічильник непрочитаних повідомлень чату та дуелей       ║
+// ╚══════════════════════════════════════════════════════════════╝
+        const chatUnreadBadge = document.getElementById('chat-unread-badge');
+        async function updateChatUnreadBadge() {
+            if (!chatUnreadBadge) return;
+            const myId = resolveMyTelegramId();
+            const lastSeen = Number(localStorage.getItem('chat_last_seen_ts') || 0);
+            const rawMsgs = await fbRequest('GET', '/chat/messages.json').catch(() => null);
+
+            if (!rawMsgs || typeof rawMsgs !== 'object') {
+                chatUnreadBadge.style.display = 'none';
+                return;
+            }
+
+            let unread = 0;
+            for (const m of Object.values(rawMsgs)) {
+                if (!m || !m.text) continue;
+                const ts = Number(m.createdAt) || 0;
+                if (ts > lastSeen && m.senderId !== myId) {
+                    unread++;
+                }
+            }
+
+            if (unread > 0) {
+                chatUnreadBadge.style.display = 'inline-block';
+                chatUnreadBadge.textContent = unread > 99 ? '99+' : String(unread);
+            } else {
+                chatUnreadBadge.style.display = 'none';
+            }
+        }
+        updateChatUnreadBadge();
+        setInterval(updateChatUnreadBadge, 15000);
 
         const duelsBadge = document.getElementById('duels-count-badge');
 
@@ -1722,12 +1754,14 @@
         window.addEventListener('pageshow', () => {
             updateDailyBonusUI();
             updateDuelsCounterOnly();
+            updateChatUnreadBadge();
             checkAdminAndMaintenance();
         });
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
                 updateDailyBonusUI();
                 updateDuelsCounterOnly();
+                updateChatUnreadBadge();
                 checkAdminAndMaintenance();
             }
         });
@@ -1738,7 +1772,7 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 // ╔══════════════════════════════════════════════════════════════╗
-// ║            КІНЕЦЬ ЧАСТИНИ 12.2 з 13 (Підчастина 2 з 2)       ║
+// ║            КІНЕЦЬ ЧАСТИНИ 12.3 з 13 (Підчастина 3 з 3)       ║
 // ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
 // ║                   ПОЧАТОК ЧАСТИНИ 13 з 13                    ║
