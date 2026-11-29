@@ -1156,20 +1156,105 @@
 /* ==================== КІНЕЦЬ ЧАСТИНИ 9 з 13 ==================== */
 // ╔══════════════════════════════════════════════════════════════╗
 // ║                   ПОЧАТОК ЧАСТИНИ 10 з 13                    ║
-// ║         Ініціалізація гравця, рукавиць та завантажувача      ║
+// ║       Екіпірування гравця, рукавиці та завантаження моделі   ║
 // ╚══════════════════════════════════════════════════════════════╝
+        function hideLoader() {
+            const loaderEl = document.getElementById('loader-screen');
+            if (loaderEl) {
+                loaderEl.style.opacity = '0';
+                setTimeout(() => { loaderEl.style.display = 'none'; }, 400);
+            }
+        }
+        setTimeout(hideLoader, 3000);
+
         const eq = {
             jerseys: localStorage.getItem('eq_jerseys') || 'j1',
             shorts: localStorage.getItem('eq_shorts') || 's1',
             boots: localStorage.getItem('eq_boots') || 'b1',
             gloves: localStorage.getItem('eq_gloves') || 'g1',
-            balls: localStorage.getItem('eq_balls') || 'ball1',
             hair: localStorage.getItem('eq_hair') || 'h1',
             number: localStorage.getItem('eq_number') || '10',
             numColor: localStorage.getItem('eq_numColor') || '#ffffff'
         };
 
         const gloveItem = (CATALOG.gloves || []).find(x => x.id === eq.gloves) || (CATALOG.gloves && CATALOG.gloves.at(0)) || { c1: '#ffffff' };
+
+        function createJerseyTexture(jersey) {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = jersey.c1; ctx.fillRect(0, 0, 512, 512);
+            ctx.fillStyle = jersey.c2;
+            if (jersey.pattern === 'stripes') { for (let x = 0; x < 512; x += 44) ctx.fillRect(x, 0, 22, 512); }
+            else if (jersey.pattern === 'hoops') { for (let y = 0; y < 512; y += 44) ctx.fillRect(0, y, 512, 22); }
+            else if (jersey.pattern === 'half') { ctx.fillRect(105, 0, 60, 512); ctx.fillRect(265, 0, 85, 512); }
+            else if (jersey.pattern === 'centerBand') { ctx.fillRect(85, 0, 45, 512); ctx.fillRect(245, 0, 45, 512); }
+            else if (jersey.pattern === 'chestBand') { ctx.fillRect(0, 160, 512, 130); }
+            else if (jersey.pattern === 'sash') { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(120, 0); ctx.lineTo(512, 512); ctx.lineTo(392, 512); ctx.closePath(); ctx.fill(); }
+            else if (jersey.pattern === 'sleeves') { ctx.fillRect(203, 0, 22, 512); ctx.fillRect(398, 0, 114, 512); }
+            const tex = new THREE.CanvasTexture(c);
+            tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        function createBackNumberTexture(num, numCol) {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = numCol;
+            ctx.strokeStyle = numCol === '#000000' ? '#ffffff' : '#000000';
+            ctx.lineWidth = 10;
+            ctx.font = '900 165px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.strokeText(num, 128, 128);
+            ctx.fillText(num, 128, 128);
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        const bonesMap = {};
+
+        function applyOutfit(model) {
+            const jersey = (CATALOG.jerseys || []).find(x => x.id === eq.jerseys) || CATALOG.jerseys.at(0);
+            const shortItem = (CATALOG.shorts || []).find(x => x.id === eq.shorts) || CATALOG.shorts.at(0);
+            const bootItem = (CATALOG.boots || []).find(x => x.id === eq.boots) || CATALOG.boots.at(0);
+            const jerseyTex = createJerseyTexture(jersey);
+
+            let spineBone = null;
+            walkModel(model, (child) => {
+                if (child.isBone && child.name) {
+                    const n = child.name.toLowerCase();
+                    bonesMap[n] = child;
+                    if (n.includes('spine2') || (!spineBone && n.includes('spine1'))) spineBone = child;
+                }
+                if (!child.isMesh || !child.material) return;
+                child.castShadow = true;
+                const name = (child.name || '').toLowerCase();
+                if (name.includes('shirt') || name.includes('top') || name.includes('jersey') || name.includes('torso')) {
+                    child.material = new THREE.MeshStandardMaterial({ map: jerseyTex, roughness: 0.68 });
+                } else if (name.includes('short') || name.includes('pant')) {
+                    child.material = new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.72 });
+                } else if (name.includes('shoe') || name.includes('boot')) {
+                    child.material = new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.38 });
+                }
+            });
+
+            const numMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(30, 30),
+                new THREE.MeshBasicMaterial({
+                    map: createBackNumberTexture(eq.number, eq.numColor),
+                    transparent: true,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            if (spineBone) {
+                numMesh.position.set(0, 2.0, -13.2);
+                numMesh.rotation.set(0.08, Math.PI, 0);
+                spineBone.add(numMesh);
+            }
+        }
 
         const playerHolder = new THREE.Group();
         scene.add(playerHolder);
@@ -1238,8 +1323,11 @@
 // ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
 // ║                   ПОЧАТОК ЧАСТИНИ 11 з 13                    ║
-// ║           Налаштування пози гравця на стадіоні               ║
+// ║       Позиція гравця на стадіоні та приховування м'яча       ║
 // ╚══════════════════════════════════════════════════════════════╝
+            if (typeof ballMesh !== 'undefined' && ballMesh) {
+                ballMesh.visible = false;
+            }
             playerHolder.position.set(0, 0, 0);
             playerHolder.rotation.y = 0;
 // ╔══════════════════════════════════════════════════════════════╗
@@ -1543,37 +1631,16 @@
 // ║                   ПОЧАТОК ЧАСТИНИ 13 з 13                    ║
 // ║           Головний цикл рендеру (гравець стоїть рівно)       ║
 // ╚══════════════════════════════════════════════════════════════╝
-        let isDragging = false;
-        let prevX = 0;
-
-        container.addEventListener('pointerdown', (e) => {
-            stadiumAudio.init();
-            isDragging = true;
-            prevX = e.clientX;
-        });
-        window.addEventListener('pointermove', (e) => {
-            if (!isDragging) return;
-            playerHolder.rotation.y += (e.clientX - prevX) * 0.012;
-            prevX = e.clientX;
-        });
-        window.addEventListener('pointerup', () => { isDragging = false; });
-
         let lastTime = performance.now();
 
         function animate(now) {
             requestAnimationFrame(animate);
             const dt = Math.min(0.05, (now - lastTime) * 0.001);
             lastTime = now;
-            const tSec = now * 0.001;
 
             if (mixer) mixer.update(dt);
 
-            if (!isDragging) {
-                playerHolder.rotation.y += dt * 0.35;
-            }
-
-            updateLiveFans(dt, tSec);
-
+            controls.update();
             bannerTex.offset.x += dt * 0.08;
             renderer.render(scene, camera);
         }
@@ -1585,4 +1652,5 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    КІНЕЦЬ ЧАСТИНИ 13 з 13                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
+
 
