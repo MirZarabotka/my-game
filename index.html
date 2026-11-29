@@ -418,10 +418,10 @@
                 <span class="duel-badge" id="duels-count-badge">0</span>
             </a>
             <a href="liga.html" class="rail-icon-btn league" title="Ліга Гравців">⚽</a>
-            <button class="rail-icon-btn soon" id="tournament-soon-btn" title="Турнір (Скоро)">
+            <a href="turnir.html" class="rail-icon-btn" style="border-color:rgba(250, 204, 21, 0.75); background:linear-gradient(145deg, rgba(234, 179, 8, 0.32), rgba(15, 23, 42, 0.9));" title="Турніри">
                 🏆
-                <span class="soon-tag">Скоро</span>
-            </button>
+                <span class="duel-badge" id="active-tourn-badge" style="background:#22c55e; box-shadow:0 3px 8px rgba(34,197,94,0.6);">1</span>
+            </a>
         </div>
 
         <div class="right-action-rail">
@@ -1535,9 +1535,6 @@
             alert(`🎁 Щоденний бонус отримано: +${BONUS_REWARD} 💰!`);
         });
 
-        document.getElementById('tournament-soon-btn').addEventListener('click', () => {
-            alert('🏆 Режим «Турнір» вже в розробці і скоро відкриється!');
-        });
         document.getElementById('chat-soon-btn').addEventListener('click', () => {
             alert('💬 Загальний чат гравців скоро з\'явиться!');
         });
@@ -1546,7 +1543,7 @@
 // ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
 // ║           ПОЧАТОК ЧАСТИНИ 12.2 з 13 (Підчастина 2 з 2)       ║
-// ║    Налаштування, звук, адмінка @AndroGame11 та лічильник     ║
+// ║    Налаштування, звук, адмінка, турнір-бейдж та лічильник    ║
 // ╚══════════════════════════════════════════════════════════════╝
         const settingsModal = document.getElementById('settings-modal');
         const quickSoundBtn = document.getElementById('quick-sound-btn');
@@ -1641,6 +1638,18 @@
                     if (ov) ov.style.display = 'flex';
                 }
             }).catch(() => {});
+
+            // Перевіряємо активний турнір і показуємо бейдж "1" на іконці 🏆
+            fbRequest('GET', '/settings/tournament.json').then(tourn => {
+                const tBadge = document.getElementById('active-tourn-badge');
+                if (!tBadge) return;
+                if (tourn && tourn.status === 'active' && tourn.endTime && Date.now() < Number(tourn.endTime)) {
+                    tBadge.style.display = 'inline-block';
+                    tBadge.textContent = '1';
+                } else {
+                    tBadge.style.display = 'none';
+                }
+            }).catch(() => {});
         }
         checkAdminAndMaintenance();
 
@@ -1713,11 +1722,13 @@
         window.addEventListener('pageshow', () => {
             updateDailyBonusUI();
             updateDuelsCounterOnly();
+            checkAdminAndMaintenance();
         });
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
                 updateDailyBonusUI();
                 updateDuelsCounterOnly();
+                checkAdminAndMaintenance();
             }
         });
 
