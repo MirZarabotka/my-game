@@ -8,6 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Penalty 3D — PvP Дуель (15 ударів)</title>
+    <script src="https://telegram.org"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
         body { overflow: hidden; background: #071326; color: #ffffff; touch-action: none; }
@@ -512,6 +513,8 @@
         const arenaAudio = new ArenaAudio();
 // ==================== КІНЕЦЬ ЧАСТИНИ 3 з 10 ====================
 // ==================== ПОЧАТОК ЧАСТИНИ 4 з 10 ====================
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x071326);
@@ -545,20 +548,24 @@
         }
         updateCameraFraming();
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        const renderer = new THREE.WebGLRenderer({
+            antialias: !isIOS,
+            powerPreference: 'high-performance'
+        });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, isIOS ? 1.5 : 2));
+        renderer.shadowMap.enabled = !isIOS;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
         container.appendChild(renderer.domElement);
 
-        scene.add(new THREE.AmbientLight(0xdbeafe, 1.1));
+        scene.add(new THREE.AmbientLight(0xdbeafe, 1.15));
         const sunLight = new THREE.DirectionalLight(0xffffff, 2.3);
         sunLight.position.set(10, 18, -8);
-        sunLight.castShadow = true;
-        sunLight.shadow.mapSize.set(2048, 2048);
+        sunLight.castShadow = !isIOS;
+        if (!isIOS) {
+            sunLight.shadow.mapSize.set(1024, 1024);
+        }
         scene.add(sunLight);
 
         const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.15);
@@ -603,7 +610,7 @@
 
             const tex = new THREE.CanvasTexture(canvas);
             tex.colorSpace = THREE.SRGBColorSpace;
-            tex.anisotropy = 8;
+            tex.anisotropy = isIOS ? 2 : 8;
             return tex;
         }
 
@@ -615,7 +622,7 @@
             new THREE.MeshStandardMaterial({ map: createPitchTexture(), roughness: 0.85 })
         );
         pitch.rotation.x = -Math.PI / 2;
-        pitch.receiveShadow = true;
+        pitch.receiveShadow = !isIOS;
         stadiumGroup.add(pitch);
 
         const track = new THREE.Mesh(
@@ -1883,11 +1890,23 @@
                     card.querySelector('.acc-btn').onclick = async () => {
                         if (!confirm(`Підтвердити участь у дуелі?\nЗ вашого балансу спишеться ${duel.bet} 💰.`)) return;
                         try {
-                            await respondToDuel(duel, true, coins);
+                            const updatedDuel = await respondToDuel(duel, true, coins);
                             coins -= duel.bet;
                             localStorage.setItem('player_coins', String(coins));
+                            coinsEl.textContent = `💰 ${coins}`;
                             await fbRequest('PATCH', `/players/${myId}.json`, { coins });
-                            window.location.href = `duel.html?id=${duel.id}`;
+
+                            // Відкриваємо дуель одразу без перезавантаження сторінки (фікс темного екрана на iOS)
+                            document.getElementById('duels-hub-modal').classList.remove('active');
+                            window.history.replaceState({}, '', `duel.html?id=${duel.id}`);
+                            duelSession.data = updatedDuel;
+                            duelSession.role = 'opponent';
+                            duelSession.enemyRole = 'challenger';
+                            duelSession.shotsLog = [];
+                            duelSession.shotIndex = 0;
+                            duelSession.score = 0;
+                            vsLabelEl.textContent = `⚔️ Проти ${duel.challenger.name} • Банк: ${duel.bet * 2} 💰`;
+                            openMatchLobby(updatedDuel);
                         } catch (err) {
                             alert('❌ ' + err.message);
                         }
@@ -1939,7 +1958,26 @@
                         <button style="width:100%; padding:9px; border-radius:10px; border:none; background:#0284c7; color:#fff; font-weight:800; cursor:pointer;">${btnText}</button>
                     `;
                     card.querySelector('button').onclick = () => {
-                        window.location.href = `duel.html?id=${duel.id}`;
+                        document.getElementById('duels-hub-modal').classList.remove('active');
+                        window.history.replaceState({}, '', `duel.html?id=${duel.id}`);
+                        duelSession.data = duel;
+                        duelSession.role = isChallenger ? 'challenger' : 'opponent';
+                        duelSession.enemyRole = isChallenger ? 'opponent' : 'challenger';
+                        const savedShots = Array.isArray(mySide.shots) ? mySide.shots : [];
+                        duelSession.shotsLog = savedShots;
+                        duelSession.shotIndex = savedShots.length;
+                        duelSession.score = Number(mySide.score) || 0;
+                        vsLabelEl.textContent = `⚔️ Проти ${enemySide.name} • Банк: ${duel.bet * 2} 💰`;
+
+                        if (mySide.played || duelSession.shotIndex >= duelSession.maxShots || duel.status === 'finished') {
+                            duelSession.shotIndex = 15;
+                            updateDuelHUD();
+                            showDuelResultModal(duel);
+                        } else {
+                            shotState = 'lobby';
+                            updateDuelHUD();
+                            openMatchLobby(duel);
+                        }
                     };
                 }
                 listEl.appendChild(card);
