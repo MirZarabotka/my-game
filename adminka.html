@@ -571,9 +571,12 @@
             if (duelsObj && typeof duelsObj === 'object') {
                 Object.values(duelsObj).forEach(d => {
                     if (!d || d.status !== 'finished' || !d.challenger || !d.opponent) return;
-                    const tStamp = Number(d.createdAt) || 0;
-                    if (startTime && tStamp < startTime) return;
-                    if (endTime && tStamp > endTime) return;
+
+                    const duelTime = Number(d.finishedAt || d.updatedAt || d.createdAt || 0);
+                    if (duelTime > 0) {
+                        if (startTime && duelTime < startTime) return;
+                        if (endTime && duelTime > endTime) return;
+                    }
 
                     const p1 = ensureRow(d.challenger.id, d.challenger.name);
                     const p2 = ensureRow(d.opponent.id, d.opponent.name);
