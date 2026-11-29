@@ -105,6 +105,17 @@
             background: #0284c7; color: #fff; font-size: 0.65rem;
             padding: 2px 6px; border-radius: 6px; font-weight: 900; flex-shrink: 0;
         }
+        .challenge-sent-tag {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            color: #fbbf24;
+            font-size: 0.68rem;
+            padding: 2px 7px;
+            border-radius: 7px;
+            font-weight: 800;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
         .edit-name-btn {
             background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.45);
             color: #38bdf8; border-radius: 7px; padding: 2px 6px;
@@ -417,6 +428,7 @@
         }
 
         let currentPlayer = getCurrentTelegramPlayer();
+        let pendingChallengesByOpponent = new Set();
         document.getElementById('header-coins').textContent = `💰 ${currentPlayer.coins}`;
 
         async function syncAndLoadFirebaseLeaderboard() {
@@ -426,6 +438,7 @@
             listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:24px;font-weight:700;">⏳ Підключення до бази...</div>';
 
             let players = [];
+            pendingChallengesByOpponent = new Set();
 
             try {
                 const payload = {
@@ -442,7 +455,25 @@
                 };
 
                 await fbRequest('PATCH', '/players.json', payload);
-                const data = await fbRequest('GET', '/players.json');
+                const [data, duelsData] = await Promise.all([
+                    fbRequest('GET', '/players.json'),
+                    fbRequest('GET', '/duels.json').catch(() => null)
+                ]);
+
+                const now = Date.now();
+                if (duelsData && typeof duelsData === 'object') {
+                    Object.values(duelsData).forEach(d => {
+                        if (
+                            d &&
+                            d.status === 'pending' &&
+                            d.challenger && d.challenger.id === currentPlayer.id &&
+                            d.opponent && d.opponent.id &&
+                            (!d.expiresAt || now <= d.expiresAt)
+                        ) {
+                            pendingChallengesByOpponent.add(d.opponent.id);
+                        }
+                    });
+                }
 
                 if (data && typeof data === 'object') {
                     players = Object.values(data)
@@ -496,6 +527,7 @@
 
             players.forEach((player, index) => {
                 const rank = index + 1;
+                const isChallenged = !player.isMe && pendingChallengesByOpponent.has(player.id);
                 const row = document.createElement('div');
                 row.className = 'player-row' +
                     (player.isMe ? ' is-me' : '') +
@@ -513,6 +545,7 @@
                         <div class="player-name">
                             <span class="player-name-text">${player.name}</span>
                             ${player.isMe ? '<span class="me-tag">ТИ</span><button class="edit-name-btn" title="Змінити ім\'я">✏️</button>' : ''}
+                            ${isChallenged ? '<span class="challenge-sent-tag">⏳ Виклик кинуто</span>' : ''}
                         </div>
                         <div class="player-sub">🏆 Перемог: ${player.wins || 0} • У грі з ${player.joinedAt || 'нещодавно'}</div>
                     </div>
@@ -699,22 +732,37 @@
             document.getElementById('modal-joined').textContent = player.joinedAt || 'Невідомо';
 
             const challengeBox = document.getElementById('duel-challenge-box');
+            const openBetBtn = document.getElementById('open-bet-btn');
             const betSelector = document.getElementById('bet-selector');
             const betSlider = document.getElementById('bet-slider');
 
             if (!player.isMe) {
                 challengeBox.style.display = 'block';
                 betSelector.style.display = 'none';
-                betSlider.value = '100';
-                document.getElementById('bet-amount-lbl').textContent = '100';
-                document.getElementById('bet-bank-lbl').textContent = '200';
+
+                if (pendingChallengesByOpponent.has(player.id)) {
+                    openBetBtn.textContent = '⏳ ВИКЛИК КИНУТО (Керувати в Дуелях)';
+                    openBetBtn.style.background = '#334155';
+                    openBetBtn.style.boxShadow = 'none';
+                    openBetBtn.onclick = () => {
+                        window.location.href = 'duel.html';
+                    };
+                } else {
+                    openBetBtn.textContent = '⚔️ ВИКЛИКАТИ НА ДУЕЛЬ';
+                    openBetBtn.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+                    openBetBtn.style.boxShadow = '0 8px 20px rgba(245, 158, 11, 0.35)';
+                    betSlider.value = '100';
+                    document.getElementById('bet-amount-lbl').textContent = '100';
+                    document.getElementById('bet-bank-lbl').textContent = '200';
+
+                    openBetBtn.onclick = () => {
+                        betSelector.style.display = 'block';
+                    };
+                }
             } else {
                 challengeBox.style.display = 'none';
             }
 
-            document.getElementById('open-bet-btn').onclick = () => {
-                betSelector.style.display = 'block';
-            };
             document.getElementById('cancel-duel-btn').onclick = () => {
                 betSelector.style.display = 'none';
             };
@@ -725,6 +773,8 @@
             };
 
             document.getElementById('confirm-duel-btn').onclick = async () => {
+                if (pendingChallengesByOpponent.has(player.id)) return;
+
                 const bet = Number(betSlider.value);
                 let myCoins = Number(localStorage.getItem('player_coins') || 0);
 
@@ -740,8 +790,10 @@
                 await fbRequest('PATCH', `/players/${currentPlayer.id}.json`, { coins: myCoins });
                 await createDuelChallenge(currentPlayer, player, bet);
 
+                pendingChallengesByOpponent.add(player.id);
                 alert(`⚔️ Виклик надіслано гравцю ${player.name}! Очікуємо відповідь 12 годин.`);
                 modalEl.classList.remove('open');
+                syncAndLoadFirebaseLeaderboard();
             };
 
             playerHolder.rotation.y = 0.35;
@@ -786,3 +838,4 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                     КІНЕЦЬ ЧАСТИНИ 5 з 5                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
+
