@@ -1,6 +1,6 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 7                     ║ -->
-<!-- ║          Шапка сторінки та картка прогресу твоєї ліги        ║ -->
+<!-- ║          Шапка сторінки, картка прогресу та стрічка ліг      ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
@@ -94,6 +94,45 @@
             display: flex; justify-content: space-between;
             font-size: 0.72rem; color: #cbd5e1; margin-top: 6px; font-weight: 700;
         }
+
+        .league-filter-bar {
+            max-width: 620px;
+            margin: 0 auto 14px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 2px 8px;
+            scrollbar-width: none;
+        }
+        .league-filter-bar::-webkit-scrollbar { display: none; }
+
+        .league-chip {
+            flex-shrink: 0;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #cbd5e1;
+            padding: 8px 13px;
+            border-radius: 14px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.18s;
+        }
+        .league-chip.active {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.4);
+        }
+        .chip-cnt {
+            background: rgba(255, 255, 255, 0.14);
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+        }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
@@ -173,10 +212,10 @@
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 2 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ */
-/* ║          Стилі 3D-профілю та HTML-розмітка сторінки          ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ -->
+<!-- ║          Стилі 3D-профілю та HTML-розмітка сторінки          ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
         .modal-backdrop {
             position: fixed; inset: 0;
             background: rgba(4, 11, 23, 0.86);
@@ -292,6 +331,8 @@
         </div>
     </div>
 
+    <div class="league-filter-bar" id="league-filter-bar"></div>
+
     <div class="leaderboard-list" id="leaderboard-list"></div>
 
     <div class="modal-backdrop" id="profile-modal">
@@ -345,13 +386,14 @@
             }
         }
     </script>
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-// ╔══════════════════════════════════════════════════════════════╗
-// ║                    ПОЧАТОК ЧАСТИНИ 4 з 7                     ║
-// ║      Система 10 ліг, розрахунок прогресу та Firebase         ║
-// ╚══════════════════════════════════════════════════════════════╝
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 4 з 7                     ║ -->
+<!-- ║      Система 10 ліг, розрахунок прогресу та Firebase         ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
         import * as THREE from 'three';
         import { GLTFLoader } from './libs/GLTFLoader.js';
@@ -536,8 +578,48 @@
 
         let currentPlayer = getCurrentTelegramPlayer();
         let pendingChallengesByOpponent = new Set();
+        let allLeaguePlayers = [];
+        let selectedLeagueFilter = 'all';
+
         document.getElementById('header-coins').textContent = `💰 ${currentPlayer.coins}`;
         updateMyLeagueCard(currentPlayer.wins);
+
+        function renderLeagueFilterBar() {
+            const barEl = document.getElementById('league-filter-bar');
+            if (!barEl) return;
+            barEl.innerHTML = '';
+
+            const countsByLeague = {};
+            LEAGUES.forEach(l => { countsByLeague[l.id] = 0; });
+
+            allLeaguePlayers.forEach(p => {
+                const info = getPlayerLeagueInfo(p.wins || 0);
+                countsByLeague[info.current.id] = (countsByLeague[info.current.id] || 0) + 1;
+            });
+
+            const allBtn = document.createElement('button');
+            allBtn.className = 'league-chip' + (selectedLeagueFilter === 'all' ? ' active' : '');
+            allBtn.innerHTML = `🌍 Всі гравці <span class="chip-cnt">${allLeaguePlayers.length}</span>`;
+            allBtn.onclick = () => {
+                selectedLeagueFilter = 'all';
+                renderLeagueFilterBar();
+                renderLeagueLeaderboard();
+            };
+            barEl.appendChild(allBtn);
+
+            LEAGUES.forEach(league => {
+                const cnt = countsByLeague[league.id] || 0;
+                const btn = document.createElement('button');
+                btn.className = 'league-chip' + (selectedLeagueFilter === league.id ? ' active' : '');
+                btn.innerHTML = `${league.icon} ${league.name} <span class="chip-cnt">${cnt}</span>`;
+                btn.onclick = () => {
+                    selectedLeagueFilter = league.id;
+                    renderLeagueFilterBar();
+                    renderLeagueLeaderboard();
+                };
+                barEl.appendChild(btn);
+            });
+        }
 
         async function syncAndLoadLeagueLeaderboard() {
             currentPlayer = getCurrentTelegramPlayer();
@@ -620,7 +702,12 @@
                 if (diffWins !== 0) return diffWins;
                 return (Number(b.coins) || 0) - (Number(a.coins) || 0);
             });
-            renderLeagueLeaderboard(players);
+
+            players.forEach((p, idx) => { p.globalRank = idx + 1; });
+            allLeaguePlayers = players;
+
+            renderLeagueFilterBar();
+            renderLeagueLeaderboard();
         }
 
         document.getElementById('refresh-btn').addEventListener('click', syncAndLoadLeagueLeaderboard);
@@ -640,12 +727,32 @@
             return clean.slice(0, 2).toUpperCase() || '⚽';
         }
 
-        function renderLeagueLeaderboard(players) {
+        function renderLeagueLeaderboard() {
             const listEl = document.getElementById('leaderboard-list');
             listEl.innerHTML = '';
 
-            players.forEach((player, index) => {
-                const rank = index + 1;
+            const filteredPlayers = selectedLeagueFilter === 'all'
+                ? allLeaguePlayers
+                : allLeaguePlayers.filter(p => getPlayerLeagueInfo(p.wins || 0).current.id === selectedLeagueFilter);
+
+            if (!filteredPlayers.length) {
+                const targetLeague = LEAGUES.find(l => l.id === selectedLeagueFilter);
+                listEl.innerHTML = `
+                    <div style="background: rgba(15, 23, 42, 0.85); border: 1.5px dashed rgba(56, 189, 248, 0.4); border-radius: 20px; padding: 28px 18px; text-align: center;">
+                        <div style="font-size: 2.3rem; margin-bottom: 8px;">${targetLeague ? targetLeague.icon : '🏆'}</div>
+                        <div style="font-size: 1rem; font-weight: 900; color: #f8fafc; margin-bottom: 6px;">
+                            До ліги «${targetLeague ? targetLeague.name : ''}» гравці ще не дійшли
+                        </div>
+                        <div style="font-size: 0.78rem; color: #94a3b8;">
+                            Для переходу сюди потрібно набрати <b style="color:#4ade80;">${targetLeague ? targetLeague.minWins : 0} перемог</b> у матчах!
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredPlayers.forEach((player, index) => {
+                const rank = player.globalRank || (index + 1);
                 const leagueInfo = getPlayerLeagueInfo(player.wins || 0);
                 const isChallenged = !player.isMe && pendingChallengesByOpponent.has(player.id);
 
