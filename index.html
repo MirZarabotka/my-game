@@ -1154,123 +1154,59 @@
             return unit;
         }
 /* ==================== КІНЕЦЬ ЧАСТИНИ 9 з 13 ==================== */
-/* ==================== ПОЧАТОК ЧАСТИНИ 10 з 13 ==================== */
-        function attachToSleeveEnd(holder, foreArmBone, handBone) {
-            const armBone = foreArmBone || (handBone && handBone.parent);
-            if (!armBone) return;
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                   ПОЧАТОК ЧАСТИНИ 10 з 13                    ║
+// ║         Ініціалізація гравця, рукавиць та завантажувача      ║
+// ╚══════════════════════════════════════════════════════════════╝
+        const gloveItem = (CATALOG.gloves || []).find(x => x.id === eq.gloves) || (CATALOG.gloves && CATALOG.gloves.at(0)) || { c1: '#ffffff' };
 
-            const wristPos = handBone ? handBone.position.clone() : new THREE.Vector3(0, 24, 0);
-            const foreLen = wristPos.length() || 24;
-            const dir = wristPos.length() > 0.001 ? wristPos.clone().normalize() : new THREE.Vector3(0, 1, 0);
+        const playerHolder = new THREE.Group();
+        scene.add(playerHolder);
 
-            const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-            holder.quaternion.copy(q);
+        const pShadow = new THREE.Mesh(
+            new THREE.CircleGeometry(0.65, 24),
+            new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38 })
+        );
+        pShadow.rotation.x = -Math.PI / 2;
+        pShadow.position.y = 0.01;
+        scene.add(pShadow);
 
-            const gloveSize = foreLen * 2.2;
-            holder.scale.setScalar(gloveSize);
-            holder.position.copy(wristPos).addScaledVector(dir, -gloveSize * 0.25);
-            armBone.add(holder);
-        }
+        let mixer = null;
 
-        function mountGloveModel(gloveScene, gloveColorHex) {
-            gloveMaterials.length = 0;
-            const rightUnit = extractSingleGlove(gloveScene, false);
-            const leftUnit = extractSingleGlove(gloveScene, true);
+        function mountGloveModel(gloveScene, gloveColor) {
+            const leftWrist = bonesMap['lefthand'] || bonesMap['leftforearm'];
+            const rightWrist = bonesMap['righthand'] || bonesMap['rightforearm'];
+            if (!leftWrist || !rightWrist) return;
 
-            rightGloveHolder.clear();
-            leftGloveHolder.clear();
-            rightGloveHolder.add(rightUnit);
-            leftGloveHolder.add(leftUnit);
+            const box = new THREE.Box3().setFromObject(gloveScene);
+            const size = box.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z) || 1;
 
-            attachToSleeveEnd(rightGloveHolder, rightForeArmBone, rightHandBone);
-            attachToSleeveEnd(leftGloveHolder, leftForeArmBone, leftHandBone);
+            const targetWristSize = 18.0;
+            const normScale = targetWristSize / maxDim;
 
-            const cleanColor = new THREE.Color(gloveColorHex);
-            gloveMaterials.forEach((m) => {
-                m.color.copy(cleanColor);
-                m.needsUpdate = true;
-            });
+            const prepareGlove = (isRight) => {
+                const clone = gloveScene.clone();
+                clone.traverse((c) => {
+                    if (c.isMesh) {
+                        c.material = new THREE.MeshStandardMaterial({
+                            color: gloveColor,
+                            roughness: 0.42,
+                            metalness: 0.1
+                        });
+                    }
+                });
 
-            glovesLoaded = true;
-        }
+                const wrapper = new THREE.Group();
+                wrapper.scale.set(isRight ? -normScale : normScale, normScale, normScale);
+                wrapper.rotation.set(Math.PI / 2, 0, isRight ? -Math.PI / 2 : Math.PI / 2);
+                wrapper.position.set(0, 7.5, 0);
+                wrapper.add(clone);
+                return wrapper;
+            };
 
-        function createJerseyTexture(jersey) {
-            const canvas = document.createElement('canvas');
-            canvas.width = 512;
-            canvas.height = 512;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = jersey.c1;
-            ctx.fillRect(0, 0, 512, 512);
-
-            ctx.fillStyle = jersey.c2;
-            if (jersey.pattern === 'stripes') {
-                for (let x = 0; x < 512; x += 44) ctx.fillRect(x, 0, 22, 512);
-            } else if (jersey.pattern === 'hoops') {
-                for (let y = 0; y < 512; y += 44) ctx.fillRect(0, y, 512, 22);
-            } else if (jersey.pattern === 'half') {
-                ctx.fillRect(105, 0, 60, 512);
-                ctx.fillRect(265, 0, 85, 512);
-            } else if (jersey.pattern === 'centerBand') {
-                ctx.fillRect(85, 0, 45, 512);
-                ctx.fillRect(245, 0, 45, 512);
-            } else if (jersey.pattern === 'chestBand') {
-                ctx.fillRect(0, 160, 512, 130);
-            } else if (jersey.pattern === 'sash') {
-                ctx.beginPath();
-                ctx.moveTo(0, 0); ctx.lineTo(120, 0); ctx.lineTo(512, 512); ctx.lineTo(392, 512);
-                ctx.closePath(); ctx.fill();
-            } else if (jersey.pattern === 'sleeves') {
-                ctx.fillRect(203, 0, 22, 512);
-                ctx.fillRect(398, 0, 114, 512);
-            }
-
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.flipY = false;
-            tex.colorSpace = THREE.SRGBColorSpace;
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        function createBackNumberTexture(num, numCol) {
-            const canvas = document.createElement('canvas');
-            canvas.width = 256;
-            canvas.height = 256;
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, 256, 256);
-
-            ctx.fillStyle = numCol;
-            ctx.strokeStyle = numCol === '#000000' ? '#ffffff' : '#000000';
-            ctx.lineWidth = 10;
-            ctx.font = '900 165px "Segoe UI", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.strokeText(num, 128, 128);
-            ctx.fillText(num, 128, 128);
-
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.colorSpace = THREE.SRGBColorSpace;
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        function createBallTexture(c1, c2) {
-            const canvas = document.createElement('canvas');
-            canvas.width = 256;
-            canvas.height = 128;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = c1;
-            ctx.fillRect(0, 0, 256, 128);
-            ctx.fillStyle = c2;
-            for (let x = 16; x < 256; x += 48) {
-                for (let y = 20; y < 128; y += 44) {
-                    ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
-                }
-            }
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.colorSpace = THREE.SRGBColorSpace;
-            tex.needsUpdate = true;
-            return tex;
+            leftWrist.add(prepareGlove(false));
+            rightWrist.add(prepareGlove(true));
         }
 
         const dracoLoader = new DRACOLoader();
@@ -1278,27 +1214,17 @@
         const loader = new GLTFLoader();
         loader.setDRACOLoader(dracoLoader);
 
-        let mixer;
-        const skeletonBones = {};
-        const baseBoneRot = {};
-        let idleTimer = 0;
-        let jugBlend = 0;
-        let jugPhase = 0;
-
-        const resetIdle = () => { idleTimer = 0; };
-        window.addEventListener('pointerdown', resetIdle);
-        window.addEventListener('pointermove', resetIdle);
-        window.addEventListener('wheel', resetIdle);
-
-        function hideLoader() {
-            const loaderScreen = document.getElementById('loader-screen');
-            if (loaderScreen && loaderScreen.style.display !== 'none') {
-                loaderScreen.style.opacity = '0';
-                setTimeout(() => { loaderScreen.style.display = 'none'; }, 400);
+        loader.load('player.glb?v=3', (gltf) => {
+            const playerModel = gltf.scene || (gltf.scenes && gltf.scenes.at(0));
+            if (!playerModel) {
+                hideLoader();
+                return;
             }
-        }
-        setTimeout(hideLoader, 2500);
-/* ==================== КІНЕЦЬ ЧАСТИНИ 10 з 13 ==================== */
+            applyOutfit(playerModel);
+            playerHolder.add(playerModel);
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    КІНЕЦЬ ЧАСТИНИ 10 з 13                    ║
+// ╚══════════════════════════════════════════════════════════════╝
 // ╔══════════════════════════════════════════════════════════════╗
 // ║                   ПОЧАТОК ЧАСТИНИ 11 з 13                    ║
 // ║           Налаштування пози гравця на стадіоні               ║
@@ -1308,7 +1234,6 @@
 // ╔══════════════════════════════════════════════════════════════╗
 // ║                    КІНЕЦЬ ЧАСТИНИ 11 з 13                    ║
 // ╚══════════════════════════════════════════════════════════════╝
-
 // ╔══════════════════════════════════════════════════════════════╗
 // ║           ПОЧАТОК ЧАСТИНИ 12.1 з 13 (Підчастина 1 з 2)       ║
 // ║         Рукавиці, ліга в шапці та бонус раз на 24 години     ║
