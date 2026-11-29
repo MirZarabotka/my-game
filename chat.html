@@ -1,0 +1,976 @@
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 7                     ║ -->
+<!-- ║         Чат Арени: HTML-шапка та стилі повідомлень           ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Penalty 3D — Чат Арени</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(circle at top, #0f294a 0%, #071326 65%, #040b17 100%);
+            color: #f8fafc;
+            overflow: hidden;
+        }
+
+        .header {
+            flex-shrink: 0;
+            padding: 10px 12px;
+            background: rgba(15, 23, 42, 0.94);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            z-index: 10;
+        }
+        .back-btn {
+            text-decoration: none;
+            background: rgba(30, 41, 59, 0.9);
+            color: #f8fafc; padding: 8px 12px; border-radius: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-weight: 800; font-size: 0.82rem; cursor: pointer;
+        }
+        .title-box { text-align: center; }
+        .title-box h1 { font-size: 1.05rem; font-weight: 900; color: #38bdf8; }
+        .title-box p { font-size: 0.68rem; color: #94a3b8; margin-top: 1px; }
+
+        .chat-feed {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 12px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 660px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .msg-card {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 11px 13px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            position: relative;
+        }
+        .msg-card.is-me {
+            border-color: rgba(56, 189, 248, 0.45);
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.18), rgba(15, 23, 42, 0.92));
+        }
+
+        .msg-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .msg-author-block {
+            cursor: pointer;
+            min-width: 0;
+            flex: 1;
+        }
+        .msg-name-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .msg-author-name {
+            font-size: 0.88rem;
+            font-weight: 900;
+            color: #ffffff;
+        }
+        .role-badge {
+            font-size: 0.64rem;
+            font-weight: 900;
+            padding: 2px 7px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .role-founder {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
+        }
+        .role-moder {
+            background: rgba(34, 197, 94, 0.22);
+            border: 1px solid #22c55e;
+            color: #4ade80;
+        }
+        .msg-meta-line {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .msg-time {
+            font-size: 0.66rem;
+            color: #64748b;
+            white-space: nowrap;
+        }
+
+        .reply-quote {
+            background: rgba(30, 41, 59, 0.85);
+            border-left: 3px solid #38bdf8;
+            border-radius: 0 10px 10px 0;
+            padding: 5px 9px;
+            margin-bottom: 7px;
+            font-size: 0.75rem;
+            color: #cbd5e1;
+        }
+        .reply-quote b { color: #38bdf8; display: block; font-size: 0.7rem; }
+
+        .msg-text {
+            font-size: 0.9rem;
+            line-height: 1.45;
+            color: #f1f5f9;
+            word-break: break-word;
+            user-select: text;
+        }
+
+        .msg-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 9px;
+            padding-top: 7px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .reactions-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .react-btn {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 3px 7px;
+            font-size: 0.76rem;
+            color: #cbd5e1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            transition: transform 0.12s, border-color 0.15s;
+        }
+        .react-btn:active { transform: scale(0.9); }
+        .react-btn.active {
+            border-color: #38bdf8;
+            background: rgba(2, 132, 199, 0.3);
+            color: #ffffff;
+            font-weight: 800;
+        }
+
+        .msg-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .act-mini-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #94a3b8;
+            border-radius: 9px;
+            padding: 3px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .act-mini-btn.del { border-color: rgba(239, 68, 68, 0.45); color: #f87171; }
+        .act-mini-btn.mute { border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 7                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 7                     ║ */
+/* ║       Стилі панелі введення та модальних вікон профілю       ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        .composer-wrap {
+            flex-shrink: 0;
+            background: rgba(15, 23, 42, 0.96);
+            border-top: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 8px 12px 12px;
+        }
+        .composer-inner {
+            max-width: 660px;
+            margin: 0 auto;
+        }
+        .reply-preview-bar {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(30, 41, 59, 0.95);
+            border-left: 3px solid #38bdf8;
+            padding: 6px 10px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 7px;
+            font-size: 0.76rem;
+        }
+        .composer-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .chat-input {
+            flex: 1;
+            background: #0b1324;
+            border: 1.5px solid rgba(56, 189, 248, 0.4);
+            border-radius: 16px;
+            padding: 11px 14px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 15px;
+            border: none;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #fff;
+            font-size: 1.15rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .banned-banner {
+            display: none;
+            background: rgba(127, 29, 29, 0.45);
+            border: 1.5px solid #ef4444;
+            border-radius: 14px;
+            padding: 10px 12px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #fecaca;
+            line-height: 1.45;
+        }
+
+        .modal-backdrop {
+            position: fixed; inset: 0;
+            background: rgba(4, 11, 23, 0.86);
+            backdrop-filter: blur(10px);
+            display: none; justify-content: center; align-items: center;
+            padding: 16px; z-index: 100;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .profile-card {
+            width: 100%; max-width: 400px;
+            background: linear-gradient(180deg, #132744 0%, #0b172a 100%);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 26px; padding: 18px;
+            box-shadow: 0 24px 50px rgba(0,0,0,0.75);
+            position: relative;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+        .close-modal {
+            position: absolute; top: 14px; right: 14px;
+            width: 34px; height: 34px; border-radius: 50%;
+            background: rgba(30, 41, 59, 0.9); color: #cbd5e1;
+            border: 1px solid rgba(255,255,255,0.18);
+            font-size: 1.1rem; font-weight: 900; cursor: pointer;
+        }
+        .profile-header { text-align: center; padding: 0 24px; }
+        .profile-header h2 { font-size: 1.15rem; font-weight: 900; color: #ffffff; }
+        .profile-header span { font-size: 0.78rem; color: #38bdf8; font-weight: 700; display: block; margin-top: 2px; }
+
+        .viewer-wrap {
+            width: 100%; height: 215px; margin: 12px 0;
+            border-radius: 20px;
+            background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.22), rgba(7, 19, 38, 0.92) 75%);
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative; overflow: hidden;
+            cursor: grab; touch-action: none;
+        }
+        #player-3d-canvas { width: 100%; height: 100%; display: block; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .stat-box {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px; padding: 9px 6px; text-align: center;
+        }
+        .stat-val { font-size: 0.92rem; font-weight: 900; color: #f8fafc; }
+        .stat-val.gold { color: #facc15; }
+        .stat-val.green { color: #4ade80; }
+        .stat-lbl { font-size: 0.66rem; color: #94a3b8; margin-top: 3px; font-weight: 700; }
+
+        .full-btn {
+            width: 100%; padding: 11px; border-radius: 14px; border: none;
+            font-weight: 900; font-size: 0.9rem; cursor: pointer; margin-top: 9px;
+        }
+        .btn-duel { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+        .btn-mod { background: rgba(34, 197, 94, 0.22); border: 1.5px solid #22c55e; color: #4ade80; }
+        .btn-ban { background: rgba(239, 68, 68, 0.22); border: 1.5px solid #ef4444; color: #f87171; }
+
+        .bet-selector {
+            display: none; background: rgba(15, 23, 42, 0.95);
+            border: 1.5px solid #f59e0b; border-radius: 16px;
+            padding: 12px; margin-top: 8px; text-align: center;
+        }
+        .bet-slider { width: 100%; accent-color: #f59e0b; margin: 8px 0; }
+        select, textarea {
+            width: 100%; background: #0b1324; border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px; padding: 10px; color: #fff; margin: 8px 0; font-size: 0.88rem;
+            outline: none;
+        }
+    </style>
+</head>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 7                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ -->
+<!-- ║        HTML-розмітка чату, модалок 3D-профілю та бану        ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">🏠 Меню</a>
+        <div class="title-box">
+            <h1>💬 Чат Арени</h1>
+            <p id="chat-online-sub">Спілкування та виклики на дуель</p>
+        </div>
+        <button class="back-btn" id="refresh-chat-btn">🔄</button>
+    </div>
+
+    <div class="chat-feed" id="chat-feed">
+        <div style="text-align:center; color:#94a3b8; padding:30px;">⏳ Завантаження повідомлень...</div>
+    </div>
+
+    <div class="composer-wrap">
+        <div class="composer-inner">
+            <div class="reply-preview-bar" id="reply-preview-bar">
+                <div>
+                    <span style="color:#38bdf8; font-weight:800;" id="reply-to-name">Відповідь</span>:
+                    <span style="color:#cbd5e1;" id="reply-to-text">...</span>
+                </div>
+                <button id="cancel-reply-btn" style="background:none; border:none; color:#f87171; font-weight:900; cursor:pointer; font-size:1rem;">✕</button>
+            </div>
+
+            <div class="banned-banner" id="banned-banner"></div>
+
+            <div class="composer-row" id="composer-row">
+                <input type="text" class="chat-input" id="chat-input" maxlength="260" placeholder="Напиши повідомлення в чат...">
+                <button class="send-btn" id="send-msg-btn">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="profile-modal">
+        <div class="profile-card">
+            <button class="close-modal" id="close-profile-btn">✕</button>
+            <div class="profile-header">
+                <h2 id="modal-player-name">Ім'я гравця</h2>
+                <span id="modal-player-league">👟 Дворовий футболіст</span>
+            </div>
+
+            <div class="viewer-wrap" id="viewer-wrap">
+                <canvas id="player-3d-canvas"></canvas>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-val green" id="modal-wins">0</div>
+                    <div class="stat-lbl">Перемог</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val gold" id="modal-coins">💰 0</div>
+                    <div class="stat-lbl">Монети</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="modal-joined">—</div>
+                    <div class="stat-lbl">Почав грати</div>
+                </div>
+            </div>
+
+            <div id="duel-challenge-box" style="display:none;">
+                <button class="full-btn btn-duel" id="open-bet-btn">⚔️ ВИКЛИКАТИ НА ДУЕЛЬ</button>
+                <div class="bet-selector" id="bet-selector">
+                    <div style="font-size:0.84rem; font-weight:800; color:#fbbf24;">
+                        Внесок: <span id="bet-amount-lbl">100</span> 💰 (Банк: <span id="bet-bank-lbl">200</span> 💰)
+                    </div>
+                    <input type="range" class="bet-slider" id="bet-slider" min="100" max="1000" step="50" value="100">
+                    <div style="display:flex; gap:8px;">
+                        <button class="full-btn" id="confirm-duel-btn" style="background:#22c55e; color:#fff; margin-top:0;">✅ Підтвердити</button>
+                        <button class="full-btn" id="cancel-duel-btn" style="background:#334155; color:#cbd5e1; margin-top:0;">✕ Відміна</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-player-controls" style="display:none;">
+                <button class="full-btn btn-mod" id="toggle-moder-btn">🛡️ Призначити модером чату</button>
+                <button class="full-btn btn-ban" id="open-ban-from-profile-btn">🚫 Заблокувати в чаті</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="ban-modal">
+        <div class="profile-card" style="border-color:#ef4444;">
+            <button class="close-modal" id="close-ban-btn">✕</button>
+            <div class="profile-header">
+                <h2 style="color:#f87171;">🚫 Блокування в чаті</h2>
+                <span id="ban-target-name" style="color:#cbd5e1;">Гравець</span>
+            </div>
+
+            <label style="font-size:0.78rem; color:#94a3b8; display:block; margin-top:12px;">Тривалість блокування:</label>
+            <select id="ban-duration-select">
+                <option value="900000">15 хвилин</option>
+                <option value="3600000" selected>1 година</option>
+                <option value="86400000">24 години (1 день)</option>
+                <option value="604800000">7 днів</option>
+                <option value="315360000000">Назавжди (Перманент)</option>
+            </select>
+
+            <label style="font-size:0.78rem; color:#94a3b8; display:block;">Причина блокування:</label>
+            <textarea id="ban-reason-input" rows="3" placeholder="Вкажи причину (наприклад: образи в чаті, спам)..."></textarea>
+            <button class="full-btn" id="confirm-ban-btn" style="background:#ef4444; color:#fff;">🔒 Підтвердити блокування</button>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "./libs/three.module.js"
+            }
+        }
+    </script>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!--                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 4 з 7                     ║ -->
+<!-- ║       Авторизація, ліги, ролі модераторів та 3D-в'ювер       ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from './libs/GLTFLoader.js';
+        import { DRACOLoader } from './libs/DRACOLoader.js';
+        import { CATALOG } from './shop-catalog.js';
+        import { fbRequest, createDuelChallenge } from './duel-api.js';
+
+        const FOUNDER_USERNAME = 'androgame11';
+        const QUICK_REACTIONS = ['⚽', '🔥', '👏', '😂', '🏆'];
+
+        const LEAGUES = [
+            { id: 1, name: 'Дворовий футболіст', icon: '👟', minWins: 0, color: '#94a3b8' },
+            { id: 2, name: 'Районний футбол', icon: '🏘️', minWins: 10, color: '#38bdf8' },
+            { id: 3, name: 'Міська ліга', icon: '🏙️', minWins: 50, color: '#22d3ee' },
+            { id: 4, name: 'Обласний чемпіонат', icon: '🗺️', minWins: 120, color: '#34d399' },
+            { id: 5, name: 'Друга ліга', icon: '🥉', minWins: 250, color: '#fb923c' },
+            { id: 6, name: 'Перша ліга', icon: '🥈', minWins: 450, color: '#cbd5e1' },
+            { id: 7, name: 'Вища ліга', icon: '🥇', minWins: 750, color: '#facc15' },
+            { id: 8, name: "Прем'єр-ліга", icon: '⭐', minWins: 1200, color: '#a855f7' },
+            { id: 9, name: 'Ліга Європи', icon: '🔥', minWins: 2000, color: '#f97316' },
+            { id: 10, name: 'Ліга Чемпіонів', icon: '🏆', minWins: 3500, color: '#fde047' }
+        ];
+
+        function getLeagueForWins(wins) {
+            const w = Math.max(0, Number(wins) || 0);
+            let res = LEAGUES.at(0);
+            for (const l of LEAGUES) {
+                if (w >= l.minWins) res = l;
+            }
+            return res;
+        }
+
+        function resolveCurrentUser() {
+            const tgObj = window.Telegram && window.Telegram.WebApp;
+            if (tgObj) { tgObj.ready(); tgObj.expand(); }
+            let u = tgObj && tgObj.initDataUnsafe && tgObj.initDataUnsafe.user;
+            if (!u) {
+                try {
+                    const raw = (window.location.hash || window.location.search || '').replace(/^[#?]/, '');
+                    const wd = new URLSearchParams(raw).get('tgWebAppData');
+                    if (wd) {
+                        const uj = new URLSearchParams(wd).get('user');
+                        if (uj) u = JSON.parse(uj);
+                    }
+                } catch (e) {}
+            }
+
+            let id = localStorage.getItem('tg_player_id') || '';
+            let name = localStorage.getItem('tg_player_name') || '';
+            let username = (localStorage.getItem('tg_username') || '').toLowerCase().replace(/^@/, '');
+
+            if (u && u.id) {
+                id = 'tg_' + String(u.id);
+                const parts = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
+                const login = u.username ? `@${u.username}` : '';
+                name = parts ? (login ? `${parts} (${login})` : parts) : (login || `Гравець #${u.id}`);
+                username = (u.username || '').toLowerCase();
+                localStorage.setItem('tg_player_id', id);
+                localStorage.setItem('tg_player_name', name);
+                if (username) localStorage.setItem('tg_username', username);
+            } else if (!id) {
+                id = 'web_' + Math.floor(100000 + Math.random() * 900000);
+                name = `Гравець #${id.slice(-4)}`;
+                localStorage.setItem('tg_player_id', id);
+                localStorage.setItem('tg_player_name', name);
+            }
+
+            const isFounder = username === FOUNDER_USERNAME || name.toLowerCase().includes('@' + FOUNDER_USERNAME) || localStorage.getItem('is_admin_androgame11') === 'true';
+            return {
+                id,
+                name,
+                username,
+                isFounder,
+                coins: Number(localStorage.getItem('player_coins') || 500),
+                wins: Number(localStorage.getItem('matches_won') || 0)
+            };
+        }
+
+        const me = resolveCurrentUser();
+        let playersMap = {};
+        let moderatorsMap = {};
+        let bansMap = {};
+        let messagesMap = {};
+        let replyTarget = null;
+        let banTargetPlayer = null;
+
+        const modalEl = document.getElementById('profile-modal');
+        const viewerWrap = document.getElementById('viewer-wrap');
+        const canvas3d = document.getElementById('player-3d-canvas');
+        const scene3d = new THREE.Scene();
+        const camera3d = new THREE.PerspectiveCamera(40, 1.5, 0.1, 50);
+        camera3d.position.set(0, 1.15, 2.85);
+        camera3d.lookAt(0, 0.92, 0);
+
+        const renderer3d = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, alpha: true });
+        renderer3d.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        scene3d.add(new THREE.AmbientLight(0xffffff, 1.3));
+        const dLight = new THREE.DirectionalLight(0xffffff, 1.8);
+        dLight.position.set(3, 6, 4);
+        scene3d.add(dLight);
+
+        const playerHolder = new THREE.Group();
+        scene3d.add(playerHolder);
+        let activeMixer = null;
+
+        const dracoLoader = new DRACOLoader();
+        dracoLoader.setDecoderPath('./libs/');
+        const gltfLoader = new GLTFLoader();
+        gltfLoader.setDRACOLoader(dracoLoader);
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                     КІНЕЦЬ ЧАСТИНИ 4 з 7                     ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║ -->
+// ║       Перевірка банів та відмальовка повідомлень з реакціями ║
+// ╚══════════════════════════════════════════════════════════════╝
+        function isUserFounder(userId, userObj) {
+            if (userId === me.id && me.isFounder) return true;
+            const n = String((userObj && userObj.name) || '').toLowerCase();
+            return n.includes('@' + FOUNDER_USERNAME);
+        }
+
+        function isUserModer(userId) {
+            return Boolean(moderatorsMap && moderatorsMap[userId]);
+        }
+
+        function canModerate() {
+            return me.isFounder || isUserModer(me.id);
+        }
+
+        function checkMyBanStatus() {
+            const ban = bansMap && bansMap[me.id];
+            const bannerEl = document.getElementById('banned-banner');
+            const rowEl = document.getElementById('composer-row');
+
+            if (ban && ban.until && Date.now() < Number(ban.until) && !me.isFounder) {
+                const untilDate = new Date(Number(ban.until)).toLocaleString('uk-UA');
+                bannerEl.style.display = 'block';
+                rowEl.style.display = 'none';
+                bannerEl.innerHTML =
+                    `🚫 <b>Вам обмежено доступ до чату до ${untilDate}</b><br>` +
+                    `Причина: <i>${ban.reason || 'Порушення правил чату'}</i>`;
+                return true;
+            } else {
+                bannerEl.style.display = 'none';
+                rowEl.style.display = 'flex';
+                return false;
+            }
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function renderChatMessages() {
+            const feedEl = document.getElementById('chat-feed');
+            const wasAtBottom = feedEl.scrollHeight - feedEl.scrollTop - feedEl.clientHeight < 90;
+            feedEl.innerHTML = '';
+
+            const list = messagesMap && typeof messagesMap === 'object'
+                ? Object.entries(messagesMap)
+                    .map(([key, val]) => ({ key, ...val }))
+                    .filter(m => m && m.text)
+                    .sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0))
+                : [];
+
+            if (!list.length) {
+                feedEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:32px; font-size:0.86rem;">💬 Поки що повідомлень немає. Напиши першим!</div>`;
+                return;
+            }
+
+            list.slice(-80).forEach(msg => {
+                const pInfo = playersMap[msg.senderId] || {
+                    id: msg.senderId,
+                    name: msg.senderName || 'Гравець',
+                    wins: msg.senderWins || 0,
+                    coins: msg.senderCoins || 0
+                };
+                const league = getLeagueForWins(pInfo.wins || 0);
+                const founderFlag = isUserFounder(msg.senderId, pInfo);
+                const moderFlag = !founderFlag && isUserModer(msg.senderId);
+
+                let roleHTML = '';
+                if (founderFlag) roleHTML = `<span class="role-badge role-founder">👑 Засновник</span>`;
+                else if (moderFlag) roleHTML = `<span class="role-badge role-moder">🛡️ Модер</span>`;
+
+                const card = document.createElement('div');
+                card.className = 'msg-card' + (msg.senderId === me.id ? ' is-me' : '');
+
+                const timeStr = msg.createdAt
+                    ? new Date(msg.createdAt).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
+                    : '';
+
+                const replyHTML = msg.replyTo
+                    ? `<div class="reply-quote"><b>↩️ ${escapeHTML(msg.replyTo.name)}</b>${escapeHTML(msg.replyTo.text)}</div>`
+                    : '';
+
+                const reactsObj = msg.reactions || {};
+                let reactsHTML = '';
+                QUICK_REACTIONS.forEach(emoji => {
+                    const usersWhoClicked = reactsObj[emoji] ? Object.keys(reactsObj[emoji]) : [];
+                    const count = usersWhoClicked.length;
+                    const iClicked = usersWhoClicked.includes(me.id);
+                    reactsHTML += `<button class="react-btn ${iClicked ? 'active' : ''}" data-emoji="${emoji}">${emoji}${count > 0 ? ` <span>${count}</span>` : ''}</button>`;
+                });
+
+                const canDelete = me.isFounder || msg.senderId === me.id || (canModerate() && !founderFlag);
+                const canMuteTarget = canModerate() && msg.senderId !== me.id && !founderFlag && !(isUserModer(msg.senderId) && !me.isFounder);
+
+                card.innerHTML = `
+                    <div class="msg-top">
+                        <div class="msg-author-block" data-uid="${msg.senderId}">
+                            <div class="msg-name-row">
+                                <span class="msg-author-name">${escapeHTML(pInfo.name)}</span>
+                                ${roleHTML}
+                            </div>
+                            <div class="msg-meta-line">
+                                <span style="color:${league.color}; font-weight:800;">${league.icon} ${league.name}</span>
+                                <span>• 🏆 ${pInfo.wins || 0}</span>
+                                <span>• 💰 ${pInfo.coins || 0}</span>
+                            </div>
+                        </div>
+                        <span class="msg-time">${timeStr}</span>
+                    </div>
+                    ${replyHTML}
+                    <div class="msg-text">${escapeHTML(msg.text)}</div>
+                    <div class="msg-footer">
+                        <div class="reactions-bar">${reactsHTML}</div>
+                        <div class="msg-actions">
+                            <button class="act-mini-btn reply-btn">↩️ Відповісти</button>
+                            ${canMuteTarget ? `<button class="act-mini-btn mute mute-btn" title="Заблокувати">🚫</button>` : ''}
+                            ${canDelete ? `<button class="act-mini-btn del del-btn" title="Видалити">🗑️</button>` : ''}
+                        </div>
+                    </div>
+                `;
+
+                card.querySelector('.msg-author-block').onclick = () => openPlayer3DCard(pInfo);
+
+                card.querySelectorAll('.react-btn').forEach(rBtn => {
+                    rBtn.onclick = async () => {
+                        const em = rBtn.dataset.emoji;
+                        const exists = msg.reactions && msg.reactions[em] && msg.reactions[em][me.id];
+                        if (exists) {
+                            await fbRequest('DELETE', `/chat/messages/${msg.key}/reactions/${encodeURIComponent(em)}/${me.id}.json`);
+                        } else {
+                            await fbRequest('PUT', `/chat/messages/${msg.key}/reactions/${encodeURIComponent(em)}/${me.id}.json`, true);
+                        }
+                        syncChatData();
+                    };
+                });
+
+                card.querySelector('.reply-btn').onclick = () => {
+                    replyTarget = { name: pInfo.name, text: msg.text.slice(0, 70) };
+                    document.getElementById('reply-to-name').textContent = `Відповідь для ${pInfo.name}`;
+                    document.getElementById('reply-to-text').textContent = replyTarget.text;
+                    document.getElementById('reply-preview-bar').style.display = 'flex';
+                    document.getElementById('chat-input').focus();
+                };
+
+                const delBtn = card.querySelector('.del-btn');
+                if (delBtn) {
+                    delBtn.onclick = async () => {
+                        if (!confirm('Видалити це повідомлення?')) return;
+                        await fbRequest('DELETE', `/chat/messages/${msg.key}.json`);
+                        syncChatData();
+                    };
+                }
+
+                const muteBtn = card.querySelector('.mute-btn');
+                if (muteBtn) {
+                    muteBtn.onclick = () => openBanModal(pInfo);
+                }
+
+                feedEl.appendChild(card);
+            });
+
+            if (wasAtBottom) {
+                feedEl.scrollTop = feedEl.scrollHeight;
+            }
+        }
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                     КІНЕЦЬ ЧАСТИНИ 5 з 7                     ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║
+// ║      Відправка повідомлень та відкриття 3D-картки гравця     ║
+// ╚══════════════════════════════════════════════════════════════╝
+        async function sendChatMessage() {
+            if (checkMyBanStatus()) return;
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            const myDb = playersMap[me.id] || me;
+            const msgId = 'm_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+
+            const payload = {
+                id: msgId,
+                senderId: me.id,
+                senderName: myDb.name || me.name,
+                senderWins: myDb.wins || me.wins,
+                senderCoins: myDb.coins || me.coins,
+                text,
+                replyTo: replyTarget || null,
+                createdAt: Date.now()
+            };
+
+            replyTarget = null;
+            document.getElementById('reply-preview-bar').style.display = 'none';
+
+            await fbRequest('PUT', `/chat/messages/${msgId}.json`, payload);
+            await syncChatData();
+            const feedEl = document.getElementById('chat-feed');
+            feedEl.scrollTop = feedEl.scrollHeight;
+        }
+
+        document.getElementById('send-msg-btn').onclick = sendChatMessage;
+        document.getElementById('chat-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendChatMessage();
+        });
+        document.getElementById('cancel-reply-btn').onclick = () => {
+            replyTarget = null;
+            document.getElementById('reply-preview-bar').style.display = 'none';
+        };
+
+        function createJerseyTex(jersey) {
+            const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = jersey.c1; ctx.fillRect(0, 0, 512, 512);
+            ctx.fillStyle = jersey.c2;
+            if (jersey.pattern === 'stripes') { for (let x = 0; x < 512; x += 44) ctx.fillRect(x, 0, 22, 512); }
+            else if (jersey.pattern === 'hoops') { for (let y = 0; y < 512; y += 44) ctx.fillRect(0, y, 512, 22); }
+            const tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        function openPlayer3DCard(player) {
+            const league = getLeagueForWins(player.wins || 0);
+            document.getElementById('modal-player-name').textContent = player.name;
+            const lEl = document.getElementById('modal-player-league');
+            lEl.textContent = `${league.icon} ${league.name}`;
+            lEl.style.color = league.color;
+
+            document.getElementById('modal-wins').textContent = `🏆 ${player.wins || 0}`;
+            document.getElementById('modal-coins').textContent = `💰 ${player.coins || 0}`;
+            document.getElementById('modal-joined').textContent = player.joinedAt || 'Гравець';
+
+            const duelBox = document.getElementById('duel-challenge-box');
+            const openBetBtn = document.getElementById('open-bet-btn');
+            const betSelector = document.getElementById('bet-selector');
+            const betSlider = document.getElementById('bet-slider');
+
+            if (player.id !== me.id) {
+                duelBox.style.display = 'block';
+                betSelector.style.display = 'none';
+                openBetBtn.onclick = () => { betSelector.style.display = 'block'; };
+                document.getElementById('cancel-duel-btn').onclick = () => { betSelector.style.display = 'none'; };
+                betSlider.oninput = () => {
+                    const v = Number(betSlider.value);
+                    document.getElementById('bet-amount-lbl').textContent = v;
+                    document.getElementById('bet-bank-lbl').textContent = v * 2;
+                };
+                document.getElementById('confirm-duel-btn').onclick = async () => {
+                    const bet = Number(betSlider.value);
+                    let myCoins = Number(localStorage.getItem('player_coins') || 0);
+                    if (myCoins < bet) { alert('❌ Недостатньо монет!'); return; }
+                    myCoins -= bet;
+                    localStorage.setItem('player_coins', String(myCoins));
+                    await fbRequest('PATCH', `/players/${me.id}.json`, { coins: myCoins });
+                    await createDuelChallenge(playersMap[me.id] || me, player, bet);
+                    alert(`⚔️ Виклик на дуель надіслано гравцю ${player.name}!`);
+                    modalEl.classList.remove('open');
+                };
+            } else {
+                duelBox.style.display = 'none';
+            }
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                     КІНЕЦЬ ЧАСТИНИ 6 з 7                     ║
+// ╚══════════════════════════════════════════════════════════════╝
+// ╔══════════════════════════════════════════════════════════════╗
+// ║                    ПОЧАТОК ЧАСТИНИ 7 з 7                     ║
+// ║      Призначення модератора, блокування та цикл рендеру      ║
+// ╚══════════════════════════════════════════════════════════════╝
+            const adminCtrl = document.getElementById('admin-player-controls');
+            const modBtn = document.getElementById('toggle-moder-btn');
+            const banBtn = document.getElementById('open-ban-from-profile-btn');
+            const targetIsFounder = isUserFounder(player.id, player);
+
+            if (canModerate() && player.id !== me.id && !targetIsFounder) {
+                adminCtrl.style.display = 'block';
+                if (me.isFounder) {
+                    modBtn.style.display = 'block';
+                    const isMod = isUserModer(player.id);
+                    modBtn.textContent = isMod ? '❌ Зняти права Модератора' : '🛡️ Призначити Модером чату';
+                    modBtn.onclick = async () => {
+                        if (isMod) {
+                            await fbRequest('DELETE', `/chat/moderators/${player.id}.json`);
+                            alert(`З гравця ${player.name} знято права модератора.`);
+                        } else {
+                            await fbRequest('PUT', `/chat/moderators/${player.id}.json`, { name: player.name, assignedAt: Date.now() });
+                            alert(`🛡️ ${player.name} призначено Модератором чату!`);
+                        }
+                        modalEl.classList.remove('open');
+                        syncChatData();
+                    };
+                } else {
+                    modBtn.style.display = 'none';
+                }
+
+                banBtn.onclick = () => {
+                    modalEl.classList.remove('open');
+                    openBanModal(player);
+                };
+            } else {
+                adminCtrl.style.display = 'none';
+            }
+
+            while (playerHolder.children.length) playerHolder.remove(playerHolder.children.at(0));
+            const kit = player.kit || { jersey: 'j1', shorts: 's1', boots: 'b1' };
+            gltfLoader.load('player.glb?v=3', (gltf) => {
+                const model = gltf.scene || (gltf.scenes && gltf.scenes.at(0));
+                if (!model) return;
+                const anim = gltf.animations && gltf.animations.at(0);
+                if (anim) { activeMixer = new THREE.AnimationMixer(model); activeMixer.clipAction(anim).play(); }
+
+                const jersey = (CATALOG.jerseys || []).find(x => x.id === kit.jersey) || CATALOG.jerseys.at(0);
+                const shortItem = (CATALOG.shorts || []).find(x => x.id === kit.shorts) || CATALOG.shorts.at(0);
+                const bootItem = (CATALOG.boots || []).find(x => x.id === kit.boots) || CATALOG.boots.at(0);
+                const jTex = createJerseyTex(jersey);
+
+                model.traverse(c => {
+                    if (!c.isMesh) return;
+                    const n = (c.name || '').toLowerCase();
+                    if (n.includes('shirt') || n.includes('top') || n.includes('jersey') || n.includes('torso')) c.material = new THREE.MeshStandardMaterial({ map: jTex });
+                    else if (n.includes('short') || n.includes('pant')) c.material = new THREE.MeshStandardMaterial({ color: shortItem.c1 });
+                    else if (n.includes('shoe') || n.includes('boot')) c.material = new THREE.MeshStandardMaterial({ color: bootItem.c1 });
+                });
+                playerHolder.add(model);
+            });
+
+            modalEl.classList.add('open');
+            const w = viewerWrap.clientWidth || 340, h = viewerWrap.clientHeight || 215;
+            camera3d.aspect = w / h; camera3d.updateProjectionMatrix();
+            renderer3d.setSize(w, h, false);
+        }
+
+        document.getElementById('close-profile-btn').onclick = () => modalEl.classList.remove('open');
+
+        const banModal = document.getElementById('ban-modal');
+        function openBanModal(player) {
+            banTargetPlayer = player;
+            document.getElementById('ban-target-name').textContent = player.name;
+            document.getElementById('ban-reason-input').value = '';
+            banModal.classList.add('open');
+        }
+        document.getElementById('close-ban-btn').onclick = () => banModal.classList.remove('open');
+
+        document.getElementById('confirm-ban-btn').onclick = async () => {
+            if (!banTargetPlayer) return;
+            const durMs = Number(document.getElementById('ban-duration-select').value) || 3600000;
+            const reason = document.getElementById('ban-reason-input').value.trim() || 'Порушення правил спілкування в чаті';
+
+            await fbRequest('PUT', `/chat/bans/${banTargetPlayer.id}.json`, {
+                until: Date.now() + durMs,
+                reason,
+                bannedBy: me.name,
+                createdAt: Date.now()
+            });
+
+            banModal.classList.remove('open');
+            alert(`🚫 Гравця ${banTargetPlayer.name} заблоковано в чаті!\nПричина: ${reason}`);
+            syncChatData();
+        };
+
+        async function syncChatData() {
+            const [pData, mData, modData, bData] = await Promise.all([
+                fbRequest('GET', '/players.json').catch(() => ({})),
+                fbRequest('GET', '/chat/messages.json').catch(() => ({})),
+                fbRequest('GET', '/chat/moderators.json').catch(() => ({})),
+                fbRequest('GET', '/chat/bans.json').catch(() => ({}))
+            ]);
+            playersMap = pData || {};
+            messagesMap = mData || {};
+            moderatorsMap = modData || {};
+            bansMap = bData || {};
+
+            checkMyBanStatus();
+            renderChatMessages();
+        }
+
+        document.getElementById('refresh-chat-btn').onclick = syncChatData;
+        syncChatData();
+        setInterval(syncChatData, 4500);
+
+        let lastT = performance.now();
+        function animate3d(now) {
+            requestAnimationFrame(animate3d);
+            const dt = Math.min(0.05, (now - lastT) * 0.001);
+            lastT = now;
+            if (modalEl.classList.contains('open')) {
+                if (activeMixer) activeMixer.update(dt);
+                playerHolder.rotation.y += dt * 0.6;
+                renderer3d.render(scene3d, camera3d);
+            }
+        }
+        requestAnimationFrame(animate3d);
+    </script>
+</body>
+</html>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 7 з 7                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+
