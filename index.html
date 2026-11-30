@@ -505,7 +505,13 @@
             g_fire: 'linear-gradient(90deg, #ef4444, #f97316, #facc15)',
             g_toxic: 'linear-gradient(90deg, #4ade80, #22d3ee)',
             g_royal: 'linear-gradient(90deg, #818cf8, #c084fc, #f472b6)',
-            g_ice: 'linear-gradient(90deg, #e0f2fe, #38bdf8, #0284c7)'
+            g_ice: 'linear-gradient(90deg, #e0f2fe, #38bdf8, #0284c7)',
+            g_sunset: 'linear-gradient(90deg, #fb7185, #fdba74, #fef08a)',
+            g_emerald: 'linear-gradient(90deg, #10b981, #a3e635, #4ade80)',
+            g_ocean: 'linear-gradient(90deg, #2563eb, #06b6d4, #67e8f9)',
+            g_magma: 'linear-gradient(90deg, #dc2626, #f43f5e, #fb923c)',
+            g_amethyst: 'linear-gradient(90deg, #7c3aed, #d946ef, #f0abfc)',
+            g_platinum: 'linear-gradient(90deg, #94a3b8, #f8fafc, #38bdf8)'
         };
 
         let lastRenderedAva = '';
@@ -528,7 +534,7 @@
             if (avaEl && avatar !== lastRenderedAva) {
                 lastRenderedAva = avatar;
                 if (avatar.startsWith('http') || avatar.startsWith('data:image')) {
-                    avaEl.innerHTML = `<img src="${avatar}" alt="ava">`;
+                    avaEl.innerHTML = `<img src="${avatar}" alt="ava" onerror="this.parentElement.textContent='⚽'">`;
                 } else {
                     avaEl.textContent = avatar;
                 }
@@ -626,6 +632,8 @@
         });
         window.addEventListener('storage', () => translateHomeDynamicParts());
     </script>
+</body>
+</html>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    КІНЕЦЬ ЧАСТИНИ 3.2 з 15                   ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
