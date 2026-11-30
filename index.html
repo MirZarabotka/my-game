@@ -1423,10 +1423,10 @@
                     const center = new THREE.Vector3();
                     box.getCenter(center);
 
-                    const minX = center.x - size.x * 0.22;
-                    const maxX = center.x + size.x * 0.22;
-                    const minY = box.min.y + size.y * 0.36;
-                    const maxY = box.min.y + size.y * 0.80;
+                    const minX = center.x - size.x * 0.14;
+                    const maxX = center.x + size.x * 0.14;
+                    const minY = box.min.y + size.y * 0.46;
+                    const maxY = box.min.y + size.y * 0.78;
 
                     const backIndices = [];
                     const uvAttr = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
