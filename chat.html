@@ -839,19 +839,37 @@
 /* ║                   ПОЧАТОК ЧАСТИНИ 6.1 з 9                    ║ */
 /* ║     Перевірка ролей, банів та функції аватара й тексту       ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-        function isUserFounder(userId, userObj) {
+        function isUserFounder(userId, userObj, msgObj) {
             if (!userId) return false;
+            if (msgObj && msgObj.senderRole === 'founder') return true;
             if (userId === me.id && me.isFounder) return true;
             if (founderDbId && userId === founderDbId) return true;
+
             const dbP = (playersMap && playersMap[userId]) || userObj || {};
             if (dbP.role === 'founder') return true;
+
             const uname = String(dbP.username || '').toLowerCase().replace(/^@/, '');
             if (uname === FOUNDER_USERNAME) return true;
-            const n = String(dbP.name || '').toLowerCase();
-            return n.includes('@' + FOUNDER_USERNAME);
+
+            const n = String(dbP.name || (msgObj && msgObj.senderName) || '').toLowerCase();
+            if (n.includes('@' + FOUNDER_USERNAME) || n.includes(FOUNDER_USERNAME)) return true;
+
+            // Перевіряємо, чи серед гравців у базі є запис засновника з таким самим ніком
+            if (playersMap && typeof playersMap === 'object') {
+                for (const [pid, pVal] of Object.entries(playersMap)) {
+                    if (!pVal) continue;
+                    const pUname = String(pVal.username || '').toLowerCase().replace(/^@/, '');
+                    const pIsF = pVal.role === 'founder' || pUname === FOUNDER_USERNAME || pid === founderDbId;
+                    if (pIsF && cleanDisplayName(pVal.name) === cleanDisplayName(dbP.name || (msgObj && msgObj.senderName))) {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
-        function isUserModer(userId) {
+        function isUserModer(userId, msgObj) {
+            if (msgObj && msgObj.senderRole === 'moder') return true;
             return Boolean(moderatorsMap && moderatorsMap[userId]);
         }
 
@@ -935,8 +953,8 @@
                 };
 
                 const league = getLeagueForWins(pInfo.wins || 0);
-                const founderFlag = isUserFounder(msg.senderId, { name: rawAuthorName });
-                const moderFlag = !founderFlag && isUserModer(msg.senderId);
+                const founderFlag = isUserFounder(msg.senderId, dbProfile, msg);
+                const moderFlag = !founderFlag && isUserModer(msg.senderId, msg);
 
                 let roleHTML = '';
                 if (founderFlag) roleHTML = `<span class="role-badge role-founder">${CT.founder}</span>`;
@@ -1088,6 +1106,7 @@
                 senderName: freshNick,
                 senderAvatar: freshAvatar,
                 senderNickStyle: freshStyle,
+                senderRole: me.isFounder ? 'founder' : (isUserModer(me.id) ? 'moder' : ''),
                 senderWins: myDb.wins ?? me.wins,
                 senderCoins: myDb.coins ?? me.coins,
                 text,
