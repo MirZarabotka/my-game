@@ -1,6 +1,6 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 15                    ║ -->
-<!-- ║   Єдина картка профілю (аватар + нік + ліга) та оптимізація   ║ -->
+<!-- ║   Єдина картка профілю та центрування монет під кнопками     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
@@ -35,11 +35,11 @@
             gap: 8px;
         }
 
-        /* Єдина об'єднана картка: Аватар + Нік + Ліга */
         .unified-profile-card {
             pointer-events: auto;
-            min-width: 192px;
-            max-width: 238px;
+            min-width: 175px;
+            max-width: 225px;
+            flex: 1;
             background: rgba(15, 23, 42, 0.88);
             backdrop-filter: blur(12px);
             border: 1.5px solid rgba(56, 189, 248, 0.45);
@@ -172,21 +172,26 @@
             transition: width 0.4s ease;
         }
 
+        /* Правий блок: верхній ряд кнопок + плашка монет рівно по центру під ними */
         .top-right-controls {
             display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
+            max-width: 134px;
+            flex-shrink: 0;
             pointer-events: auto;
         }
         .icon-circle-btn {
-            width: 40px;
-            height: 40px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
             background: rgba(15, 23, 42, 0.86);
             backdrop-filter: blur(10px);
             color: #f8fafc;
             border: 1px solid rgba(255, 255, 255, 0.18);
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -197,14 +202,16 @@
         }
         .icon-circle-btn:active { transform: scale(0.92); }
         .coins-pill {
-            background: rgba(15, 23, 42, 0.86);
+            width: 100%;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.88);
             backdrop-filter: blur(10px);
             color: #facc15;
-            padding: 9px 13px;
-            border-radius: 22px;
+            padding: 7px 10px;
+            border-radius: 18px;
             border: 1px solid rgba(250, 204, 21, 0.45);
             font-weight: 900;
-            font-size: 0.88rem;
+            font-size: 0.85rem;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
             white-space: nowrap;
         }
