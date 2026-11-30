@@ -1153,15 +1153,25 @@
         function createBackNumberTex(num, numCol) {
             const c = document.createElement('canvas'); c.width = 256; c.height = 256;
             const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, 256, 256);
+
+            ctx.save();
+            ctx.translate(128, 128);
+            ctx.scale(0.72, 1.0);
+
             ctx.fillStyle = numCol || '#ffffff';
             ctx.strokeStyle = numCol === '#000000' ? '#ffffff' : '#000000';
             ctx.lineWidth = 10;
-            ctx.font = '900 165px "Segoe UI", sans-serif';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.strokeText(String(num || '10'), 128, 128);
-            ctx.fillText(String(num || '10'), 128, 128);
+            ctx.font = '800 170px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeText(String(num || '10'), 0, 0);
+            ctx.fillText(String(num || '10'), 0, 0);
+            ctx.restore();
+
             const tex = new THREE.CanvasTexture(c);
             tex.colorSpace = THREE.SRGBColorSpace;
+            tex.needsUpdate = true;
             return tex;
         }
 
@@ -1281,8 +1291,8 @@
 /* ║                     КІНЕЦЬ ЧАСТИНИ 8 з 9                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 9 з 9                     ║ */
-/* ║      Завантаження 3D-моделі, модалка бану та цикл рендеру    ║ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 9.1 з 9                    ║ */
+/* ║     Завантаження 3D-моделі та накладання номера по футболці  ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
             while (playerHolder.children.length) playerHolder.remove(playerHolder.children.at(0));
             const kit = freshPlayer.kit || {
@@ -1296,13 +1306,13 @@
 
             const ballItem = (CATALOG.balls || []).find(x => x.id === (kit.ball || kit.balls)) || CATALOG.balls.at(0);
             const cardBallMesh = new THREE.Mesh(
-                new THREE.SphereGeometry(0.085, isIOS ? 16 : 24, isIOS ? 16 : 24),
+                new THREE.SphereGeometry(0.073, isIOS ? 16 : 24, isIOS ? 16 : 24),
                 new THREE.MeshStandardMaterial({
                     map: createBallTex(ballItem.c1, ballItem.c2),
                     roughness: 0.4
                 })
             );
-            cardBallMesh.position.set(0.25, 0.085, 0.18);
+            cardBallMesh.position.set(0.22, 0.073, 0.16);
             playerHolder.add(cardBallMesh);
 
             gltfLoader.load('player.glb?v=3', (gltf) => {
@@ -1316,45 +1326,107 @@
                 const bootItem = (CATALOG.boots || []).find(x => x.id === kit.boots) || CATALOG.boots.at(0);
                 const jTex = createJerseyTex(jersey);
 
-                let spineBone = null;
+                let shirtMeshRef = null;
 
                 model.traverse(c => {
-                    if (c.isBone && c.name) {
-                        const bn = c.name.toLowerCase();
-                        if (bn.includes('spine2') || (!spineBone && bn.includes('spine1'))) {
-                            spineBone = c;
-                        }
-                    }
-                    if (!c.isMesh) return;
+                    if (!c.isMesh || !c.material) return;
                     const n = (c.name || '').toLowerCase();
-                    if (n.includes('shirt') || n.includes('top') || n.includes('jersey') || n.includes('torso')) c.material = new THREE.MeshStandardMaterial({ map: jTex });
-                    else if (n.includes('short') || n.includes('pant')) c.material = new THREE.MeshStandardMaterial({ color: shortItem.c1 });
-                    else if (n.includes('shoe') || n.includes('boot')) c.material = new THREE.MeshStandardMaterial({ color: bootItem.c1 });
+                    if (n.includes('shirt') || n.includes('top') || n.includes('jersey') || n.includes('torso')) {
+                        c.material = new THREE.MeshStandardMaterial({ map: jTex, roughness: 0.7 });
+                        shirtMeshRef = c;
+                    } else if (n.includes('short') || n.includes('pant')) {
+                        c.material = new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
+                    } else if (n.includes('shoe') || n.includes('boot')) {
+                        c.material = new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
+                    } else if (Array.isArray(c.material)) {
+                        c.material = c.material.map((m, idx) => {
+                            const mName = (m.name || '').toLowerCase();
+                            if (mName.includes('shirt') || mName.includes('top') || idx === 1) {
+                                shirtMeshRef = c;
+                                return new THREE.MeshStandardMaterial({ map: jTex, roughness: 0.7 });
+                            }
+                            if (mName.includes('short') || idx === 2) {
+                                return new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
+                            }
+                            if (mName.includes('shoe') || mName.includes('boot') || idx === 3) {
+                                return new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
+                            }
+                            return m;
+                        });
+                    }
                 });
 
-                const backNumberMesh = new THREE.Mesh(
-                    new THREE.PlaneGeometry(34, 34),
-                    new THREE.MeshBasicMaterial({
-                        map: createBackNumberTex(kit.number || '10', kit.numColor || '#ffffff'),
-                        transparent: true,
-                        side: THREE.DoubleSide,
-                        polygonOffset: true,
-                        polygonOffsetFactor: -4
-                    })
-                );
+                if (shirtMeshRef && shirtMeshRef.geometry) {
+                    const srcGeo = shirtMeshRef.geometry;
+                    const backGeo = srcGeo.clone();
+                    const pos = backGeo.attributes.position;
+                    const norm = backGeo.attributes.normal;
+                    const index = backGeo.index;
 
-                if (spineBone) {
-                    backNumberMesh.position.set(0, 1.5, -11.3);
-                    backNumberMesh.rotation.set(0, Math.PI, 0);
-                    spineBone.add(backNumberMesh);
-                } else {
-                    backNumberMesh.scale.set(0.01, 0.01, 0.01);
-                    backNumberMesh.position.set(0, 1.21, -0.113);
-                    backNumberMesh.rotation.y = Math.PI;
-                    model.add(backNumberMesh);
+                    if (pos && norm && index) {
+                        const box = new THREE.Box3().setFromBufferAttribute(pos);
+                        const size = new THREE.Vector3();
+                        box.getSize(size);
+                        const center = new THREE.Vector3();
+                        box.getCenter(center);
+
+                        const polyMinX = center.x - size.x * 0.19;
+                        const polyMaxX = center.x + size.x * 0.19;
+                        const minX = center.x - size.x * 0.138;
+                        const maxX = center.x + size.x * 0.138;
+                        const minY = box.min.y + size.y * 0.418;
+                        const maxY = box.min.y + size.y * 0.802;
+
+                        const backIndices = [];
+                        const uvAttr = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
+
+                        for (let i = 0; i < pos.count; i++) {
+                            const u = 1.0 - (pos.getX(i) - minX) / (maxX - minX);
+                            const v = (pos.getY(i) - minY) / (maxY - minY);
+                            uvAttr.setXY(i, u, v);
+                        }
+                        backGeo.setAttribute('uv', uvAttr);
+
+                        for (let i = 0; i < index.count; i += 3) {
+                            const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+                            const nz = (norm.getZ(a) + norm.getZ(b) + norm.getZ(c)) / 3;
+                            const cx = (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3;
+                            const cy = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3;
+                            const cz = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3;
+
+                            if (nz < -0.35 && cz < center.z && cx >= polyMinX && cx <= polyMaxX && cy >= minY && cy <= maxY) {
+                                backIndices.push(a, b, c);
+                            }
+                        }
+
+                        if (backIndices.length > 0) {
+                            backGeo.setIndex(backIndices);
+                            const numTex = createBackNumberTex(kit.number || '10', kit.numColor || '#ffffff');
+                            numTex.wrapS = THREE.ClampToEdgeWrapping;
+                            numTex.wrapT = THREE.ClampToEdgeWrapping;
+
+                            const decalMat = new THREE.MeshStandardMaterial({
+                                map: numTex,
+                                transparent: true,
+                                roughness: 0.7,
+                                depthWrite: false,
+                                polygonOffset: true,
+                                polygonOffsetFactor: -4
+                            });
+
+                            let numberOverlay;
+                            if (shirtMeshRef.isSkinnedMesh && shirtMeshRef.skeleton) {
+                                numberOverlay = new THREE.SkinnedMesh(backGeo, decalMat);
+                                numberOverlay.bind(shirtMeshRef.skeleton, shirtMeshRef.bindMatrix);
+                            } else {
+                                numberOverlay = new THREE.Mesh(backGeo, decalMat);
+                            }
+                            shirtMeshRef.parent.add(numberOverlay);
+                        }
+                    }
                 }
 
-                model.scale.setScalar(0.75);
+                model.scale.setScalar(0.7);
                 playerHolder.add(model);
             });
 
@@ -1363,7 +1435,13 @@
             camera3d.aspect = w / h; camera3d.updateProjectionMatrix();
             renderer3d.setSize(w, h, false);
         }
-
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 9.1 з 9                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 9.2 з 9                    ║ */
+/* ║     Модалка бану, синхронізація чату та цикл 3D-рендеру      ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         document.getElementById('close-profile-btn').onclick = () => modalEl.classList.remove('open');
 
         const banModal = document.getElementById('ban-modal');
@@ -1442,6 +1520,3 @@
     </script>
 </body>
 </html>
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 9 з 9                     ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
