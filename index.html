@@ -1247,14 +1247,20 @@
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, 256, 256);
 
+            ctx.save();
+            // Робимо шрифт стрункішим по ширині (72% ширини)
+            ctx.translate(128, 128);
+            ctx.scale(0.72, 1.0);
+
             ctx.fillStyle = numCol;
             ctx.strokeStyle = numCol === '#000000' ? '#ffffff' : '#000000';
             ctx.lineWidth = 10;
-            ctx.font = '900 165px "Segoe UI", sans-serif';
+            ctx.font = '800 170px "Segoe UI", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.strokeText(num, 128, 128);
-            ctx.fillText(num, 128, 128);
+            ctx.strokeText(num, 0, 0);
+            ctx.fillText(num, 0, 0);
+            ctx.restore();
 
             const tex = new THREE.CanvasTexture(canvas);
             tex.colorSpace = THREE.SRGBColorSpace;
@@ -1423,10 +1429,13 @@
                     const center = new THREE.Vector3();
                     box.getCenter(center);
 
-                    const minX = center.x - size.x * 0.14;
-                    const maxX = center.x + size.x * 0.14;
-                    const minY = box.min.y + size.y * 0.46;
-                    const maxY = box.min.y + size.y * 0.78;
+                    // Залишаємо достатньо полігонів спини, щоб краї не різались, а саму проєкцію робимо вужчою
+                    const polyMinX = center.x - size.x * 0.16;
+                    const polyMaxX = center.x + size.x * 0.16;
+                    const minX = center.x - size.x * 0.115;
+                    const maxX = center.x + size.x * 0.115;
+                    const minY = box.min.y + size.y * 0.45;
+                    const maxY = box.min.y + size.y * 0.77;
 
                     const backIndices = [];
                     const uvAttr = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
@@ -1445,7 +1454,7 @@
                         const cy = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3;
                         const cz = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3;
 
-                        if (nz < -0.35 && cz < center.z && cx >= minX && cx <= maxX && cy >= minY && cy <= maxY) {
+                        if (nz < -0.35 && cz < center.z && cx >= polyMinX && cx <= polyMaxX && cy >= minY && cy <= maxY) {
                             backIndices.push(a, b, c);
                         }
                     }
