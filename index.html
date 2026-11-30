@@ -1405,7 +1405,7 @@
                 }
             });
 
-            // Вигнутий по формі спини сегмент циліндра, виведений рівно поверх тканини
+            // Округліша дуга циліндра (радіус 15.5) охоплює спину без підрізання країв цифр
             const backNumberMat = new THREE.MeshBasicMaterial({
                 map: createBackNumberTexture(num, numCol),
                 transparent: true,
@@ -1413,16 +1413,16 @@
                 polygonOffset: true,
                 polygonOffsetFactor: -4
             });
-            const curvedBackGeo = new THREE.CylinderGeometry(24.0, 23.0, 28, 16, 1, true, Math.PI - 0.44, 0.88);
+            const curvedBackGeo = new THREE.CylinderGeometry(15.5, 14.5, 28, 20, 1, true, Math.PI - 0.65, 1.30);
             const backNumberMesh = new THREE.Mesh(curvedBackGeo, backNumberMat);
 
             if (spineBone) {
-                backNumberMesh.position.set(0, 1.5, 11.4);
+                backNumberMesh.position.set(0, 1.5, 3.0);
                 backNumberMesh.rotation.set(0.08, 0, 0);
                 spineBone.add(backNumberMesh);
             } else {
                 backNumberMesh.scale.set(0.01, 0.01, 0.01);
-                backNumberMesh.position.set(0, 1.21, 0.114);
+                backNumberMesh.position.set(0, 1.21, 0.03);
                 playerModel.add(backNumberMesh);
             }
 
