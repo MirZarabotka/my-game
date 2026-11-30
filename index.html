@@ -11,7 +11,21 @@
     <script src="https://telegram.org"></script>
     <script>
         window.IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        if (window.IS_IOS) document.documentElement.classList.add('ios-lite');
+        if (window.IS_IOS) {
+            document.documentElement.classList.add('ios-lite');
+            const showIosErr = (msg) => {
+                const div = document.createElement('div');
+                div.style.cssText = 'position:fixed;top:62px;left:10px;right:10px;background:rgba(220,38,38,0.95);color:#fff;padding:10px;border-radius:10px;z-index:99999;font-size:12px;font-family:monospace;word-break:break-all;pointer-events:auto;';
+                div.textContent = msg;
+                (document.body || document.documentElement).appendChild(div);
+            };
+            window.addEventListener('error', (e) => {
+                showIosErr('JS Error: ' + (e.message || 'невідома') + ' (рядок ' + e.lineno + ')');
+            });
+            window.addEventListener('unhandledrejection', (e) => {
+                showIosErr('Promise Error: ' + (e.reason && (e.reason.message || String(e.reason))));
+            });
+        }
     </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -366,6 +380,7 @@
         </div>
     </div>
 
+    <script async src="https://jspm.io"></script>
     <script type="importmap">
         {
             "imports": {
@@ -521,16 +536,18 @@
 
         const renderer = new THREE.WebGLRenderer({
             antialias: !isIOS,
-            powerPreference: 'high-performance'
+            powerPreference: isIOS ? 'default' : 'high-performance'
         });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(isIOS ? 1.25 : Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = initialHighGraphics;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
+        renderer.setPixelRatio(isIOS ? 1 : Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = !isIOS && initialHighGraphics;
+        if (!isIOS) {
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+        }
         container.appendChild(renderer.domElement);
 
-        scene.add(new THREE.AmbientLight(0xdbeafe, isIOS ? 1.35 : 1.05));
+        scene.add(new THREE.AmbientLight(0xdbeafe, isIOS ? 1.45 : 1.05));
         const sunLight = new THREE.DirectionalLight(0xffffff, 2.3);
         sunLight.position.set(8, 16, 10);
         sunLight.castShadow = !isIOS;
