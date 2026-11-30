@@ -1214,25 +1214,25 @@
 /* ║                    КІНЕЦЬ ЧАСТИНИ 8 з 15                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 9 з 15                    ║ -->
-/* ║     М'яч, камера та безпечна обробка текстур рукавиць        ║ -->
+/* ║                    ПОЧАТОК ЧАСТИНИ 9 з 15                    ║ */
+/* ║     М'яч, камера та безпечна обробка текстур рукавиць        ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const ballMesh = new THREE.Mesh(
-            new THREE.SphereGeometry(0.103, isIOS ? 18 : 24, isIOS ? 18 : 24),
+            new THREE.SphereGeometry(0.095, isIOS ? 18 : 24, isIOS ? 18 : 24),
             new THREE.MeshStandardMaterial({ roughness: 0.4 })
         );
-        ballMesh.position.set(0.34, 0.103, 0.24);
+        ballMesh.position.set(0.24, 0.095, 0.18);
         ballMesh.castShadow = !isIOS;
         scene.add(ballMesh);
 
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.enablePan = false;
-        controls.minDistance = 2.2;
-        controls.maxDistance = 5.2;
+        controls.minDistance = 2.0;
+        controls.maxDistance = 5.4;
         controls.maxPolarAngle = Math.PI / 2 - 0.02;
         const isLandscape = window.innerWidth > window.innerHeight;
-        controls.target.set(isLandscape ? 0.95 : 0.0, isLandscape ? 0.92 : 0.65, 0);
+        controls.target.set(isLandscape ? 0.65 : 0.0, isLandscape ? 0.72 : 0.62, 0);
         controls.update();
 
         function walkModel(obj, callback) {
@@ -1253,7 +1253,6 @@
         const gloveMaterials = [];
 
         function makeBrightDetailTexture(sourceTex) {
-            // Повністю вимикаємо важку попіксельну обробку текстур на iOS
             if (isIOS || !sourceTex || !sourceTex.image) return null;
             try {
                 const img = sourceTex.image;
@@ -1641,7 +1640,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                  ПОЧАТОК ЧАСТИНИ 11.2 з 15                   ║ */
-/* ║    Накладання номера (+20% розмір), рукавиці та анімація     ║ */
+/* ║    Накладання номера, зменшення гравця на 30% та рукавиці    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
             if (shirtMeshRef && shirtMeshRef.geometry) {
                 const srcGeo = shirtMeshRef.geometry;
@@ -1657,7 +1656,6 @@
                     const center = new THREE.Vector3();
                     box.getCenter(center);
 
-                    // Збільшено на 20% по ширині та висоті (центр по Y збережено на 0.61)
                     const polyMinX = center.x - size.x * 0.19;
                     const polyMaxX = center.x + size.x * 0.19;
                     const minX = center.x - size.x * 0.138;
@@ -1714,6 +1712,8 @@
                 }
             }
 
+            // Зменшуємо модель гравця на 30%, щоб на старті було видно в повний зріст з головою
+            playerModel.scale.setScalar(0.7);
             scene.add(playerModel);
 
             if (!isIOS) {
