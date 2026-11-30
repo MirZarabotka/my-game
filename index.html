@@ -1,6 +1,6 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 15                    ║ -->
-<!-- ║    Базова розмітка, визначення iOS, нікнейм та верхня панель ║ -->
+<!-- ║   Єдина картка профілю (аватар + нік + ліга) та оптимізація   ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
@@ -35,38 +35,63 @@
             gap: 8px;
         }
 
-        .top-left-stack {
+        /* Єдина об'єднана картка: Аватар + Нік + Ліга */
+        .unified-profile-card {
+            pointer-events: auto;
+            min-width: 192px;
+            max-width: 238px;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 18px;
+            padding: 8px 10px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            pointer-events: auto;
-            min-width: 175px;
-            max-width: 225px;
+            gap: 7px;
+        }
+        html.ios-lite .unified-profile-card,
+        html.ios-lite .icon-circle-btn,
+        html.ios-lite .coins-pill {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            background: rgba(15, 23, 42, 0.96) !important;
         }
 
-        .player-nick-bar {
+        .upc-top-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            background: rgba(15, 23, 42, 0.88);
-            backdrop-filter: blur(12px);
-            border: 1.5px solid rgba(56, 189, 248, 0.45);
-            border-radius: 16px;
-            padding: 6px 8px 6px 12px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
-        html.ios-lite .player-nick-bar {
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            background: rgba(15, 23, 42, 0.96) !important;
+        .upc-ava {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1.5px solid #38bdf8;
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #fff;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .upc-ava img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
         .pnb-info {
             min-width: 0;
             flex: 1;
         }
         .pnb-tg {
-            font-size: 0.64rem;
+            font-size: 0.62rem;
             color: #94a3b8;
             font-weight: 700;
             white-space: nowrap;
@@ -75,7 +100,7 @@
             line-height: 1.1;
         }
         .pnb-name {
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             font-weight: 900;
             color: #ffffff;
             white-space: nowrap;
@@ -90,9 +115,9 @@
             color: transparent !important;
         }
         .pnb-edit-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 10px;
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
             background: rgba(56, 189, 248, 0.18);
             border: 1px solid rgba(56, 189, 248, 0.5);
             color: #38bdf8;
@@ -100,43 +125,37 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             flex-shrink: 0;
             transition: transform 0.15s;
         }
         .pnb-edit-btn:active { transform: scale(0.92); }
 
         .player-league-hud {
-            pointer-events: auto;
             text-decoration: none;
             color: #fff;
-            background: rgba(15, 23, 42, 0.86);
-            backdrop-filter: blur(12px);
-            border: 1.5px solid rgba(56, 189, 248, 0.45);
-            border-radius: 18px;
-            padding: 8px 12px;
+            display: block;
             width: 100%;
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-            transition: transform 0.16s;
+            transition: opacity 0.15s;
         }
-        .player-league-hud:active { transform: scale(0.97); }
+        .player-league-hud:active { opacity: 0.82; }
         .plh-top {
             display: flex;
             align-items: center;
             gap: 8px;
             margin-bottom: 5px;
         }
-        .plh-icon { font-size: 1.25rem; line-height: 1; }
+        .plh-icon { font-size: 1.2rem; line-height: 1; }
         .plh-info { min-width: 0; flex: 1; }
         .plh-name {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 900;
             color: #38bdf8;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-        .plh-sub { font-size: 0.65rem; color: #cbd5e1; font-weight: 700; }
+        .plh-sub { font-size: 0.64rem; color: #cbd5e1; font-weight: 700; }
         .plh-track {
             width: 100%;
             height: 6px;
@@ -352,7 +371,7 @@
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                   ПОЧАТОК ЧАСТИНИ 3.1 з 15                   ║ -->
-<!-- ║      HTML-розмітка екрану з плашкою ніка та кнопками         ║ -->
+<!-- ║      HTML-розмітка екрану з чистою карткою профілю/ліги      ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <body>
 
@@ -371,13 +390,13 @@
 
     <div class="ui-layer">
         <div class="top-hud">
-            <div class="top-left-stack">
-                <div class="player-nick-bar">
+            <div class="unified-profile-card">
+                <div class="upc-top-row">
+                    <div class="upc-ava" id="hud-player-ava">⚽</div>
                     <div class="pnb-info">
-                        <div class="pnb-tg" id="hud-tg-login">@player</div>
                         <div class="pnb-name" id="hud-player-nick">Гравець</div>
                     </div>
-                    <a href="nik.html" class="pnb-edit-btn" title="Змінити нік та колір">✏️</a>
+                    <a href="nik.html" class="pnb-edit-btn" title="Змінити аватар, нік та колір">✏️</a>
                 </div>
 
                 <a href="liga.html" class="player-league-hud" data-i18n-title="league_title" title="Відкрити Лігу Гравців">
@@ -458,7 +477,7 @@
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                   ПОЧАТОК ЧАСТИНИ 3.2 з 15                   ║ -->
-<!-- ║   Скрипт оновлення ніка, перекладу ліг та подій повернення   ║ -->
+<!-- ║   Скрипт оновлення аватара, ніка, ліги та подій повернення   ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
         import { TRANSLATIONS, getLang, applyTranslations, t } from './lang.js';
@@ -481,23 +500,34 @@
             g_ice: 'linear-gradient(90deg, #e0f2fe, #38bdf8, #0284c7)'
         };
 
+        let lastRenderedAva = '';
+
         function updateHomeNickBar() {
             const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
-            if (tgUser?.username) {
-                localStorage.setItem('tg_username', '@' + tgUser.username);
+            if (tgUser?.photo_url) {
+                localStorage.setItem('tg_photo_url', tgUser.photo_url);
             }
-            const tgLogin = localStorage.getItem('tg_username') || (tgUser?.username ? '@' + tgUser.username : '@player');
+
             const nick = localStorage.getItem('player_nick') || localStorage.getItem('tg_player_name') || (tgUser?.first_name || 'Гравець');
+            const avatar = localStorage.getItem('player_avatar') || localStorage.getItem('tg_photo_url') || '⚽';
             const styleId = localStorage.getItem('nick_style_id') || 'c_white';
             const styleVal = NICK_STYLES_MAP[styleId] || '#ffffff';
 
-            const tgEl = document.getElementById('hud-tg-login');
+            const avaEl = document.getElementById('hud-player-ava');
             const nickEl = document.getElementById('hud-player-nick');
             const coinsEl = document.getElementById('home-coins');
 
-            if (tgEl) tgEl.textContent = tgLogin.startsWith('@') ? tgLogin : `@${tgLogin}`;
+            if (avaEl && avatar !== lastRenderedAva) {
+                lastRenderedAva = avatar;
+                if (avatar.startsWith('http') || avatar.startsWith('data:image')) {
+                    avaEl.innerHTML = `<img src="${avatar}" alt="ava">`;
+                } else {
+                    avaEl.textContent = avatar;
+                }
+            }
+
             if (nickEl) {
-                nickEl.textContent = nick;
+                if (nickEl.textContent !== nick) nickEl.textContent = nick;
                 if (styleId.startsWith('g_')) {
                     nickEl.classList.add('nick-gradient-text');
                     nickEl.style.backgroundImage = styleVal;
@@ -508,8 +538,10 @@
                     nickEl.style.color = styleVal;
                 }
             }
+
             if (coinsEl && localStorage.getItem('player_coins') !== null) {
-                coinsEl.textContent = `💰 ${localStorage.getItem('player_coins')}`;
+                const coinsTxt = `💰 ${localStorage.getItem('player_coins')}`;
+                if (coinsEl.textContent !== coinsTxt) coinsEl.textContent = coinsTxt;
             }
         }
 
