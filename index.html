@@ -1405,7 +1405,7 @@
                 }
             });
 
-            // Округліша дуга циліндра (радіус 15.5) охоплює спину без підрізання країв цифр
+            // Еліптична дуга під форму лопаток (ширша по X, менша глибина по Z)
             const backNumberMat = new THREE.MeshBasicMaterial({
                 map: createBackNumberTexture(num, numCol),
                 transparent: true,
@@ -1413,16 +1413,17 @@
                 polygonOffset: true,
                 polygonOffsetFactor: -4
             });
-            const curvedBackGeo = new THREE.CylinderGeometry(15.5, 14.5, 28, 20, 1, true, Math.PI - 0.65, 1.30);
+            const curvedBackGeo = new THREE.CylinderGeometry(22.0, 20.5, 28, 24, 1, true, Math.PI - 0.52, 1.04);
             const backNumberMesh = new THREE.Mesh(curvedBackGeo, backNumberMat);
+            backNumberMesh.scale.set(1.0, 1.0, 0.52);
 
             if (spineBone) {
-                backNumberMesh.position.set(0, 1.5, 3.0);
+                backNumberMesh.position.set(0, 1.5, -1.2);
                 backNumberMesh.rotation.set(0.08, 0, 0);
                 spineBone.add(backNumberMesh);
             } else {
-                backNumberMesh.scale.set(0.01, 0.01, 0.01);
-                backNumberMesh.position.set(0, 1.21, 0.03);
+                backNumberMesh.scale.set(0.01, 0.01, 0.0052);
+                backNumberMesh.position.set(0, 1.21, -0.012);
                 playerModel.add(backNumberMesh);
             }
 
