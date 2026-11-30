@@ -735,7 +735,30 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const curLang = getLang();
         const LT = LIGA_TEXTS[curLang] || LIGA_TEXTS.uk;
-        const translatedLeagues = (TRANSLATIONS[curLang] && TRANSLATIONS[curLang].leagues) || TRANSLATIONS.uk.leagues;
+
+        const LEAGUE_NAMES_10 = {
+            uk: [
+                'Дворовий футболіст', 'Районний футбол', 'Міська ліга', 'Обласний чемпіонат',
+                'Друга ліга', 'Перша ліга', 'Вища ліга', "Прем'єр-ліга", 'Ліга Європи', 'Ліга Чемпіонів'
+            ],
+            en: [
+                'Street Footballer', 'District Football', 'City League', 'Regional Championship',
+                'Second League', 'First League', 'Major League', 'Premier League', 'Europa League', 'Champions League'
+            ],
+            es: [
+                'Futbolista callejero', 'Fútbol de barrio', 'Liga de la ciudad', 'Campeonato regional',
+                'Segunda División', 'Primera División', 'Liga Superior', 'Liga Premier', 'Liga Europa', 'Liga de Campeones'
+            ],
+            ar: [
+                'لاعب شوارع', 'كرة الحي', 'دوري المدينة', 'بطولة المنطقة',
+                'الدرجة الثانية', 'الدرجة الأولى', 'الدوري الممتاز', 'البريميرليغ', 'الدوري الأوروبي', 'دوري أبطال أوروبا'
+            ],
+            ru: [
+                'Дворовый футболист', 'Районный футбол', 'Городская лига', 'Областной чемпионат',
+                'Вторая лига', 'Первая лига', 'Высшая лига', 'Премьер-лига', 'Лига Европы', 'Лига Чемпионов'
+            ]
+        };
+        const names10 = LEAGUE_NAMES_10[curLang] || LEAGUE_NAMES_10.uk;
 
         document.getElementById('btn-menu').textContent = LT.menu;
         document.getElementById('page-title').textContent = LT.title;
@@ -798,16 +821,16 @@
         }
 
         const LEAGUES = [
-            { id: 1, name: translatedLeagues[0] || 'Дворовий футболіст', icon: '👟', minWins: 0, color: '#94a3b8' },
-            { id: 2, name: translatedLeagues[1] || 'Районний футбол', icon: '🏘️', minWins: 10, color: '#38bdf8' },
-            { id: 3, name: translatedLeagues[2] || 'Міська ліга', icon: '🏙️', minWins: 50, color: '#22d3ee' },
-            { id: 4, name: translatedLeagues[3] || 'Обласний чемпіонат', icon: '🗺️', minWins: 120, color: '#34d399' },
-            { id: 5, name: translatedLeagues[4] || 'Друга ліга', icon: '🥉', minWins: 250, color: '#fb923c' },
-            { id: 6, name: translatedLeagues[5] || 'Перша ліга', icon: '🥈', minWins: 450, color: '#cbd5e1' },
-            { id: 7, name: translatedLeagues[6] || 'Вища ліга', icon: '🥇', minWins: 750, color: '#facc15' },
-            { id: 8, name: translatedLeagues[7] || "Прем'єр-ліга", icon: '⭐', minWins: 1200, color: '#a855f7' },
-            { id: 9, name: translatedLeagues[8] || 'Ліга Європи', icon: '🔥', minWins: 2000, color: '#f97316' },
-            { id: 10, name: translatedLeagues[9] || 'Ліга Чемпіонів', icon: '🏆', minWins: 3500, color: '#fde047' }
+            { id: 1, name: names10[0], icon: '👟', minWins: 0, color: '#94a3b8' },
+            { id: 2, name: names10[1], icon: '🏘️', minWins: 10, color: '#38bdf8' },
+            { id: 3, name: names10[2], icon: '🏙️', minWins: 50, color: '#22d3ee' },
+            { id: 4, name: names10[3], icon: '🗺️', minWins: 120, color: '#34d399' },
+            { id: 5, name: names10[4], icon: '🥉', minWins: 250, color: '#fb923c' },
+            { id: 6, name: names10[5], icon: '🥈', minWins: 450, color: '#cbd5e1' },
+            { id: 7, name: names10[6], icon: '🥇', minWins: 750, color: '#facc15' },
+            { id: 8, name: names10[7], icon: '⭐', minWins: 1200, color: '#a855f7' },
+            { id: 9, name: names10[8], icon: '🔥', minWins: 2000, color: '#f97316' },
+            { id: 10, name: names10[9], icon: '🏆', minWins: 3500, color: '#fde047' }
         ];
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 4.2 з 7                    ║ */
