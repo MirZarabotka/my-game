@@ -382,7 +382,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ -->
 /* ║                    ПОЧАТОК ЧАСТИНИ 4 з 12                    ║ -->
-/* ║          Камера, оптимізований рендер, світло та поле        ║ -->
+/* ║          Камера, освітлення гравця, рендер та поле           ║ -->
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
@@ -419,29 +419,25 @@
 
         const renderer = new THREE.WebGLRenderer({
             antialias: !isIOS,
-            precision: isIOS ? 'mediump' : 'highp',
             powerPreference: isIOS ? 'default' : 'high-performance'
         });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(isIOS ? 1 : Math.min(window.devicePixelRatio, 2));
+        renderer.setPixelRatio(isIOS ? 1.25 : Math.min(window.devicePixelRatio, 2));
         renderer.shadowMap.enabled = !isIOS && highGraphics;
-        if (!isIOS) {
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.15;
-        }
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.22;
         container.appendChild(renderer.domElement);
 
-        scene.add(new THREE.AmbientLight(0xdbeafe, isIOS ? 1.45 : 1.1));
-        const sunLight = new THREE.DirectionalLight(0xffffff, 2.3);
-        sunLight.position.set(10, 18, -8);
+        scene.add(new THREE.AmbientLight(0xe0f2fe, 1.35));
+        const sunLight = new THREE.DirectionalLight(0xffffff, 2.2);
+        sunLight.position.set(10, 18, 8); // Сонце світить і на гравця, і на ворота
         sunLight.castShadow = !isIOS;
         if (!isIOS) {
             sunLight.shadow.mapSize.set(1024, 1024);
         }
         scene.add(sunLight);
 
-        const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.15);
+        const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.25);
         rimLight.position.set(-12, 14, -36);
         scene.add(rimLight);
 
@@ -512,8 +508,8 @@
 /* ║                    КІНЕЦЬ ЧАСТИНИ 4 з 12                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 11                    ║ */
-/* ║      Банер, трибуни, сидіння та створення вболівальників     ║ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 12                    ║ */
+/* ║      Банер, трибуни, сидіння та вболівальники (і для iOS)    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function createBannerTexture() {
             const w = isIOS ? 1024 : 2048;
@@ -558,6 +554,7 @@
         const skinColors = [0xffdbac, 0xf1c27d, 0xe0ac69, 0xc68642];
         const hairColors = [0x1c1917, 0x451a03, 0x78350f, 0xd97706];
 
+        const seatStep = isIOS ? 1.45 : 0.88;
         for (let r = 0; r < 8; r++) {
             const rowY = 1.35 + r * 0.68;
             const zDist = 33.6 + r * 1.02;
@@ -566,19 +563,17 @@
             step.position.set(0, rowY - 0.34, -zDist);
             stadiumGroup.add(step);
 
-            if (!isIOS) {
-                for (let x = -stepW * 0.46; x <= stepW * 0.46; x += 0.88) {
-                    if (Math.abs((Math.abs(x) % 11) - 5.5) < 0.75) continue;
-                    seatPositions.push({ x, y: rowY + 0.12, z: -zDist });
-                    if (Math.random() > 0.16) {
-                        fanPositions.push({
-                            x: x + (Math.random() - 0.5) * 0.12,
-                            y: rowY,
-                            z: -zDist + 0.08,
-                            phase: Math.random() * 6.28,
-                            skinHex: skinColors.at(fanPositions.length % skinColors.length)
-                        });
-                    }
+            for (let x = -stepW * 0.46; x <= stepW * 0.46; x += seatStep) {
+                if (Math.abs((Math.abs(x) % 11) - 5.5) < 0.75) continue;
+                seatPositions.push({ x, y: rowY + 0.12, z: -zDist });
+                if (Math.random() > 0.16) {
+                    fanPositions.push({
+                        x: x + (Math.random() - 0.5) * 0.12,
+                        y: rowY,
+                        z: -zDist + 0.08,
+                        phase: Math.random() * 6.28,
+                        skinHex: skinColors.at(fanPositions.length % skinColors.length)
+                    });
                 }
             }
         }
@@ -594,7 +589,7 @@
         const tmpColor = new THREE.Color();
         const fCnt = fanPositions.length;
 
-        if (!isIOS && highGraphics && fCnt > 0) {
+        if (fCnt > 0) {
             const seatsInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.48, 0.34, 0.38), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45 }), seatPositions.length);
             seatPositions.forEach((s, i) => {
                 dummy.position.set(s.x, s.y, s.z);
@@ -604,10 +599,10 @@
             seatsInst.instanceMatrix.needsUpdate = true;
             stadiumGroup.add(seatsInst);
 
-            torsosInst = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.21, 0.34, 6, 10), new THREE.MeshStandardMaterial({ roughness: 0.72 }), fCnt);
-            headsInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.135, 10, 10), new THREE.MeshStandardMaterial({ roughness: 0.55 }), fCnt);
-            hairsInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.142, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), new THREE.MeshStandardMaterial({ roughness: 0.85 }), fCnt);
-            armsInst = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.05, 0.34, 4, 8), new THREE.MeshStandardMaterial({ roughness: 0.55 }), fCnt * 2);
+            torsosInst = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.21, 0.34, 5, 8), new THREE.MeshStandardMaterial({ roughness: 0.72 }), fCnt);
+            headsInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.135, 8, 8), new THREE.MeshStandardMaterial({ roughness: 0.55 }), fCnt);
+            hairsInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.142, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.58), new THREE.MeshStandardMaterial({ roughness: 0.85 }), fCnt);
+            armsInst = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.05, 0.34, 4, 6), new THREE.MeshStandardMaterial({ roughness: 0.55 }), fCnt * 2);
 
             fanPositions.forEach((f, i) => {
                 dummy.position.set(f.x, f.y + 0.34, f.z);
@@ -652,7 +647,7 @@
             });
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    КІНЕЦЬ ЧАСТИНИ 5 з 11                     ║ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 5 з 12                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 6 з 12                    ║ */
@@ -1023,7 +1018,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 9 з 12                    ║ */
-/* ║      М'яч, форма та нападник з очищенням пам'яті для iOS     ║ */
+/* ║      М'яч, форма та нападник (яскраві кольори та очистка)    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function createBallTexture(c1, c2) {
             const c = document.createElement('canvas');
@@ -1150,6 +1145,9 @@
                         mat[key] = null;
                     }
                 });
+                // Скидаємо metalness, щоб після видалення metalnessMap шкіра не ставала чорною
+                if (typeof mat.metalness === 'number') mat.metalness = 0.05;
+                if (typeof mat.roughness === 'number') mat.roughness = 0.75;
                 mat.needsUpdate = true;
                 return mat;
             };
@@ -1174,7 +1172,22 @@
                     if (child.material.dispose) child.material.dispose();
                     child.material = strikerBootMat;
                 } else if (Array.isArray(child.material)) {
-                    child.material = child.material.map((m) => stripHeavyMaps(m));
+                    child.material = child.material.map((m, idx) => {
+                        const mName = (m.name || '').toLowerCase();
+                        if (mName.includes('shirt') || mName.includes('top') || idx === 1) {
+                            if (m.dispose) m.dispose();
+                            return strikerShirtMat;
+                        }
+                        if (mName.includes('short') || idx === 2) {
+                            if (m.dispose) m.dispose();
+                            return strikerShortMat;
+                        }
+                        if (mName.includes('shoe') || mName.includes('boot') || idx === 3) {
+                            if (m.dispose) m.dispose();
+                            return strikerBootMat;
+                        }
+                        return stripHeavyMaps(m);
+                    });
                 } else {
                     stripHeavyMaps(child.material);
                 }
