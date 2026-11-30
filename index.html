@@ -993,10 +993,11 @@
         const gloveMaterials = [];
 
         function makeBrightDetailTexture(sourceTex) {
-            if (!sourceTex || !sourceTex.image) return null;
+            // Повністю вимикаємо важку попіксельну обробку текстур на iOS
+            if (isIOS || !sourceTex || !sourceTex.image) return null;
             try {
                 const img = sourceTex.image;
-                const maxDim = isIOS ? 256 : 512;
+                const maxDim = 512;
                 const w = Math.min(img.width || maxDim, maxDim);
                 const h = Math.min(img.height || maxDim, maxDim);
                 const canvas = document.createElement('canvas');
@@ -1027,6 +1028,7 @@
         }
 
         function extractSingleGlove(gloveScene, pickLeft) {
+            if (isIOS) return new THREE.Group();
             gloveScene.updateMatrixWorld(true);
             const fullBox = new THREE.Box3().setFromObject(gloveScene);
             const midX = (fullBox.min.x + fullBox.max.x) * 0.5;
@@ -1059,7 +1061,7 @@
                     const detailMap = makeBrightDetailTexture(m.map);
                     const c = new THREE.MeshStandardMaterial({
                         map: detailMap,
-                        normalMap: isIOS ? null : (m.normalMap || null),
+                        normalMap: m.normalMap || null,
                         roughness: 0.55,
                         metalness: 0.05,
                         side: THREE.DoubleSide
@@ -1069,7 +1071,7 @@
                 });
 
                 const mesh = new THREE.Mesh(geo, clonedMats.length === 1 ? clonedMats.at(0) : clonedMats);
-                mesh.castShadow = !isIOS;
+                mesh.castShadow = true;
                 mesh.frustumCulled = false;
                 meshGroup.add(mesh);
             });
@@ -1267,7 +1269,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 11 з 15                    ║ */
-/* ║      Завантаження моделі гравця, рукавиць та одягання форми  ║ */
+/* ║      Завантаження моделі гравця (без перчаток на iOS)        ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const jId = localStorage.getItem('eq_jerseys') || 'j1';
         const sId = localStorage.getItem('eq_shorts') || 's1';
@@ -1367,19 +1369,22 @@
 
             scene.add(playerModel);
 
-            loader.load(
-                './glove.glb?v=3',
-                (gloveGltf) => {
-                    try {
-                        const gScene = gloveGltf.scene || (gloveGltf.scenes && gloveGltf.scenes.at(0));
-                        if (gScene) mountGloveModel(gScene, gloveItem.c1);
-                    } catch (e) {
-                        console.error('Помилка рукавиць:', e);
-                    }
-                },
-                undefined,
-                (err) => console.error('Помилка завантаження glove.glb:', err)
-            );
+            // ЗАВАНТАЖЕННЯ ПЕРЧАТОК ТІЛЬКИ НЕ ДЛЯ IPHONE (isIOS === false)
+            if (!isIOS) {
+                loader.load(
+                    './glove.glb?v=3',
+                    (gloveGltf) => {
+                        try {
+                            const gScene = gloveGltf.scene || (gloveGltf.scenes && gloveGltf.scenes.at(0));
+                            if (gScene) mountGloveModel(gScene, gloveItem.c1);
+                        } catch (e) {
+                            console.error('Помилка рукавиць:', e);
+                        }
+                    },
+                    undefined,
+                    (err) => console.error('Помилка завантаження glove.glb:', err)
+                );
+            }
 
             const firstAnim = gltf.animations && gltf.animations.at(0);
             if (firstAnim) {
