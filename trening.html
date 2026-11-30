@@ -1,10 +1,18 @@
-<!-- ==================== ПОЧАТОК ЧАСТИНИ 1 з 10 ==================== -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 10                    ║ -->
+<!-- ║              Шапка, визначення iOS та стилі                  ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Penalty 3D — Тренування влучності</title>
+    <script src="https://telegram.org"></script>
+    <script>
+        window.IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (window.IS_IOS) document.documentElement.classList.add('ios-lite');
+    </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
         body { overflow: hidden; background: #071326; color: #ffffff; touch-action: none; }
@@ -84,6 +92,16 @@
             border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 14px;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
+
+        html.ios-lite .home-btn,
+        html.ios-lite .score-board,
+        html.ios-lite .coins-pill,
+        html.ios-lite .status-banner,
+        html.ios-lite .bottom-hint {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            background: rgba(15, 23, 42, 0.95) !important;
+        }
     </style>
 </head>
 <body>
@@ -121,13 +139,39 @@
             }
         }
     </script>
-<!-- ==================== КІНЕЦЬ ЧАСТИНИ 1 з 10 ==================== -->
-// ==================== ПОЧАТОК ЧАСТИНИ 2 з 10 ====================
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    КІНЕЦЬ ЧАСТИНИ 1 з 10                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 2 з 10                    ║ -->
+<!-- ║        Імпорти, синхронізація монет з Firebase та HUD        ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
         import * as THREE from 'three';
         import { GLTFLoader } from './libs/GLTFLoader.js';
         import { DRACOLoader } from './libs/DRACOLoader.js';
         import { CATALOG } from './shop-catalog.js';
+        import { fbRequest } from './duel-api.js';
+
+        const isIOS = Boolean(window.IS_IOS);
+        const savedGraphics = localStorage.getItem('high_graphics');
+        const highGraphics = savedGraphics !== null ? savedGraphics === 'true' : !isIOS;
+
+        function resolvePlayerId() {
+            const tgObj = window.Telegram && window.Telegram.WebApp;
+            if (tgObj) {
+                tgObj.ready();
+                tgObj.expand();
+            }
+            const u = tgObj && tgObj.initDataUnsafe && tgObj.initDataUnsafe.user;
+            if (u && u.id) {
+                const id = 'tg_' + String(u.id);
+                localStorage.setItem('tg_player_id', id);
+                return id;
+            }
+            return localStorage.getItem('tg_player_id') || '';
+        }
+        const playerId = resolvePlayerId();
 
         if (localStorage.getItem('player_coins') === null) {
             localStorage.setItem('player_coins', '500');
@@ -142,6 +186,26 @@
         const bannerEl = document.getElementById('status-banner');
 
         coinsEl.textContent = `💰 ${coins}`;
+
+        async function syncCoinsToServer(newBalance) {
+            localStorage.setItem('player_coins', String(newBalance));
+            if (!playerId) return;
+            await fbRequest('PATCH', `/players/${playerId}.json`, {
+                coins: newBalance,
+                updatedAt: Date.now()
+            }).catch(() => {});
+        }
+
+        // Підтягуємо актуальний баланс із бази при старті тренування
+        if (playerId) {
+            fbRequest('GET', `/players/${playerId}.json`).then((profile) => {
+                if (profile && typeof profile.coins === 'number') {
+                    coins = Math.max(coins, profile.coins);
+                    coinsEl.textContent = `💰 ${coins}`;
+                    localStorage.setItem('player_coins', String(coins));
+                }
+            }).catch(() => {});
+        }
 
         const training = {
             hits: 0,
@@ -166,12 +230,18 @@
             }
             bestComboEl.textContent = training.bestCombo;
         }
-// ==================== КІНЕЦЬ ЧАСТИНИ 2 з 10 ====================
-// ==================== ПОЧАТОК ЧАСТИНИ 3 з 10 ====================
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 2 з 10                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 3 з 10                    ║ */
+/* ║             Звук арени (полегшений буфер для iOS)            ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         class ArenaAudio {
             constructor() {
                 this.ctx = null;
                 this.enabled = localStorage.getItem('stadium_sound') !== 'off';
+                this.volume = Number(localStorage.getItem('stadium_vol') ?? 70) / 100;
                 this.ambienceStarted = false;
             }
             init() {
@@ -191,7 +261,7 @@
                 if (!this.ctx || this.ambienceStarted) return;
                 this.ambienceStarted = true;
                 const sr = this.ctx.sampleRate;
-                const len = sr * 6;
+                const len = sr * (isIOS ? 2 : 6);
                 const buf = this.ctx.createBuffer(1, len, sr);
                 const data = buf.getChannelData(0);
                 let b0 = 0, b1 = 0, b2 = 0;
@@ -212,7 +282,7 @@
                 filter.frequency.value = 340;
                 filter.Q.value = 0.65;
                 const gain = this.ctx.createGain();
-                gain.gain.value = 0.16;
+                gain.gain.value = 0.16 * this.volume;
                 src.connect(filter);
                 filter.connect(gain);
                 gain.connect(this.ctx.destination);
@@ -228,7 +298,7 @@
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(165, now);
                 osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
-                gain.gain.setValueAtTime(0.95, now);
+                gain.gain.setValueAtTime(0.95 * this.volume, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
                 osc.connect(gain);
                 gain.connect(this.ctx.destination);
@@ -246,7 +316,7 @@
                     const gain = this.ctx.createGain();
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(f, now + idx * 0.06);
-                    gain.gain.setValueAtTime(0.38, now + idx * 0.06);
+                    gain.gain.setValueAtTime(0.38 * this.volume, now + idx * 0.06);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.28);
                     osc.connect(gain);
                     gain.connect(this.ctx.destination);
@@ -264,7 +334,7 @@
                 osc1.type = 'sine';
                 osc1.frequency.setValueAtTime(118, now);
                 osc1.frequency.exponentialRampToValueAtTime(116.2, now + 0.36);
-                gain1.gain.setValueAtTime(0.45, now);
+                gain1.gain.setValueAtTime(0.45 * this.volume, now);
                 gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
                 osc1.connect(gain1);
                 gain1.connect(this.ctx.destination);
@@ -276,7 +346,7 @@
                 this.init();
                 if (!this.ctx) return;
                 const now = this.ctx.currentTime;
-                const dur = isHappy ? 1.8 : 1.1;
+                const dur = isHappy ? 1.5 : 0.95;
                 const sr = this.ctx.sampleRate;
                 const len = Math.floor(sr * dur);
                 const buf = this.ctx.createBuffer(1, len, sr);
@@ -298,7 +368,7 @@
                 formant.frequency.setValueAtTime(isHappy ? 420 : 450, now);
                 formant.frequency.exponentialRampToValueAtTime(isHappy ? 660 : 210, now + dur);
                 const gn = this.ctx.createGain();
-                gn.gain.setValueAtTime(isHappy ? 0.65 : 0.45, now);
+                gn.gain.setValueAtTime((isHappy ? 0.65 : 0.45) * this.volume, now);
                 gn.gain.exponentialRampToValueAtTime(0.001, now + dur);
                 src.connect(formant);
                 formant.connect(gn);
@@ -307,8 +377,13 @@
             }
         }
         const arenaAudio = new ArenaAudio();
-// ==================== КІНЕЦЬ ЧАСТИНИ 3 з 10 ====================
-// ==================== ПОЧАТОК ЧАСТИНИ 4 з 10 ====================
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 3 з 10                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ -->
+/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 10                    ║ -->
+/* ║          Камера, оптимізований рендер, світло та поле        ║ -->
+/* ╚══════════════════════════════════════════════════════════════╝ */
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x071326);
@@ -328,12 +403,10 @@
             const aspect = window.innerWidth / window.innerHeight;
             camera.aspect = aspect;
             if (aspect < 1.0) {
-                // Вертикальний екран телефону: піднімаємо камеру над головою, віддаляємо назад і розширюємо кут
                 camera.fov = 56;
                 attackCamPos.set(-0.55, 2.95, SPOT_Z + 6.55);
                 attackLookAt.set(0, 0.92, GOAL_Z);
             } else {
-                // Горизонтальний екран (ПК / планшет)
                 camera.fov = 48;
                 attackCamPos.set(-0.85, 2.68, SPOT_Z + 5.35);
                 attackLookAt.set(0, 1.05, GOAL_Z);
@@ -344,20 +417,25 @@
         }
         updateCameraFraming();
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        const renderer = new THREE.WebGLRenderer({
+            antialias: !isIOS,
+            powerPreference: 'high-performance'
+        });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
+        renderer.setPixelRatio(isIOS ? 1.25 : Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = !isIOS && highGraphics;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
         container.appendChild(renderer.domElement);
 
-        scene.add(new THREE.AmbientLight(0xdbeafe, 1.1));
+        scene.add(new THREE.AmbientLight(0xdbeafe, isIOS ? 1.35 : 1.1));
         const sunLight = new THREE.DirectionalLight(0xffffff, 2.3);
         sunLight.position.set(10, 18, -8);
-        sunLight.castShadow = true;
-        sunLight.shadow.mapSize.set(2048, 2048);
+        sunLight.castShadow = !isIOS;
+        if (!isIOS) {
+            sunLight.shadow.mapSize.set(1024, 1024);
+        }
         scene.add(sunLight);
 
         const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.15);
@@ -365,10 +443,13 @@
         scene.add(rimLight);
 
         function createPitchTexture() {
+            const size = isIOS ? 512 : 1024;
+            const scale = size / 1024;
             const canvas = document.createElement('canvas');
-            canvas.width = 1024;
-            canvas.height = 1024;
+            canvas.width = size;
+            canvas.height = size;
             const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
 
             const stripeCount = 12;
             const stripeH = 1024 / stripeCount;
@@ -402,7 +483,7 @@
 
             const tex = new THREE.CanvasTexture(canvas);
             tex.colorSpace = THREE.SRGBColorSpace;
-            tex.anisotropy = 8;
+            tex.anisotropy = isIOS ? 1 : 8;
             return tex;
         }
 
@@ -414,7 +495,7 @@
             new THREE.MeshStandardMaterial({ map: createPitchTexture(), roughness: 0.85 })
         );
         pitch.rotation.x = -Math.PI / 2;
-        pitch.receiveShadow = true;
+        pitch.receiveShadow = !isIOS;
         stadiumGroup.add(pitch);
 
         const track = new THREE.Mesh(
@@ -424,12 +505,21 @@
         track.rotation.x = -Math.PI / 2;
         track.position.y = -0.02;
         stadiumGroup.add(track);
-// ==================== КІНЕЦЬ ЧАСТИНИ 4 з 10 ====================
-// ==================== ПОЧАТОК ЧАСТИНИ 5А ====================
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 4 з 10                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 11                    ║ */
+/* ║      Банер, трибуни, сидіння та створення вболівальників     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         function createBannerTexture() {
+            const w = isIOS ? 1024 : 2048;
+            const h = isIOS ? 64 : 128;
             const c = document.createElement('canvas');
-            c.width = 2048; c.height = 128;
+            c.width = w; c.height = h;
             const ctx = c.getContext('2d');
+            if (isIOS) ctx.scale(0.5, 0.5);
+
             const g = ctx.createLinearGradient(0, 0, 2048, 0);
             g.addColorStop(0, '#0284c7'); g.addColorStop(0.5, '#1d4ed8'); g.addColorStop(1, '#0284c7');
             ctx.fillStyle = g; ctx.fillRect(0, 0, 2048, 128);
@@ -452,7 +542,6 @@
         adRight.position.set(24.2, 0.62, 0);
         stadiumGroup.add(adBack, adLeft, adRight);
 
-        // Кольори форми гравця для прапорів та фаєрів
         const eqJId = localStorage.getItem('eq_jerseys') || 'j1';
         const eqJersey = CATALOG.jerseys.find(x => x.id === eqJId) || CATALOG.jerseys.at(0);
         const clubCol1 = new THREE.Color(eqJersey.c1 || '#2563eb');
@@ -474,17 +563,19 @@
             step.position.set(0, rowY - 0.34, -zDist);
             stadiumGroup.add(step);
 
-            for (let x = -stepW * 0.46; x <= stepW * 0.46; x += 0.88) {
-                if (Math.abs((Math.abs(x) % 11) - 5.5) < 0.75) continue;
-                seatPositions.push({ x, y: rowY + 0.12, z: -zDist });
-                if (Math.random() > 0.16) {
-                    fanPositions.push({
-                        x: x + (Math.random() - 0.5) * 0.12,
-                        y: rowY,
-                        z: -zDist + 0.08,
-                        phase: Math.random() * 6.28,
-                        skinHex: skinColors.at(fanPositions.length % skinColors.length)
-                    });
+            if (!isIOS) {
+                for (let x = -stepW * 0.46; x <= stepW * 0.46; x += 0.88) {
+                    if (Math.abs((Math.abs(x) % 11) - 5.5) < 0.75) continue;
+                    seatPositions.push({ x, y: rowY + 0.12, z: -zDist });
+                    if (Math.random() > 0.16) {
+                        fanPositions.push({
+                            x: x + (Math.random() - 0.5) * 0.12,
+                            y: rowY,
+                            z: -zDist + 0.08,
+                            phase: Math.random() * 6.28,
+                            skinHex: skinColors.at(fanPositions.length % skinColors.length)
+                        });
+                    }
                 }
             }
         }
@@ -493,330 +584,341 @@
         backRoof.position.set(0, 8.8, -38.0);
         stadiumGroup.add(backRoof);
 
+        let updateLiveFans = () => {};
+        let triggerStadiumCelebration = () => {};
+        let torsosInst = null, headsInst = null, hairsInst = null, armsInst = null;
         const dummy = new THREE.Object3D();
         const tmpColor = new THREE.Color();
-
-        const seatsInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.48, 0.34, 0.38), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45 }), seatPositions.length);
-        seatPositions.forEach((s, i) => {
-            dummy.position.set(s.x, s.y, s.z);
-            dummy.updateMatrix();
-            seatsInst.setMatrixAt(i, dummy.matrix);
-        });
-        seatsInst.instanceMatrix.needsUpdate = true;
-        stadiumGroup.add(seatsInst);
-
         const fCnt = fanPositions.length;
-        const torsosInst = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.21, 0.34, 6, 10), new THREE.MeshStandardMaterial({ roughness: 0.72 }), fCnt);
-        const headsInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.135, 10, 10), new THREE.MeshStandardMaterial({ roughness: 0.55 }), fCnt);
-        const hairsInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.142, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), new THREE.MeshStandardMaterial({ roughness: 0.85 }), fCnt);
-        const armsInst = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.05, 0.34, 4, 8), new THREE.MeshStandardMaterial({ roughness: 0.55 }), fCnt * 2);
 
-        fanPositions.forEach((f, i) => {
-            dummy.position.set(f.x, f.y + 0.34, f.z);
-            dummy.scale.set(1.15, 1.0, 0.68);
-            dummy.updateMatrix();
-            torsosInst.setMatrixAt(i, dummy.matrix);
-            tmpColor.setHex(jerseyColors.at(i % jerseyColors.length));
-            torsosInst.setColorAt(i, tmpColor);
-
-            dummy.position.set(f.x, f.y + 0.76, f.z);
-            dummy.scale.set(0.95, 1.08, 0.98);
-            dummy.updateMatrix();
-            headsInst.setMatrixAt(i, dummy.matrix);
-            tmpColor.setHex(f.skinHex);
-            headsInst.setColorAt(i, tmpColor);
-
-            dummy.position.set(f.x, f.y + 0.775, f.z);
-            dummy.scale.set(0.98, 1.05, 1.02);
-            dummy.updateMatrix();
-            hairsInst.setMatrixAt(i, dummy.matrix);
-            tmpColor.setHex(hairColors.at(i % hairColors.length));
-            hairsInst.setColorAt(i, tmpColor);
-
-            dummy.scale.set(1, 1, 1);
-            dummy.position.set(f.x - 0.27, f.y + 0.36, f.z);
-            dummy.rotation.set(0, 0, 0.14);
-            dummy.updateMatrix();
-            armsInst.setMatrixAt(i * 2, dummy.matrix);
-            armsInst.setColorAt(i * 2, tmpColor.setHex(f.skinHex));
-
-            dummy.position.set(f.x + 0.27, f.y + 0.36, f.z);
-            dummy.rotation.set(0, 0, -0.14);
-            dummy.updateMatrix();
-            armsInst.setMatrixAt(i * 2 + 1, dummy.matrix);
-            armsInst.setColorAt(i * 2 + 1, tmpColor);
-            dummy.rotation.set(0, 0, 0);
-        });
-        [torsosInst, headsInst, hairsInst, armsInst].forEach(m => {
-            m.instanceMatrix.needsUpdate = true;
-            if (m.instanceColor) m.instanceColor.needsUpdate = true;
-            stadiumGroup.add(m);
-        });
-// ==================== КІНЕЦЬ ЧАСТИНИ 5А ====================
- // ==================== ПОЧАТОК ЧАСТИНИ 5Б-1 ====================
-        // 1. ПРАПОРИ В КОЛЬОРАХ ФОРМИ ГРАВЦЯ (менше штук і коротші держаки)
-        function createClubFlagTexture(c1, c2) {
-            const c = document.createElement('canvas');
-            c.width = 256; c.height = 160;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = c1; ctx.fillRect(0, 0, 256, 80);
-            ctx.fillStyle = c2; ctx.fillRect(0, 80, 256, 80);
-            ctx.fillStyle = 'rgba(255,255,255,0.28)';
-            ctx.beginPath(); ctx.arc(128, 80, 28, 0, Math.PI * 2); ctx.fill();
-            const tex = new THREE.CanvasTexture(c);
-            tex.colorSpace = THREE.SRGBColorSpace;
-            return tex;
-        }
-        const flagTex = createClubFlagTexture(eqJersey.c1 || '#2563eb', eqJersey.c2 || '#facc15');
-        const flagMat = new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.6 });
-        const poleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6, roughness: 0.3 });
-
-        const stadiumFlags = [];
-        const flagFanIndices = new Set();
-        for (let i = 0; i < 8; i++) {
-            const fanIdx = Math.floor(((i + 0.5) / 8) * fanPositions.length);
-            const fan = fanPositions[fanIdx];
-            if (!fan) continue;
-            flagFanIndices.add(fanIdx);
-
-            const flagPivot = new THREE.Group();
-            flagPivot.position.set(fan.x + 0.24, fan.y + 0.55, fan.z + 0.1);
-
-            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.35, 8), poleMat);
-            pole.position.y = 0.65;
-            const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.60, 8, 4), flagMat);
-            cloth.position.set(0.49, 1.02, 0);
-
-            flagPivot.add(pole, cloth);
-            stadiumGroup.add(flagPivot);
-            stadiumFlags.push({ pivot: flagPivot, cloth, phase: Math.random() * 6.28 });
-        }
-
-        // 2. ФАНАТСЬКІ ШАРФИ В КОЛЬОРАХ ФОРМИ ГРАВЦЯ (тримають у піднятих руках)
-        function createClubScarfTexture(c1, c2) {
-            const c = document.createElement('canvas');
-            c.width = 256; c.height = 64;
-            const ctx = c.getContext('2d');
-            const stripes = 8;
-            const w = 256 / stripes;
-            for (let i = 0; i < stripes; i++) {
-                ctx.fillStyle = i % 2 === 0 ? c1 : c2;
-                ctx.fillRect(i * w, 0, w, 64);
-            }
-            const tex = new THREE.CanvasTexture(c);
-            tex.colorSpace = THREE.SRGBColorSpace;
-            return tex;
-        }
-        const scarfTex = createClubScarfTexture(eqJersey.c1 || '#2563eb', eqJersey.c2 || '#facc15');
-        const scarfMat = new THREE.MeshStandardMaterial({ map: scarfTex, roughness: 0.75 });
-        const scarfGeo = new THREE.BoxGeometry(0.74, 0.13, 0.035);
-
-        const scarfFanIndices = [];
-        for (let i = 0; i < fanPositions.length; i++) {
-            if (!flagFanIndices.has(i) && i % 6 === 2) {
-                scarfFanIndices.push(i);
-            }
-        }
-        const scarfFanSet = new Set(scarfFanIndices);
-        const scarfsInst = new THREE.InstancedMesh(scarfGeo, scarfMat, Math.max(1, scarfFanIndices.length));
-        stadiumGroup.add(scarfsInst);
-
-        // 3. СПАЛАХИ ФОТОКАМЕР НА ТРИБУНАХ
-        const cameraFlashes = [];
-        const flashGeo = new THREE.PlaneGeometry(0.42, 0.42);
-        for (let i = 0; i < 24; i++) {
-            const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
-            const m = new THREE.Mesh(flashGeo, mat);
-            stadiumGroup.add(m);
-            cameraFlashes.push({ mesh: m, timer: Math.random() * 4.0, life: 0 });
-        }
-
-        // 4. ФАЄРИ ТА КОЛЬОРОВИЙ ДИМ НА ТРИБУНАХ
-        const flares = [];
-        const smokeParticles = [];
-        const smokeGeo = new THREE.SphereGeometry(0.28, 8, 8);
-        for (let i = 0; i < 8; i++) {
-            const fan = fanPositions[Math.floor(((i + 0.5) / 8) * fanPositions.length)];
-            const flareLight = new THREE.Mesh(
-                new THREE.SphereGeometry(0.16, 10, 10),
-                new THREE.MeshBasicMaterial({ color: 0xffedd5 })
-            );
-            flareLight.position.set(fan ? fan.x : (i - 3.5) * 6, fan ? fan.y + 1.05 : 2.5, fan ? fan.z + 0.25 : -34.5);
-            flareLight.visible = false;
-            stadiumGroup.add(flareLight);
-            flares.push({ mesh: flareLight, activeTimer: 0, spawnAccum: 0, colorHex: i % 2 === 0 ? clubCol1.getHex() : 0xff5722 });
-        }
-
-        let crowdCheerTimer = 0;
-        function triggerStadiumCelebration(big = false) {
-            crowdCheerTimer = big ? 3.2 : 2.0;
-            const count = big ? flares.length : 4;
-            for (let i = 0; i < count; i++) {
-                const fl = flares[(i + Math.floor(Math.random() * flares.length)) % flares.length];
-                fl.activeTimer = big ? 3.8 : 2.4;
-                fl.mesh.visible = true;
-            }
-            cameraFlashes.forEach((cf, idx) => {
-                if (idx % 2 === 0 || big) {
-                    const f = fanPositions[Math.floor(Math.random() * fanPositions.length)];
-                    if (f) cf.mesh.position.set(f.x, f.y + 0.85, f.z + 0.35);
-                    cf.life = 0.22;
-                }
+        if (!isIOS && highGraphics && fCnt > 0) {
+            const seatsInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.48, 0.34, 0.38), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45 }), seatPositions.length);
+            seatPositions.forEach((s, i) => {
+                dummy.position.set(s.x, s.y, s.z);
+                dummy.updateMatrix();
+                seatsInst.setMatrixAt(i, dummy.matrix);
             });
-        }
-// ==================== КІНЕЦЬ ЧАСТИНИ 5Б-1 ====================
-// ==================== ПОЧАТОК ЧАСТИНИ 5Б-2 ====================
-        function updateLiveFans(dt, nowSec) {
-            if (crowdCheerTimer > 0) crowdCheerTimer = Math.max(0, crowdCheerTimer - dt);
-            const cheerBoost = crowdCheerTimer > 0 ? 1.0 : 0.0;
+            seatsInst.instanceMatrix.needsUpdate = true;
+            stadiumGroup.add(seatsInst);
 
-            for (let i = 0; i < fCnt; i++) {
-                const f = fanPositions[i];
-                const hasScarf = scarfFanSet.has(i);
-                const wave = Math.sin(nowSec * (3.2 + cheerBoost * 5.5) + f.phase);
-                const jumpY = cheerBoost > 0 ? Math.abs(wave) * 0.24 : Math.max(0, wave) * 0.04;
+            torsosInst = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.21, 0.34, 6, 10), new THREE.MeshStandardMaterial({ roughness: 0.72 }), fCnt);
+            headsInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.135, 10, 10), new THREE.MeshStandardMaterial({ roughness: 0.55 }), fCnt);
+            hairsInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.142, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), new THREE.MeshStandardMaterial({ roughness: 0.85 }), fCnt);
+            armsInst = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.05, 0.34, 4, 8), new THREE.MeshStandardMaterial({ roughness: 0.55 }), fCnt * 2);
 
-                dummy.position.set(f.x, f.y + 0.34 + jumpY, f.z);
+            fanPositions.forEach((f, i) => {
+                dummy.position.set(f.x, f.y + 0.34, f.z);
                 dummy.scale.set(1.15, 1.0, 0.68);
-                dummy.rotation.set(0, 0, Math.cos(nowSec * 2.5 + f.phase) * 0.06);
                 dummy.updateMatrix();
                 torsosInst.setMatrixAt(i, dummy.matrix);
+                tmpColor.setHex(jerseyColors.at(i % jerseyColors.length));
+                torsosInst.setColorAt(i, tmpColor);
 
-                dummy.position.set(f.x, f.y + 0.76 + jumpY, f.z);
+                dummy.position.set(f.x, f.y + 0.76, f.z);
                 dummy.scale.set(0.95, 1.08, 0.98);
-                dummy.rotation.set(0, 0, 0);
                 dummy.updateMatrix();
                 headsInst.setMatrixAt(i, dummy.matrix);
+                tmpColor.setHex(f.skinHex);
+                headsInst.setColorAt(i, tmpColor);
 
-                dummy.position.set(f.x, f.y + 0.775 + jumpY, f.z);
+                dummy.position.set(f.x, f.y + 0.775, f.z);
                 dummy.scale.set(0.98, 1.05, 1.02);
                 dummy.updateMatrix();
                 hairsInst.setMatrixAt(i, dummy.matrix);
-
-                // Вболівальники з шарфами завжди тримають руки вгорі з розтягнутим шарфом
-                const raiseArms = hasScarf || cheerBoost > 0 || (i % 5 === 0 && wave > 0.5);
-                const armAngle = hasScarf
-                    ? 2.85 + Math.sin(nowSec * 5 + f.phase) * 0.08
-                    : (raiseArms ? 2.65 + Math.sin(nowSec * 10 + f.phase) * 0.22 : 0.16 + wave * 0.12);
-                const armY = f.y + (raiseArms ? 0.68 : 0.36) + jumpY;
+                tmpColor.setHex(hairColors.at(i % hairColors.length));
+                hairsInst.setColorAt(i, tmpColor);
 
                 dummy.scale.set(1, 1, 1);
-                dummy.position.set(f.x - 0.27, armY, f.z);
-                dummy.rotation.set(0, 0, armAngle);
+                dummy.position.set(f.x - 0.27, f.y + 0.36, f.z);
+                dummy.rotation.set(0, 0, 0.14);
                 dummy.updateMatrix();
                 armsInst.setMatrixAt(i * 2, dummy.matrix);
+                armsInst.setColorAt(i * 2, tmpColor.setHex(f.skinHex));
 
-                dummy.position.set(f.x + 0.27, armY, f.z);
-                dummy.rotation.set(0, 0, -armAngle);
+                dummy.position.set(f.x + 0.27, f.y + 0.36, f.z);
+                dummy.rotation.set(0, 0, -0.14);
                 dummy.updateMatrix();
                 armsInst.setMatrixAt(i * 2 + 1, dummy.matrix);
-            }
-            torsosInst.instanceMatrix.needsUpdate = true;
-            headsInst.instanceMatrix.needsUpdate = true;
-            hairsInst.instanceMatrix.needsUpdate = true;
-            armsInst.instanceMatrix.needsUpdate = true;
-
-            // Оновлення позицій шарфів у руках
-            for (let sIdx = 0; sIdx < scarfFanIndices.length; sIdx++) {
-                const f = fanPositions[scarfFanIndices[sIdx]];
-                if (!f) continue;
-                const wave = Math.sin(nowSec * (3.2 + cheerBoost * 5.5) + f.phase);
-                const jumpY = cheerBoost > 0 ? Math.abs(wave) * 0.24 : Math.max(0, wave) * 0.04;
-                dummy.position.set(f.x, f.y + 1.04 + jumpY, f.z + 0.05);
-                dummy.rotation.set(0, 0, Math.sin(nowSec * 4.5 + f.phase) * 0.09);
-                dummy.scale.set(1, 1, 1);
-                dummy.updateMatrix();
-                scarfsInst.setMatrixAt(sIdx, dummy.matrix);
-            }
-            scarfsInst.instanceMatrix.needsUpdate = true;
-
-            // Хвиля прапорів
-            stadiumFlags.forEach((fl) => {
-                const spd = 3.5 + cheerBoost * 4.5;
-                fl.pivot.rotation.z = Math.sin(nowSec * spd + fl.phase) * (0.18 + cheerBoost * 0.22);
-                fl.pivot.rotation.x = Math.cos(nowSec * 2.8 + fl.phase) * 0.12;
-                fl.cloth.rotation.y = Math.sin(nowSec * 6.0 + fl.phase) * 0.25;
+                armsInst.setColorAt(i * 2 + 1, tmpColor);
+                dummy.rotation.set(0, 0, 0);
             });
-
-            // Спалахи фотоапаратів
-            cameraFlashes.forEach((cf) => {
-                if (cf.life > 0) {
-                    cf.life -= dt;
-                    cf.mesh.material.opacity = Math.max(0, cf.life / 0.22);
-                    cf.mesh.scale.setScalar(0.8 + (0.22 - cf.life) * 3.2);
-                } else {
-                    cf.mesh.material.opacity = 0;
-                    cf.timer -= dt * (1 + cheerBoost * 3.5);
-                    if (cf.timer <= 0) {
-                        cf.timer = 1.5 + Math.random() * 4.5;
-                        const f = fanPositions[Math.floor(Math.random() * fanPositions.length)];
-                        if (f) cf.mesh.position.set(f.x, f.y + 0.85, f.z + 0.35);
-                        cf.life = 0.18;
-                    }
-                }
+            [torsosInst, headsInst, hairsInst, armsInst].forEach(m => {
+                m.instanceMatrix.needsUpdate = true;
+                if (m.instanceColor) m.instanceColor.needsUpdate = true;
+                stadiumGroup.add(m);
             });
-
-            // Фаєри та дим
-            flares.forEach((fl) => {
-                if (fl.activeTimer > 0) {
-                    fl.activeTimer -= dt;
-                    fl.mesh.scale.setScalar(0.85 + Math.random() * 0.55);
-                    fl.spawnAccum += dt;
-                    if (fl.spawnAccum >= 0.08) {
-                        fl.spawnAccum = 0;
-                        const smMat = new THREE.MeshBasicMaterial({ color: fl.colorHex, transparent: true, opacity: 0.65, depthWrite: false });
-                        const sm = new THREE.Mesh(smokeGeo, smMat);
-                        sm.position.copy(fl.mesh.position);
-                        sm.position.x += (Math.random() - 0.5) * 0.2;
-                        stadiumGroup.add(sm);
-                        smokeParticles.push({
-                            mesh: sm,
-                            vx: (Math.random() - 0.5) * 0.65,
-                            vy: 1.35 + Math.random() * 0.8,
-                            life: 1.8
-                        });
-                    }
-                    if (fl.activeTimer <= 0) fl.mesh.visible = false;
-                }
-            });
-
-            for (let i = smokeParticles.length - 1; i >= 0; i--) {
-                const sp = smokeParticles[i];
-                sp.life -= dt;
-                sp.mesh.position.x += sp.vx * dt;
-                sp.mesh.position.y += sp.vy * dt;
-                sp.mesh.scale.addScalar(dt * 1.6);
-                sp.mesh.material.opacity = Math.max(0, (sp.life / 1.8) * 0.55);
-                if (sp.life <= 0) {
-                    stadiumGroup.remove(sp.mesh);
-                    sp.mesh.geometry.dispose();
-                    sp.mesh.material.dispose();
-                    smokeParticles.splice(i, 1);
-                }
-            }
         }
-// ==================== КІНЕЦЬ ЧАСТИНИ 5Б-2 ====================
-// ==================== ПОЧАТОК ЧАСТИНИ 6 з 10 ====================
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 5 з 11                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 6 з 12                    ║ */
+/* ║      Прапори, шарфи, спалахи та фаєри на трибунах (не-iOS)   ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        if (!isIOS && highGraphics && fCnt > 0) {
+            function createClubFlagTexture(c1, c2) {
+                const c = document.createElement('canvas');
+                c.width = 256; c.height = 160;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = c1; ctx.fillRect(0, 0, 256, 80);
+                ctx.fillStyle = c2; ctx.fillRect(0, 80, 256, 80);
+                ctx.fillStyle = 'rgba(255,255,255,0.28)';
+                ctx.beginPath(); ctx.arc(128, 80, 28, 0, Math.PI * 2); ctx.fill();
+                const tex = new THREE.CanvasTexture(c);
+                tex.colorSpace = THREE.SRGBColorSpace;
+                return tex;
+            }
+            const flagTex = createClubFlagTexture(eqJersey.c1 || '#2563eb', eqJersey.c2 || '#facc15');
+            const flagMat = new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.6 });
+            const poleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6, roughness: 0.3 });
+
+            const stadiumFlags = [];
+            const flagFanIndices = new Set();
+            for (let i = 0; i < 8; i++) {
+                const fanIdx = Math.floor(((i + 0.5) / 8) * fCnt);
+                const fan = fanPositions[fanIdx];
+                if (!fan) continue;
+                flagFanIndices.add(fanIdx);
+
+                const flagPivot = new THREE.Group();
+                flagPivot.position.set(fan.x + 0.24, fan.y + 0.55, fan.z + 0.1);
+
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.35, 8), poleMat);
+                pole.position.y = 0.65;
+                const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.60, 8, 4), flagMat);
+                cloth.position.set(0.49, 1.02, 0);
+
+                flagPivot.add(pole, cloth);
+                stadiumGroup.add(flagPivot);
+                stadiumFlags.push({ pivot: flagPivot, cloth, phase: Math.random() * 6.28 });
+            }
+
+            function createClubScarfTexture(c1, c2) {
+                const c = document.createElement('canvas');
+                c.width = 256; c.height = 64;
+                const ctx = c.getContext('2d');
+                const stripes = 8;
+                const w = 256 / stripes;
+                for (let i = 0; i < stripes; i++) {
+                    ctx.fillStyle = i % 2 === 0 ? c1 : c2;
+                    ctx.fillRect(i * w, 0, w, 64);
+                }
+                const tex = new THREE.CanvasTexture(c);
+                tex.colorSpace = THREE.SRGBColorSpace;
+                return tex;
+            }
+            const scarfTex = createClubScarfTexture(eqJersey.c1 || '#2563eb', eqJersey.c2 || '#facc15');
+            const scarfMat = new THREE.MeshStandardMaterial({ map: scarfTex, roughness: 0.75 });
+            const scarfGeo = new THREE.BoxGeometry(0.74, 0.13, 0.035);
+
+            const scarfFanIndices = [];
+            for (let i = 0; i < fCnt; i++) {
+                if (!flagFanIndices.has(i) && i % 6 === 2) scarfFanIndices.push(i);
+            }
+            const scarfFanSet = new Set(scarfFanIndices);
+            const scarfsInst = new THREE.InstancedMesh(scarfGeo, scarfMat, Math.max(1, scarfFanIndices.length));
+            stadiumGroup.add(scarfsInst);
+
+            const cameraFlashes = [];
+            const flashGeo = new THREE.PlaneGeometry(0.42, 0.42);
+            for (let i = 0; i < 24; i++) {
+                const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+                const m = new THREE.Mesh(flashGeo, mat);
+                stadiumGroup.add(m);
+                cameraFlashes.push({ mesh: m, timer: Math.random() * 4.0, life: 0 });
+            }
+
+            const flares = [];
+            const smokeParticles = [];
+            const smokeGeo = new THREE.SphereGeometry(0.28, 8, 8);
+            for (let i = 0; i < 8; i++) {
+                const fan = fanPositions[Math.floor(((i + 0.5) / 8) * fCnt)];
+                const flareLight = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.16, 10, 10),
+                    new THREE.MeshBasicMaterial({ color: 0xffedd5 })
+                );
+                flareLight.position.set(fan ? fan.x : (i - 3.5) * 6, fan ? fan.y + 1.05 : 2.5, fan ? fan.z + 0.25 : -34.5);
+                flareLight.visible = false;
+                stadiumGroup.add(flareLight);
+                flares.push({ mesh: flareLight, activeTimer: 0, spawnAccum: 0, colorHex: i % 2 === 0 ? clubCol1.getHex() : 0xff5722 });
+            }
+
+            let crowdCheerTimer = 0;
+            triggerStadiumCelebration = (big = false) => {
+                crowdCheerTimer = big ? 3.2 : 2.0;
+                const count = big ? flares.length : 4;
+                for (let i = 0; i < count; i++) {
+                    const fl = flares[(i + Math.floor(Math.random() * flares.length)) % flares.length];
+                    fl.activeTimer = big ? 3.8 : 2.4;
+                    fl.mesh.visible = true;
+                }
+                cameraFlashes.forEach((cf, idx) => {
+                    if (idx % 2 === 0 || big) {
+                        const f = fanPositions[Math.floor(Math.random() * fCnt)];
+                        if (f) cf.mesh.position.set(f.x, f.y + 0.85, f.z + 0.35);
+                        cf.life = 0.22;
+                    }
+                });
+            };
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 6 з 12                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 12                    ║ */
+/* ║        Анімація живих трибун, шарфів, прапорів та фаєрів     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+            updateLiveFans = (dt, nowSec) => {
+                if (crowdCheerTimer > 0) crowdCheerTimer = Math.max(0, crowdCheerTimer - dt);
+                const cheerBoost = crowdCheerTimer > 0 ? 1.0 : 0.0;
+
+                for (let i = 0; i < fCnt; i++) {
+                    const f = fanPositions[i];
+                    const hasScarf = scarfFanSet.has(i);
+                    const wave = Math.sin(nowSec * (3.2 + cheerBoost * 5.5) + f.phase);
+                    const jumpY = cheerBoost > 0 ? Math.abs(wave) * 0.24 : Math.max(0, wave) * 0.04;
+
+                    dummy.position.set(f.x, f.y + 0.34 + jumpY, f.z);
+                    dummy.scale.set(1.15, 1.0, 0.68);
+                    dummy.rotation.set(0, 0, Math.cos(nowSec * 2.5 + f.phase) * 0.06);
+                    dummy.updateMatrix();
+                    torsosInst.setMatrixAt(i, dummy.matrix);
+
+                    dummy.position.set(f.x, f.y + 0.76 + jumpY, f.z);
+                    dummy.scale.set(0.95, 1.08, 0.98);
+                    dummy.rotation.set(0, 0, 0);
+                    dummy.updateMatrix();
+                    headsInst.setMatrixAt(i, dummy.matrix);
+
+                    dummy.position.set(f.x, f.y + 0.775 + jumpY, f.z);
+                    dummy.scale.set(0.98, 1.05, 1.02);
+                    dummy.updateMatrix();
+                    hairsInst.setMatrixAt(i, dummy.matrix);
+
+                    const raiseArms = hasScarf || cheerBoost > 0 || (i % 5 === 0 && wave > 0.5);
+                    const armAngle = hasScarf
+                        ? 2.85 + Math.sin(nowSec * 5 + f.phase) * 0.08
+                        : (raiseArms ? 2.65 + Math.sin(nowSec * 10 + f.phase) * 0.22 : 0.16 + wave * 0.12);
+                    const armY = f.y + (raiseArms ? 0.68 : 0.36) + jumpY;
+
+                    dummy.scale.set(1, 1, 1);
+                    dummy.position.set(f.x - 0.27, armY, f.z);
+                    dummy.rotation.set(0, 0, armAngle);
+                    dummy.updateMatrix();
+                    armsInst.setMatrixAt(i * 2, dummy.matrix);
+
+                    dummy.position.set(f.x + 0.27, armY, f.z);
+                    dummy.rotation.set(0, 0, -armAngle);
+                    dummy.updateMatrix();
+                    armsInst.setMatrixAt(i * 2 + 1, dummy.matrix);
+                }
+                torsosInst.instanceMatrix.needsUpdate = true;
+                headsInst.instanceMatrix.needsUpdate = true;
+                hairsInst.instanceMatrix.needsUpdate = true;
+                armsInst.instanceMatrix.needsUpdate = true;
+
+                for (let sIdx = 0; sIdx < scarfFanIndices.length; sIdx++) {
+                    const f = fanPositions[scarfFanIndices[sIdx]];
+                    if (!f) continue;
+                    const wave = Math.sin(nowSec * (3.2 + cheerBoost * 5.5) + f.phase);
+                    const jumpY = cheerBoost > 0 ? Math.abs(wave) * 0.24 : Math.max(0, wave) * 0.04;
+                    dummy.position.set(f.x, f.y + 1.04 + jumpY, f.z + 0.05);
+                    dummy.rotation.set(0, 0, Math.sin(nowSec * 4.5 + f.phase) * 0.09);
+                    dummy.scale.set(1, 1, 1);
+                    dummy.updateMatrix();
+                    scarfsInst.setMatrixAt(sIdx, dummy.matrix);
+                }
+                scarfsInst.instanceMatrix.needsUpdate = true;
+
+                stadiumFlags.forEach((fl) => {
+                    const spd = 3.5 + cheerBoost * 4.5;
+                    fl.pivot.rotation.z = Math.sin(nowSec * spd + fl.phase) * (0.18 + cheerBoost * 0.22);
+                    fl.pivot.rotation.x = Math.cos(nowSec * 2.8 + fl.phase) * 0.12;
+                    fl.cloth.rotation.y = Math.sin(nowSec * 6.0 + fl.phase) * 0.25;
+                });
+
+                cameraFlashes.forEach((cf) => {
+                    if (cf.life > 0) {
+                        cf.life -= dt;
+                        cf.mesh.material.opacity = Math.max(0, cf.life / 0.22);
+                        cf.mesh.scale.setScalar(0.8 + (0.22 - cf.life) * 3.2);
+                    } else {
+                        cf.mesh.material.opacity = 0;
+                        cf.timer -= dt * (1 + cheerBoost * 3.5);
+                        if (cf.timer <= 0) {
+                            cf.timer = 1.5 + Math.random() * 4.5;
+                            const f = fanPositions[Math.floor(Math.random() * fCnt)];
+                            if (f) cf.mesh.position.set(f.x, f.y + 0.85, f.z + 0.35);
+                            cf.life = 0.18;
+                        }
+                    }
+                });
+
+                flares.forEach((fl) => {
+                    if (fl.activeTimer > 0) {
+                        fl.activeTimer -= dt;
+                        fl.mesh.scale.setScalar(0.85 + Math.random() * 0.55);
+                        fl.spawnAccum += dt;
+                        if (fl.spawnAccum >= 0.08) {
+                            fl.spawnAccum = 0;
+                            const smMat = new THREE.MeshBasicMaterial({ color: fl.colorHex, transparent: true, opacity: 0.65, depthWrite: false });
+                            const sm = new THREE.Mesh(smokeGeo, smMat);
+                            sm.position.copy(fl.mesh.position);
+                            sm.position.x += (Math.random() - 0.5) * 0.2;
+                            stadiumGroup.add(sm);
+                            smokeParticles.push({
+                                mesh: sm,
+                                vx: (Math.random() - 0.5) * 0.65,
+                                vy: 1.35 + Math.random() * 0.8,
+                                life: 1.8
+                            });
+                        }
+                        if (fl.activeTimer <= 0) fl.mesh.visible = false;
+                    }
+                });
+
+                for (let i = smokeParticles.length - 1; i >= 0; i--) {
+                    const sp = smokeParticles[i];
+                    sp.life -= dt;
+                    sp.mesh.position.x += sp.vx * dt;
+                    sp.mesh.position.y += sp.vy * dt;
+                    sp.mesh.scale.addScalar(dt * 1.6);
+                    sp.mesh.material.opacity = Math.max(0, (sp.life / 1.8) * 0.55);
+                    if (sp.life <= 0) {
+                        stadiumGroup.remove(sp.mesh);
+                        sp.mesh.geometry.dispose();
+                        sp.mesh.material.dispose();
+                        smokeParticles.splice(i, 1);
+                    }
+                }
+            };
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 7 з 12                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 8 з 12                    ║ */
+/* ║                  Ворота, сітка та 3D-мішень                  ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         const goalGroup = new THREE.Group();
         goalGroup.position.set(0, 0, GOAL_Z);
         scene.add(goalGroup);
 
         const postMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.15 });
-        const postGeo = new THREE.CylinderGeometry(0.085, 0.085, GOAL_H, 16);
-        const barGeo = new THREE.CylinderGeometry(0.085, 0.085, GOAL_W + 0.17, 16);
+        const postGeo = new THREE.CylinderGeometry(0.085, 0.085, GOAL_H, isIOS ? 10 : 16);
+        const barGeo = new THREE.CylinderGeometry(0.085, 0.085, GOAL_W + 0.17, isIOS ? 10 : 16);
 
         const leftPost = new THREE.Mesh(postGeo, postMat);
         leftPost.position.set(-GOAL_W / 2, GOAL_H / 2, 0);
-        leftPost.castShadow = true;
+        leftPost.castShadow = !isIOS;
 
         const rightPost = new THREE.Mesh(postGeo, postMat);
         rightPost.position.set(GOAL_W / 2, GOAL_H / 2, 0);
-        rightPost.castShadow = true;
+        rightPost.castShadow = !isIOS;
 
         const crossbar = new THREE.Mesh(barGeo, postMat);
         crossbar.rotation.z = Math.PI / 2;
         crossbar.position.set(0, GOAL_H, 0);
-        crossbar.castShadow = true;
+        crossbar.castShadow = !isIOS;
 
         const netTexCanvas = document.createElement('canvas');
         netTexCanvas.width = 64; netTexCanvas.height = 64;
@@ -830,7 +932,7 @@
         netTex.repeat.set(36, 12);
 
         const netPlaneMat = new THREE.MeshBasicMaterial({ map: netTex, transparent: true, side: THREE.DoubleSide, depthWrite: false });
-        const backNetGeo = new THREE.PlaneGeometry(GOAL_W, GOAL_H, 24, 10);
+        const backNetGeo = new THREE.PlaneGeometry(GOAL_W, GOAL_H, isIOS ? 14 : 24, isIOS ? 6 : 10);
         const backNetBase = backNetGeo.attributes.position.array.slice();
         const backNet = new THREE.Mesh(backNetGeo, netPlaneMat);
         backNet.position.set(0, GOAL_H / 2, -GOAL_D);
@@ -857,19 +959,19 @@
 
         const TARGET_RADIUS = 0.54;
         const outerRing = new THREE.Mesh(
-            new THREE.RingGeometry(0.36, TARGET_RADIUS, 36),
+            new THREE.RingGeometry(0.36, TARGET_RADIUS, 32),
             new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide })
         );
         const midRing = new THREE.Mesh(
-            new THREE.RingGeometry(0.18, 0.36, 36),
+            new THREE.RingGeometry(0.18, 0.36, 32),
             new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
         );
         const bullseyeCircle = new THREE.Mesh(
-            new THREE.CircleGeometry(0.18, 32),
+            new THREE.CircleGeometry(0.18, 28),
             new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
         );
         const targetGlow = new THREE.Mesh(
-            new THREE.RingGeometry(TARGET_RADIUS, TARGET_RADIUS + 0.08, 36),
+            new THREE.RingGeometry(TARGET_RADIUS, TARGET_RADIUS + 0.08, 32),
             new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
         );
         targetGroup.add(outerRing, midRing, bullseyeCircle, targetGlow);
@@ -887,13 +989,13 @@
 
         function spawnNewTarget() {
             const zones = [
-                { x: -2.85, y: 1.85 }, // ліва 9-ка
-                { x: 2.85, y: 1.85 },  // права 9-ка
-                { x: -2.85, y: 0.58 }, // лівий низ
-                { x: 2.85, y: 0.58 },  // правий низ
-                { x: 0.0, y: 1.88 },   // верх центр
-                { x: -1.45, y: 1.25 }, // лівий центр
-                { x: 1.45, y: 1.25 }   // правий центр
+                { x: -2.85, y: 1.85 },
+                { x: 2.85, y: 1.85 },
+                { x: -2.85, y: 0.58 },
+                { x: 2.85, y: 0.58 },
+                { x: 0.0, y: 1.88 },
+                { x: -1.45, y: 1.25 },
+                { x: 1.45, y: 1.25 }
             ];
             let next = zones[Math.floor(Math.random() * zones.length)];
             if (Math.hypot(next.x - targetState.baseX, next.y - targetState.baseY) < 0.8) {
@@ -906,7 +1008,6 @@
             targetState.y = next.y;
             targetState.movePhase = Math.random() * Math.PI * 2;
 
-            // Починаючи з серії 3 мішень починає рухатися
             targetState.moving = training.combo >= 3;
             targetState.moveSpeed = targetState.moving ? Math.min(2.6, 1.1 + training.combo * 0.15) : 0;
 
@@ -914,8 +1015,13 @@
             targetGroup.scale.setScalar(1.0);
         }
         spawnNewTarget();
-// ==================== КІНЕЦЬ ЧАСТИНИ 6 з 10 ====================
-// ==================== ПОЧАТОК ЧАСТИНИ 7 з 10 ====================
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 8 з 12                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 9 з 12                    ║ */
+/* ║        М'яч, оптимізовані текстури форми та нападник         ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         function createBallTexture(c1, c2) {
             const c = document.createElement('canvas');
             c.width = 256; c.height = 128;
@@ -933,9 +1039,12 @@
         }
 
         function createJerseyTexture(jersey) {
+            const size = isIOS ? 256 : 512;
             const c = document.createElement('canvas');
-            c.width = 512; c.height = 512;
+            c.width = size; c.height = size;
             const ctx = c.getContext('2d');
+            if (isIOS) ctx.scale(0.5, 0.5);
+
             ctx.fillStyle = jersey.c1; ctx.fillRect(0, 0, 512, 512);
             ctx.fillStyle = jersey.c2;
             if (jersey.pattern === 'stripes') { for (let x = 0; x < 512; x += 44) ctx.fillRect(x, 0, 22, 512); }
@@ -971,11 +1080,11 @@
 
         const BALL_R = 0.115;
         const ballMesh = new THREE.Mesh(
-            new THREE.SphereGeometry(BALL_R, 28, 28),
+            new THREE.SphereGeometry(BALL_R, isIOS ? 20 : 28, isIOS ? 20 : 28),
             new THREE.MeshStandardMaterial({ map: createBallTexture(ballItem.c1, ballItem.c2), roughness: 0.35 })
         );
         ballMesh.position.set(0, BALL_R, SPOT_Z);
-        ballMesh.castShadow = true;
+        ballMesh.castShadow = !isIOS;
         scene.add(ballMesh);
 
         const ballShadow = new THREE.Mesh(
@@ -1037,7 +1146,7 @@
                     if (n.includes('spine2') || (!spineBone && n.includes('spine1'))) spineBone = child;
                 }
                 if (!child.isMesh || !child.material) return;
-                child.castShadow = true;
+                child.castShadow = !isIOS;
                 const name = (child.name || '').toLowerCase();
                 if (name.includes('shirt') || name.includes('top') || name.includes('jersey') || name.includes('torso')) {
                     child.material = strikerShirtMat;
@@ -1069,8 +1178,13 @@
             setupStrikerModel(gltf);
             hideLoader();
         }, undefined, () => hideLoader());
-// ==================== КІНЕЦЬ ЧАСТИНИ 7 з 10 ====================
-// ==================== ПОЧАТОК ЧАСТИНИ 8 з 10 ====================
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 9 з 12                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 10 з 12                    ║ */
+/* ║         Логіка удару, свайпу та деформації сітки воріт       ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         let shotState = 'ready';
         let stateTimer = 0;
         let shotProgress = 0;
@@ -1204,8 +1318,13 @@
             const curve = THREE.MathUtils.clamp(-dx / window.innerWidth, -1, 1) * 0.26;
             startShotRunup(tx, ty, curve, power);
         });
-// ==================== КІНЕЦЬ ЧАСТИНИ 8 з 10 ====================
-// ==================== ПОЧАТОК ЧАСТИНИ 9 з 10 ====================
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 10 з 12                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 11 з 12                    ║ */
+/* ║      Оцінка влучання в мішень та збереження монет у базу     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         const hitFlashMesh = new THREE.Mesh(
             new THREE.RingGeometry(0.12, 0.58, 32),
             new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0, side: THREE.DoubleSide })
@@ -1303,7 +1422,7 @@
                 training.points += (isBullseye ? 100 : 50) * Math.max(1, training.combo);
                 coins += totalReward;
                 coinsEl.textContent = `💰 ${coins}`;
-                localStorage.setItem('player_coins', String(coins));
+                syncCoinsToServer(coins);
                 updateTrainingHUD();
 
                 targetState.hitFlash = 1.0;
@@ -1327,8 +1446,13 @@
             shotState = 'to_net';
             setTimeout(resetForNextShot, 1750);
         }
-// ==================== КІНЕЦЬ ЧАСТИНИ 9 з 10 ====================
-// ==================== ПОЧАТОК ЧАСТИНИ 10 з 10 ====================
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 11 з 12                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 12 з 12                    ║ */
+/* ║   Анімація нападника, мішені, цикл рендеру та кінець файлу   ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         function drawSwipeGuide() {
             if (!swipeStart || !swipeCurr) return;
             aimCtx.clearRect(0, 0, aimCanvas.width, aimCanvas.height);
@@ -1425,6 +1549,8 @@
         let lastTime = performance.now();
         function animate(now) {
             requestAnimationFrame(animate);
+            if (document.hidden) return;
+
             const dt = Math.min(0.05, (now - lastTime) * 0.001);
             lastTime = now;
 
@@ -1512,4 +1638,6 @@
     </script>
 </body>
 </html>
-<!-- ==================== КІНЕЦЬ ЧАСТИНИ 10 з 10 ==================== -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    КІНЕЦЬ ЧАСТИНИ 12 з 12                    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
