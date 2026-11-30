@@ -1215,13 +1215,13 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 9 з 15                    ║ */
-/* ║     М'яч, камера та безпечна обробка текстур рукавиць        ║ */
+/* ║     М'яч (-23%), камера та безпечна обробка рукавиць         ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const ballMesh = new THREE.Mesh(
-            new THREE.SphereGeometry(0.095, isIOS ? 18 : 24, isIOS ? 18 : 24),
+            new THREE.SphereGeometry(0.073, isIOS ? 18 : 24, isIOS ? 18 : 24),
             new THREE.MeshStandardMaterial({ roughness: 0.4 })
         );
-        ballMesh.position.set(0.24, 0.095, 0.18);
+        ballMesh.position.set(0.22, 0.073, 0.16);
         ballMesh.castShadow = !isIOS;
         scene.add(ballMesh);
 
@@ -1552,7 +1552,7 @@
 
         ballMesh.material.map = createBallTexture(ballItem.c1, ballItem.c2);
         ballMesh.material.needsUpdate = true;
-        ballMesh.position.set(0.34, 0.103, 0.24);
+        ballMesh.position.set(0.22, 0.073, 0.16);
         ballMesh.visible = true;
 
         loader.load('player.glb', (gltf) => {
