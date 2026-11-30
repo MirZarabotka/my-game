@@ -441,7 +441,7 @@
                 crowdNoise.start();
 
                 const chantNotes = [261.63, 293.66, 329.63, 293.66, 329.63, 392.00];
-                const detunes = isIOS ? : [-4, 0, 5];
+                const detunes = isIOS ? [0] : [-4, 0, 5];
                 let step = 0;
 
                 this.chantTimer = setInterval(() => {
