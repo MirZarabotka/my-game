@@ -307,7 +307,7 @@
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 15                    ║ -->
-<!-- ║         HTML-розмітка екрану з підтримкою 5 мов              ║ -->
+<!-- ║   HTML-розмітка екрану з миттєвим перекладом при поверненні  ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <body>
 
@@ -400,37 +400,83 @@
     </script>
 
     <script type="module">
-        import { applyTranslations, t } from './lang.js';
+        import { TRANSLATIONS, getLang, applyTranslations, t } from './lang.js';
+
+        let isApplyingLeague = false;
+
+        function findLeagueIndex(rawText) {
+            const clean = rawText.replace(/[’'`]/g, "'").trim().toLowerCase();
+            if (!clean) return -1;
+
+            for (const langCode of Object.keys(TRANSLATIONS)) {
+                const list = TRANSLATIONS[langCode].leagues;
+                if (!Array.isArray(list)) continue;
+                const idx = list.findIndex(item => item.replace(/[’'`]/g, "'").toLowerCase() === clean);
+                if (idx !== -1) return idx;
+            }
+            return -1;
+        }
 
         function translateHomeDynamicParts() {
-            applyTranslations();
+            if (isApplyingLeague) return;
+            isApplyingLeague = true;
 
-            // Переклад поточної ліги та слова "перемог" у верхній картці
-            const leagueList = t('leagues');
-            const winsWord = t('wins_word');
-            const nameEl = document.getElementById('hud-league-name');
-            const subEl = document.getElementById('hud-league-sub');
+            try {
+                applyTranslations();
 
-            if (nameEl && Array.isArray(leagueList)) {
-                const ukLeagues = [
-                    'Дворовий футболіст', 'Аматорська ліга', 'Міський чемпіонат',
-                    'Друга ліга', 'Перша ліга', 'Прем’єр-ліга', 'Ліга Чемпіонів', 'Легенда світу'
-                ];
-                const idx = ukLeagues.indexOf(nameEl.textContent.trim());
-                if (idx !== -1 && leagueList[idx]) {
-                    nameEl.textContent = leagueList[idx];
+                const curLang = getLang();
+                const isArabic = curLang === 'ar';
+                const leagueList = t('leagues');
+                const winsWord = t('wins_word');
+
+                const nameEl = document.getElementById('hud-league-name');
+                const subEl = document.getElementById('hud-league-sub');
+
+                if (nameEl && Array.isArray(leagueList)) {
+                    const idx = findLeagueIndex(nameEl.textContent);
+                    if (idx !== -1 && leagueList[idx] && nameEl.textContent !== leagueList[idx]) {
+                        nameEl.textContent = leagueList[idx];
+                    }
+                    nameEl.dir = isArabic ? 'rtl' : 'ltr';
                 }
-            }
 
-            if (subEl && subEl.textContent.includes('перемог')) {
-                subEl.textContent = subEl.textContent.replace('перемог', winsWord);
+                if (subEl) {
+                    const allWinsWords = Object.values(TRANSLATIONS)
+                        .map(tr => tr.wins_word)
+                        .filter(Boolean);
+                    let txt = subEl.textContent;
+                    for (const w of allWinsWords) {
+                        if (w !== winsWord && txt.includes(w)) {
+                            txt = txt.replace(w, winsWord);
+                        }
+                    }
+                    if (subEl.textContent !== txt) {
+                        subEl.textContent = txt;
+                    }
+                    subEl.dir = isArabic ? 'rtl' : 'ltr';
+                }
+            } finally {
+                isApplyingLeague = false;
             }
         }
 
         translateHomeDynamicParts();
-        // Повторюємо після того, як основний скрипт підтягне прогрес гравця з Firebase
-        setTimeout(translateHomeDynamicParts, 800);
-        setTimeout(translateHomeDynamicParts, 2200);
+
+        // Спостерігаємо за зміною ліги основним скриптом і миттєво перекладаємо
+        const nameEl = document.getElementById('hud-league-name');
+        const subEl = document.getElementById('hud-league-sub');
+        const observer = new MutationObserver(() => translateHomeDynamicParts());
+        if (nameEl) observer.observe(nameEl, { childList: true, characterData: true, subtree: true });
+        if (subEl) observer.observe(subEl, { childList: true, characterData: true, subtree: true });
+
+        // Спрацьовує миттєво при натисканні "Назад" з налаштувань (навіть із кешу iPhone)
+        window.addEventListener('pageshow', () => translateHomeDynamicParts());
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) translateHomeDynamicParts();
+        });
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'app_lang') translateHomeDynamicParts();
+        });
     </script>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    КІНЕЦЬ ЧАСТИНИ 3 з 15                     ║ -->
