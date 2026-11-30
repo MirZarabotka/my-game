@@ -1,6 +1,6 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 7                     ║ -->
-<!-- ║         Чат Арени: HTML-шапка та стилі повідомлень           ║ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 9                     ║ -->
+<!-- ║     Чат Арени: HTML-шапка, стилі хедера, чату та аватарів    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
@@ -9,6 +9,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Penalty 3D — Чат Арени</title>
     <script src="https://telegram.org"></script>
+    <script>
+        window.IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (window.IS_IOS) document.documentElement.classList.add('ios-lite');
+    </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
         body {
@@ -75,6 +79,33 @@
             cursor: pointer;
             min-width: 0;
             flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .msg-ava {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(56, 189, 248, 0.55);
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #fff;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .msg-ava img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .msg-author-info {
+            min-width: 0;
+            flex: 1;
         }
         .msg-name-row {
             display: flex;
@@ -83,9 +114,16 @@
             gap: 6px;
         }
         .msg-author-name {
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             font-weight: 900;
             color: #ffffff;
+            display: inline-block;
+        }
+        .nick-gradient-text {
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            color: transparent !important;
         }
         .role-badge {
             font-size: 0.64rem;
@@ -119,7 +157,13 @@
             color: #64748b;
             white-space: nowrap;
         }
-
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 9                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 9                     ║ -->
+<!-- ║    Стилі цитат, реакцій, панелі введення та модалок профілю  ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
         .reply-quote {
             background: rgba(30, 41, 59, 0.85);
             border-left: 3px solid #38bdf8;
@@ -193,13 +237,7 @@
         }
         .act-mini-btn.del { border-color: rgba(239, 68, 68, 0.45); color: #f87171; }
         .act-mini-btn.mute { border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 7                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 7                     ║ */
-/* ║       Стилі панелі введення та модальних вікон профілю       ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+
         .composer-wrap {
             flex-shrink: 0;
             background: rgba(15, 23, 42, 0.96);
@@ -268,6 +306,11 @@
             padding: 16px; z-index: 100;
         }
         .modal-backdrop.open { display: flex; }
+        html.ios-lite .modal-backdrop {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            background: rgba(4, 11, 23, 0.95) !important;
+        }
 
         .profile-card {
             width: 100%; max-width: 400px;
@@ -287,7 +330,7 @@
             font-size: 1.1rem; font-weight: 900; cursor: pointer;
         }
         .profile-header { text-align: center; padding: 0 24px; }
-        .profile-header h2 { font-size: 1.15rem; font-weight: 900; color: #ffffff; }
+        .profile-header h2 { font-size: 1.15rem; font-weight: 900; color: #ffffff; display: inline-block; }
         .profile-header span { font-size: 0.78rem; color: #38bdf8; font-weight: 700; display: block; margin-top: 2px; }
 
         .viewer-wrap {
@@ -333,17 +376,17 @@
     </style>
 </head>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 7                     ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 9                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 9                     ║ -->
 <!-- ║        HTML-розмітка чату, модалок 3D-профілю та бану        ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <body>
     <div class="header">
-        <a href="index.html" class="back-btn">🏠 Меню</a>
+        <a href="index.html" class="back-btn" id="btn-menu">🏠 Меню</a>
         <div class="title-box">
-            <h1>💬 Чат Арени</h1>
+            <h1 id="chat-title">💬 Чат Арени</h1>
             <p id="chat-online-sub">Спілкування та виклики на дуель</p>
         </div>
         <button class="back-btn" id="refresh-chat-btn">🔄</button>
@@ -387,30 +430,30 @@
             <div class="stats-grid">
                 <div class="stat-box">
                     <div class="stat-val green" id="modal-wins">0</div>
-                    <div class="stat-lbl">Перемог</div>
+                    <div class="stat-lbl" id="lbl-m-wins">Перемог</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-val gold" id="modal-coins">💰 0</div>
-                    <div class="stat-lbl">Монети</div>
+                    <div class="stat-lbl" id="lbl-m-coins">Монети</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-val" id="modal-joined">—</div>
-                    <div class="stat-lbl">Почав грати</div>
+                    <div class="stat-lbl" id="lbl-m-joined">Почав грати</div>
                 </div>
             </div>
 
             <div class="stats-grid" style="margin-top:8px;">
                 <div class="stat-box">
                     <div class="stat-val" id="modal-duels-total" style="color:#38bdf8;">0</div>
-                    <div class="stat-lbl">⚔️ Дуелей</div>
+                    <div class="stat-lbl" id="lbl-m-duels">⚔️ Дуелей</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-val" id="modal-duels-avg" style="color:#a855f7;">0.0</div>
-                    <div class="stat-lbl">🎯 Середній бал</div>
+                    <div class="stat-lbl" id="lbl-m-avg">🎯 Середній бал</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-val green" id="modal-duels-wr">0%</div>
-                    <div class="stat-lbl">🏅 Перемог у дуелях</div>
+                    <div class="stat-lbl" id="lbl-m-wr">🏅 Перемог у дуелях</div>
                 </div>
             </div>
 
@@ -418,7 +461,7 @@
                 <button class="full-btn btn-duel" id="open-bet-btn">⚔️ ВИКЛИКАТИ НА ДУЕЛЬ</button>
                 <div class="bet-selector" id="bet-selector">
                     <div style="font-size:0.84rem; font-weight:800; color:#fbbf24;">
-                        Внесок: <span id="bet-amount-lbl">100</span> 💰 (Банк: <span id="bet-bank-lbl">200</span> 💰)
+                        <span id="lbl-bet-word">Внесок:</span> <span id="bet-amount-lbl">100</span> 💰 (<span id="lbl-bank-word">Банк:</span> <span id="bet-bank-lbl">200</span> 💰)
                     </div>
                     <input type="range" class="bet-slider" id="bet-slider" min="100" max="1000" step="50" value="100">
                     <div style="display:flex; gap:8px;">
@@ -466,11 +509,11 @@
         }
     </script>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 3 з 9                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 4 з 7                     ║ -->
-<!-- ║       Авторизація, ліги, ролі модераторів та 3D-в'ювер       ║ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 4 з 9                     ║ -->
+<!-- ║        Словник 5 мов та стилі кольорів/градієнтів ніків      ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
         import * as THREE from 'three';
@@ -478,10 +521,200 @@
         import { DRACOLoader } from './libs/DRACOLoader.js';
         import { CATALOG } from './shop-catalog.js';
         import { fbRequest, createDuelChallenge } from './duel-api.js';
+        import { getLang } from './lang.js';
 
+        const isIOS = Boolean(window.IS_IOS);
         const FOUNDER_USERNAME = 'androgame11';
         const QUICK_REACTIONS = ['⚽', '🔥', '👏', '😂', '🏆'];
 
+        const CHAT_TEXTS = {
+            uk: {
+                menu: '🏠 Меню',
+                title: '💬 Чат Арени',
+                sub: 'Спілкування та виклики на дуель',
+                empty: '💬 Поки що повідомлень немає. Напиши першим!',
+                placeholder: 'Напиши повідомлення в чат...',
+                reply: '↩️ Відповісти',
+                replyTo: 'Відповідь для',
+                founder: '👑 Засновник',
+                moder: '🛡️ Модер',
+                wins: 'Перемог',
+                coins: 'Монети',
+                joined: 'Почав грати',
+                duels: '⚔️ Дуелей',
+                avg: '🎯 Середній бал',
+                wr: '🏅 Перемог у дуелях',
+                challenge: '⚔️ ВИКЛИКАТИ НА ДУЕЛЬ',
+                bet: 'Внесок:',
+                bank: 'Банк:',
+                confirm: '✅ Підтвердити',
+                cancel: '✕ Відміна',
+                delConfirm: 'Видалити це повідомлення?'
+            },
+            en: {
+                menu: '🏠 Menu',
+                title: '💬 Arena Chat',
+                sub: 'Chat & duel challenges',
+                empty: '💬 No messages yet. Be the first to write!',
+                placeholder: 'Write a message to chat...',
+                reply: '↩️ Reply',
+                replyTo: 'Reply to',
+                founder: '👑 Founder',
+                moder: '🛡️ Mod',
+                wins: 'Wins',
+                coins: 'Coins',
+                joined: 'Joined',
+                duels: '⚔️ Duels',
+                avg: '🎯 Avg Score',
+                wr: '🏅 Duel Win Rate',
+                challenge: '⚔️ CHALLENGE TO DUEL',
+                bet: 'Stake:',
+                bank: 'Pot:',
+                confirm: '✅ Confirm',
+                cancel: '✕ Cancel',
+                delConfirm: 'Delete this message?'
+            },
+            es: {
+                menu: '🏠 Menú',
+                title: '💬 Chat de Arena',
+                sub: 'Charla y retos de duelo',
+                empty: '💬 Aún no hay mensajes. ¡Sé el primero!',
+                placeholder: 'Escribe un mensaje en el chat...',
+                reply: '↩️ Responder',
+                replyTo: 'Respuesta a',
+                founder: '👑 Fundador',
+                moder: '🛡️ Mod',
+                wins: 'Victorias',
+                coins: 'Monedas',
+                joined: 'Se unió',
+                duels: '⚔️ Duelos',
+                avg: '🎯 Media pts',
+                wr: '🏅 % Victorias',
+                challenge: '⚔️ RETAR A DUELO',
+                bet: 'Apuesta:',
+                bank: 'Bote:',
+                confirm: '✅ Confirmar',
+                cancel: '✕ Cancelar',
+                delConfirm: '¿Eliminar este mensaje?'
+            },
+            ar: {
+                menu: '🏠 القائمة',
+                title: '💬 دردشة الساحة',
+                sub: 'الدردشة وتحديات المبارزة',
+                empty: '💬 لا توجد رسائل بعد. كن أول من يكتب!',
+                placeholder: 'اكتب رسالة في الدردشة...',
+                reply: '↩️ رد',
+                replyTo: 'رد على',
+                founder: '👑 المؤسس',
+                moder: '🛡️ مشرف',
+                wins: 'انتصارات',
+                coins: 'عملات',
+                joined: 'انضم',
+                duels: '⚔️ مبارزات',
+                avg: '🎯 متوسط النقاط',
+                wr: '🏅 نسبة الفوز',
+                challenge: '⚔️ تحدي في مبارزة',
+                bet: 'الرهان:',
+                bank: 'الجائزة:',
+                confirm: '✅ تأكيد',
+                cancel: '✕ إلغاء',
+                delConfirm: 'هل تريد حذف هذه الرسالة؟'
+            },
+            ru: {
+                menu: '🏠 Меню',
+                title: '💬 Чат Арены',
+                sub: 'Общение и вызовы на дуэль',
+                empty: '💬 Пока сообщений нет. Напиши первым!',
+                placeholder: 'Напиши сообщение в чат...',
+                reply: '↩️ Ответить',
+                replyTo: 'Ответ для',
+                founder: '👑 Основатель',
+                moder: '🛡️ Модер',
+                wins: 'Побед',
+                coins: 'Монеты',
+                joined: 'Начал играть',
+                duels: '⚔️ Дуэлей',
+                avg: '🎯 Средний балл',
+                wr: '🏅 Побед в дуэлях',
+                challenge: '⚔️ ВЫЗВАТЬ НА ДУЭЛЬ',
+                bet: 'Взнос:',
+                bank: 'Банк:',
+                confirm: '✅ Подтвердить',
+                cancel: '✕ Отмена',
+                delConfirm: 'Удалить это сообщение?'
+            }
+        };
+
+        const curLang = getLang();
+        const CT = CHAT_TEXTS[curLang] || CHAT_TEXTS.uk;
+
+        document.getElementById('btn-menu').textContent = CT.menu;
+        document.getElementById('chat-title').textContent = CT.title;
+        document.getElementById('chat-online-sub').textContent = CT.sub;
+        document.getElementById('chat-input').placeholder = CT.placeholder;
+        document.getElementById('lbl-m-wins').textContent = CT.wins;
+        document.getElementById('lbl-m-coins').textContent = CT.coins;
+        document.getElementById('lbl-m-joined').textContent = CT.joined;
+        document.getElementById('lbl-m-duels').textContent = CT.duels;
+        document.getElementById('lbl-m-avg').textContent = CT.avg;
+        document.getElementById('lbl-m-wr').textContent = CT.wr;
+        document.getElementById('open-bet-btn').textContent = CT.challenge;
+        document.getElementById('lbl-bet-word').textContent = CT.bet;
+        document.getElementById('lbl-bank-word').textContent = CT.bank;
+        document.getElementById('confirm-duel-btn').textContent = CT.confirm;
+        document.getElementById('cancel-duel-btn').textContent = CT.cancel;
+
+        const NICK_STYLES_MAP = {
+            c_white: '#ffffff',
+            c_sky: '#38bdf8',
+            c_green: '#4ade80',
+            c_yellow: '#facc15',
+            c_orange: '#fb923c',
+            c_red: '#f87171',
+            c_pink: '#f472b6',
+            c_purple: '#c084fc',
+            c_cyan: '#22d3ee',
+            g_gold: 'linear-gradient(90deg, #fde047, #f59e0b, #fef08a)',
+            g_cyber: 'linear-gradient(90deg, #38bdf8, #e879f9)',
+            g_fire: 'linear-gradient(90deg, #ef4444, #f97316, #facc15)',
+            g_toxic: 'linear-gradient(90deg, #4ade80, #22d3ee)',
+            g_royal: 'linear-gradient(90deg, #818cf8, #c084fc, #f472b6)',
+            g_ice: 'linear-gradient(90deg, #e0f2fe, #38bdf8, #0284c7)',
+            g_sunset: 'linear-gradient(90deg, #fb7185, #fdba74, #fef08a)',
+            g_emerald: 'linear-gradient(90deg, #10b981, #a3e635, #4ade80)',
+            g_ocean: 'linear-gradient(90deg, #2563eb, #06b6d4, #67e8f9)',
+            g_magma: 'linear-gradient(90deg, #dc2626, #f43f5e, #fb923c)',
+            g_amethyst: 'linear-gradient(90deg, #7c3aed, #d946ef, #f0abfc)',
+            g_platinum: 'linear-gradient(90deg, #94a3b8, #f8fafc, #38bdf8)'
+        };
+
+        function cleanDisplayName(rawName) {
+            const s = String(rawName || 'Гравець').trim();
+            const withoutParens = s.replace(/\s*\(@[^)]+\)/g, '').trim();
+            return withoutParens || 'Гравець';
+        }
+
+        function applyNickStyle(el, styleId) {
+            if (!el) return;
+            const sid = styleId || 'c_white';
+            const val = NICK_STYLES_MAP[sid] || '#ffffff';
+            if (sid.startsWith('g_')) {
+                el.classList.add('nick-gradient-text');
+                el.style.backgroundImage = val;
+                el.style.color = 'transparent';
+            } else {
+                el.classList.remove('nick-gradient-text');
+                el.style.backgroundImage = 'none';
+                el.style.color = val;
+            }
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 9                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 9                     ║ */
+/* ║        Ліги, авторизація гравця та ініціалізація 3D-сцени    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         const LEAGUES = [
             { id: 1, name: 'Дворовий футболіст', icon: '👟', minWins: 0, color: '#94a3b8' },
             { id: 2, name: 'Районний футбол', icon: '🏘️', minWins: 10, color: '#38bdf8' },
@@ -520,30 +753,36 @@
             }
 
             let id = localStorage.getItem('tg_player_id') || '';
-            let name = localStorage.getItem('tg_player_name') || '';
+            let customNick = localStorage.getItem('player_nick') || '';
+            let savedName = localStorage.getItem('tg_player_name') || '';
             let username = (localStorage.getItem('tg_username') || '').toLowerCase().replace(/^@/, '');
 
             if (u && u.id) {
                 id = 'tg_' + String(u.id);
                 const parts = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
-                const login = u.username ? `@${u.username}` : '';
-                name = parts ? (login ? `${parts} (${login})` : parts) : (login || `Гравець #${u.id}`);
                 username = (u.username || '').toLowerCase();
                 localStorage.setItem('tg_player_id', id);
-                localStorage.setItem('tg_player_name', name);
                 if (username) localStorage.setItem('tg_username', username);
+                if (!savedName && parts) {
+                    savedName = parts;
+                    localStorage.setItem('tg_player_name', parts);
+                }
             } else if (!id) {
                 id = 'web_' + Math.floor(100000 + Math.random() * 900000);
-                name = `Гравець #${id.slice(-4)}`;
+                savedName = `Гравець #${id.slice(-4)}`;
                 localStorage.setItem('tg_player_id', id);
-                localStorage.setItem('tg_player_name', name);
+                localStorage.setItem('tg_player_name', savedName);
             }
 
-            const isFounder = username === FOUNDER_USERNAME || name.toLowerCase().includes('@' + FOUNDER_USERNAME) || localStorage.getItem('is_admin_androgame11') === 'true';
+            const displayNick = cleanDisplayName(customNick || savedName || 'Гравець');
+            const isFounder = username === FOUNDER_USERNAME || savedName.toLowerCase().includes('@' + FOUNDER_USERNAME) || localStorage.getItem('is_admin_androgame11') === 'true';
+
             return {
                 id,
-                name,
+                name: displayNick,
                 username,
+                avatar: localStorage.getItem('player_avatar') || localStorage.getItem('tg_photo_url') || '⚽',
+                nickStyleId: localStorage.getItem('nick_style_id') || 'c_white',
                 isFounder,
                 coins: Number(localStorage.getItem('player_coins') || 500),
                 wins: Number(localStorage.getItem('matches_won') || 0)
@@ -555,6 +794,7 @@
         let moderatorsMap = {};
         let bansMap = {};
         let messagesMap = {};
+        let duelsMap = {};
         let replyTarget = null;
         let banTargetPlayer = null;
 
@@ -563,12 +803,12 @@
         const canvas3d = document.getElementById('player-3d-canvas');
         const scene3d = new THREE.Scene();
         const camera3d = new THREE.PerspectiveCamera(40, 1.5, 0.1, 50);
-        camera3d.position.set(0, 1.15, 2.85);
-        camera3d.lookAt(0, 0.92, 0);
+        camera3d.position.set(0, 0.95, 2.55);
+        camera3d.lookAt(0, 0.65, 0);
 
-        const renderer3d = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, alpha: true });
-        renderer3d.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        scene3d.add(new THREE.AmbientLight(0xffffff, 1.3));
+        const renderer3d = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: !isIOS, alpha: true });
+        renderer3d.setPixelRatio(isIOS ? 1 : Math.min(window.devicePixelRatio, 2));
+        scene3d.add(new THREE.AmbientLight(0xffffff, 1.35));
         const dLight = new THREE.DirectionalLight(0xffffff, 1.8);
         dLight.position.set(3, 6, 4);
         scene3d.add(dLight);
@@ -581,15 +821,13 @@
         dracoLoader.setDecoderPath('./libs/');
         const gltfLoader = new GLTFLoader();
         gltfLoader.setDRACOLoader(dracoLoader);
-// ╔══════════════════════════════════════════════════════════════╗
-// ║                     КІНЕЦЬ ЧАСТИНИ 4 з 7                     ║
-// ╚══════════════════════════════════════════════════════════════╝
-// ╔══════════════════════════════════════════════════════════════╗
-// ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║
-// ║       Перевірка банів та відмальовка повідомлень з реакціями ║
-// ╚══════════════════════════════════════════════════════════════╝
-        let duelsMap = {};
-
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 5 з 9                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 6.1 з 9                    ║ */
+/* ║     Перевірка банів та допоміжні функції аватара і тексту    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         function isUserFounder(userId, userObj) {
             if (userId === me.id && me.isFounder) return true;
             const n = String((userObj && userObj.name) || '').toLowerCase();
@@ -631,6 +869,20 @@
                 .replace(/>/g, '&gt;');
         }
 
+        function buildAvatarHTML(avaRaw) {
+            const val = String(avaRaw || '').trim();
+            if (val.startsWith('http') || val.startsWith('data:image')) {
+                return `<img src="${val}" alt="ava" onerror="this.parentElement.textContent='⚽'">`;
+            }
+            return escapeHTML(val || '⚽');
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 6.1 з 9                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 6.2 з 9                    ║ */
+/* ║     Відмальовка повідомлень з аватаром та стилем ніка        ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         function renderChatMessages() {
             const feedEl = document.getElementById('chat-feed');
             const wasAtBottom = feedEl.scrollHeight - feedEl.scrollTop - feedEl.clientHeight < 90;
@@ -644,24 +896,34 @@
                 : [];
 
             if (!list.length) {
-                feedEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:32px; font-size:0.86rem;">💬 Поки що повідомлень немає. Напиши першим!</div>`;
+                feedEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:32px; font-size:0.86rem;">${CT.empty}</div>`;
                 return;
             }
 
             list.slice(-80).forEach(msg => {
-                const pInfo = playersMap[msg.senderId] || {
+                const dbProfile = playersMap[msg.senderId] || {};
+                const rawAuthorName = dbProfile.name || msg.senderName || 'Гравець';
+                const displayNick = cleanDisplayName(rawAuthorName);
+                const avatarSrc = dbProfile.avatar || msg.senderAvatar || (msg.senderId === me.id ? me.avatar : '⚽');
+                const styleId = dbProfile.nickStyleId || msg.senderNickStyle || (msg.senderId === me.id ? me.nickStyleId : 'c_white');
+
+                const pInfo = {
+                    ...dbProfile,
                     id: msg.senderId,
-                    name: msg.senderName || 'Гравець',
-                    wins: msg.senderWins || 0,
-                    coins: msg.senderCoins || 0
+                    name: displayNick,
+                    avatar: avatarSrc,
+                    nickStyleId: styleId,
+                    wins: dbProfile.wins ?? msg.senderWins ?? 0,
+                    coins: dbProfile.coins ?? msg.senderCoins ?? 0
                 };
+
                 const league = getLeagueForWins(pInfo.wins || 0);
-                const founderFlag = isUserFounder(msg.senderId, pInfo);
+                const founderFlag = isUserFounder(msg.senderId, { name: rawAuthorName });
                 const moderFlag = !founderFlag && isUserModer(msg.senderId);
 
                 let roleHTML = '';
-                if (founderFlag) roleHTML = `<span class="role-badge role-founder">👑 Засновник</span>`;
-                else if (moderFlag) roleHTML = `<span class="role-badge role-moder">🛡️ Модер</span>`;
+                if (founderFlag) roleHTML = `<span class="role-badge role-founder">${CT.founder}</span>`;
+                else if (moderFlag) roleHTML = `<span class="role-badge role-moder">${CT.moder}</span>`;
 
                 const card = document.createElement('div');
                 card.className = 'msg-card' + (msg.senderId === me.id ? ' is-me' : '');
@@ -670,8 +932,9 @@
                     ? new Date(msg.createdAt).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
                     : '';
 
+                const replyAuthorClean = msg.replyTo ? cleanDisplayName(msg.replyTo.name) : '';
                 const replyHTML = msg.replyTo
-                    ? `<div class="reply-quote"><b>↩️ ${escapeHTML(msg.replyTo.name)}</b>${escapeHTML(msg.replyTo.text)}</div>`
+                    ? `<div class="reply-quote"><b>↩️ ${escapeHTML(replyAuthorClean)}</b>${escapeHTML(msg.replyTo.text)}</div>`
                     : '';
 
                 const reactsObj = msg.reactions || {};
@@ -683,21 +946,23 @@
                     reactsHTML += `<button class="react-btn ${iClicked ? 'active' : ''}" data-emoji="${emoji}">${emoji}${count > 0 ? ` <span>${count}</span>` : ''}</button>`;
                 });
 
-                // Видаляти повідомлення можуть ЛИШЕ Засновник та призначені Модератори
                 const canDelete = me.isFounder || (isUserModer(me.id) && !founderFlag);
                 const canMuteTarget = canModerate() && msg.senderId !== me.id && !founderFlag && !(isUserModer(msg.senderId) && !me.isFounder);
 
                 card.innerHTML = `
                     <div class="msg-top">
                         <div class="msg-author-block" data-uid="${msg.senderId}">
-                            <div class="msg-name-row">
-                                <span class="msg-author-name">${escapeHTML(pInfo.name)}</span>
-                                ${roleHTML}
-                            </div>
-                            <div class="msg-meta-line">
-                                <span style="color:${league.color}; font-weight:800;">${league.icon} ${league.name}</span>
-                                <span>• 🏆 ${pInfo.wins || 0}</span>
-                                <span>• 💰 ${pInfo.coins || 0}</span>
+                            <div class="msg-ava">${buildAvatarHTML(avatarSrc)}</div>
+                            <div class="msg-author-info">
+                                <div class="msg-name-row">
+                                    <span class="msg-author-name">${escapeHTML(displayNick)}</span>
+                                    ${roleHTML}
+                                </div>
+                                <div class="msg-meta-line">
+                                    <span style="color:${league.color}; font-weight:800;">${league.icon} ${league.name}</span>
+                                    <span>• 🏆 ${pInfo.wins || 0}</span>
+                                    <span>• 💰 ${pInfo.coins || 0}</span>
+                                </div>
                             </div>
                         </div>
                         <span class="msg-time">${timeStr}</span>
@@ -707,12 +972,14 @@
                     <div class="msg-footer">
                         <div class="reactions-bar">${reactsHTML}</div>
                         <div class="msg-actions">
-                            <button class="act-mini-btn reply-btn">↩️ Відповісти</button>
-                            ${canMuteTarget ? `<button class="act-mini-btn mute mute-btn" title="Заблокувати">🚫</button>` : ''}
-                            ${canDelete ? `<button class="act-mini-btn del del-btn" title="Видалити">🗑️</button>` : ''}
+                            <button class="act-mini-btn reply-btn">${CT.reply}</button>
+                            ${canMuteTarget ? `<button class="act-mini-btn mute mute-btn" title="Mute">🚫</button>` : ''}
+                            ${canDelete ? `<button class="act-mini-btn del del-btn" title="Delete">🗑️</button>` : ''}
                         </div>
                     </div>
                 `;
+
+                applyNickStyle(card.querySelector('.msg-author-name'), styleId);
 
                 card.querySelector('.msg-author-block').onclick = () => openPlayer3DCard(pInfo);
 
@@ -730,8 +997,8 @@
                 });
 
                 card.querySelector('.reply-btn').onclick = () => {
-                    replyTarget = { name: pInfo.name, text: msg.text.slice(0, 70) };
-                    document.getElementById('reply-to-name').textContent = `Відповідь для ${pInfo.name}`;
+                    replyTarget = { name: displayNick, text: msg.text.slice(0, 70) };
+                    document.getElementById('reply-to-name').textContent = `${CT.replyTo} ${displayNick}`;
                     document.getElementById('reply-to-text').textContent = replyTarget.text;
                     document.getElementById('reply-preview-bar').style.display = 'flex';
                     document.getElementById('chat-input').focus();
@@ -740,7 +1007,7 @@
                 const delBtn = card.querySelector('.del-btn');
                 if (delBtn) {
                     delBtn.onclick = async () => {
-                        if (!confirm('Видалити це повідомлення?')) return;
+                        if (!confirm(CT.delConfirm)) return;
                         await fbRequest('DELETE', `/chat/messages/${msg.key}.json`);
                         syncChatData();
                     };
@@ -758,13 +1025,13 @@
                 feedEl.scrollTop = feedEl.scrollHeight;
             }
         }
-// ╔══════════════════════════════════════════════════════════════╗
-// ║                     КІНЕЦЬ ЧАСТИНИ 5 з 7                     ║
-// ╚══════════════════════════════════════════════════════════════╝
-// ╔══════════════════════════════════════════════════════════════╗
-// ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║
-// ║      Відправка повідомлень, статистика дуелей та 3D-картка   ║
-// ╚══════════════════════════════════════════════════════════════╝
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 6.2 з 9                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 9                     ║ */
+/* ║      Відправка повідомлень, статистика дуелей та текстури    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         function calcPlayerDuelStats(playerId) {
             let total = 0, wins = 0, pointsSum = 0;
             if (duelsMap && typeof duelsMap === 'object') {
@@ -792,15 +1059,20 @@
             if (!text) return;
 
             input.value = '';
-            const myDb = playersMap[me.id] || me;
+            const myDb = playersMap[me.id] || {};
+            const freshNick = cleanDisplayName(localStorage.getItem('player_nick') || myDb.name || me.name);
+            const freshAvatar = localStorage.getItem('player_avatar') || myDb.avatar || me.avatar;
+            const freshStyle = localStorage.getItem('nick_style_id') || myDb.nickStyleId || me.nickStyleId;
             const msgId = 'm_' + Date.now() + '_' + Math.floor(Math.random() * 999);
 
             const payload = {
                 id: msgId,
                 senderId: me.id,
-                senderName: myDb.name || me.name,
-                senderWins: myDb.wins || me.wins,
-                senderCoins: myDb.coins || me.coins,
+                senderName: freshNick,
+                senderAvatar: freshAvatar,
+                senderNickStyle: freshStyle,
+                senderWins: myDb.wins ?? me.wins,
+                senderCoins: myDb.coins ?? me.coins,
                 text,
                 replyTo: replyTarget || null,
                 createdAt: Date.now()
@@ -825,8 +1097,10 @@
         };
 
         function createJerseyTex(jersey) {
-            const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+            const size = isIOS ? 256 : 512;
+            const c = document.createElement('canvas'); c.width = size; c.height = size;
             const ctx = c.getContext('2d');
+            if (isIOS) ctx.scale(0.5, 0.5);
             ctx.fillStyle = jersey.c1; ctx.fillRect(0, 0, 512, 512);
             ctx.fillStyle = jersey.c2;
             if (jersey.pattern === 'stripes') { for (let x = 0; x < 512; x += 44) ctx.fillRect(x, 0, 22, 512); }
@@ -870,11 +1144,27 @@
             tex.colorSpace = THREE.SRGBColorSpace;
             return tex;
         }
-
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 7 з 9                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 8 з 9                     ║ */
+/* ║      3D-картка гравця, виклик на дуель та права модератора   ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         function openPlayer3DCard(player) {
-            const freshPlayer = (player && player.id && playersMap[player.id]) ? playersMap[player.id] : player;
+            const dbP = (player && player.id && playersMap[player.id]) ? playersMap[player.id] : {};
+            const freshPlayer = {
+                ...player,
+                ...dbP,
+                name: cleanDisplayName(dbP.name || player.name),
+                nickStyleId: dbP.nickStyleId || player.nickStyleId || 'c_white'
+            };
+
             const league = getLeagueForWins(freshPlayer.wins || 0);
-            document.getElementById('modal-player-name').textContent = freshPlayer.name;
+            const modalNameEl = document.getElementById('modal-player-name');
+            modalNameEl.textContent = freshPlayer.name;
+            applyNickStyle(modalNameEl, freshPlayer.nickStyleId);
+
             const lEl = document.getElementById('modal-player-league');
             lEl.textContent = `${league.icon} ${league.name}`;
             lEl.style.color = league.color;
@@ -910,20 +1200,14 @@
                     myCoins -= bet;
                     localStorage.setItem('player_coins', String(myCoins));
                     await fbRequest('PATCH', `/players/${me.id}.json`, { coins: myCoins });
-                    await createDuelChallenge(playersMap[me.id] || me, freshPlayer, bet);
+                    await createDuelChallenge({ id: me.id, name: me.name }, freshPlayer, bet);
                     alert(`⚔️ Виклик на дуель надіслано гравцю ${freshPlayer.name}!`);
                     modalEl.classList.remove('open');
                 };
             } else {
                 duelBox.style.display = 'none';
             }
-// ╔══════════════════════════════════════════════════════════════╗
-// ║                     КІНЕЦЬ ЧАСТИНИ 6 з 7                     ║
-// ╚══════════════════════════════════════════════════════════════╝
-// ╔══════════════════════════════════════════════════════════════╗
-// ║                    ПОЧАТОК ЧАСТИНИ 7 з 7                     ║
-// ║      Призначення модератора, блокування та цикл рендеру      ║
-// ╚══════════════════════════════════════════════════════════════╝
+
             const adminCtrl = document.getElementById('admin-player-controls');
             const modBtn = document.getElementById('toggle-moder-btn');
             const banBtn = document.getElementById('open-ban-from-profile-btn');
@@ -957,7 +1241,13 @@
             } else {
                 adminCtrl.style.display = 'none';
             }
-
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 8 з 9                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 9 з 9                     ║ */
+/* ║      Завантаження 3D-моделі, модалка бану та цикл рендеру    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
             while (playerHolder.children.length) playerHolder.remove(playerHolder.children.at(0));
             const kit = freshPlayer.kit || {
                 jersey: 'j1',
@@ -970,13 +1260,13 @@
 
             const ballItem = (CATALOG.balls || []).find(x => x.id === (kit.ball || kit.balls)) || CATALOG.balls.at(0);
             const cardBallMesh = new THREE.Mesh(
-                new THREE.SphereGeometry(0.11, 24, 24),
+                new THREE.SphereGeometry(0.085, isIOS ? 16 : 24, isIOS ? 16 : 24),
                 new THREE.MeshStandardMaterial({
                     map: createBallTex(ballItem.c1, ballItem.c2),
                     roughness: 0.4
                 })
             );
-            cardBallMesh.position.set(0.34, 0.11, 0.24);
+            cardBallMesh.position.set(0.25, 0.085, 0.18);
             playerHolder.add(cardBallMesh);
 
             gltfLoader.load('player.glb?v=3', (gltf) => {
@@ -1028,6 +1318,7 @@
                     model.add(backNumberMesh);
                 }
 
+                model.scale.setScalar(0.75);
                 playerHolder.add(model);
             });
 
@@ -1114,5 +1405,5 @@
 </body>
 </html>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 7 з 7                     ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 9 з 9                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
