@@ -381,7 +381,7 @@
 /* ║                    КІНЕЦЬ ЧАСТИНИ 3 з 10                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ -->
-/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 10                    ║ -->
+/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 12                    ║ -->
 /* ║          Камера, оптимізований рендер, світло та поле        ║ -->
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const container = document.getElementById('canvas-container');
@@ -419,17 +419,20 @@
 
         const renderer = new THREE.WebGLRenderer({
             antialias: !isIOS,
-            powerPreference: 'high-performance'
+            precision: isIOS ? 'mediump' : 'highp',
+            powerPreference: isIOS ? 'default' : 'high-performance'
         });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(isIOS ? 1.25 : Math.min(window.devicePixelRatio, 2));
+        renderer.setPixelRatio(isIOS ? 1 : Math.min(window.devicePixelRatio, 2));
         renderer.shadowMap.enabled = !isIOS && highGraphics;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
+        if (!isIOS) {
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+        }
         container.appendChild(renderer.domElement);
 
-        scene.add(new THREE.AmbientLight(0xdbeafe, isIOS ? 1.35 : 1.1));
+        scene.add(new THREE.AmbientLight(0xdbeafe, isIOS ? 1.45 : 1.1));
         const sunLight = new THREE.DirectionalLight(0xffffff, 2.3);
         sunLight.position.set(10, 18, -8);
         sunLight.castShadow = !isIOS;
@@ -506,7 +509,7 @@
         track.position.y = -0.02;
         stadiumGroup.add(track);
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    КІНЕЦЬ ЧАСТИНИ 4 з 10                     ║ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 4 з 12                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 5 з 11                    ║ */
@@ -1020,7 +1023,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 9 з 12                    ║ */
-/* ║        М'яч, оптимізовані текстури форми та нападник         ║ */
+/* ║      М'яч, форма та нападник з очищенням пам'яті для iOS     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function createBallTexture(c1, c2) {
             const c = document.createElement('canvas');
@@ -1137,6 +1140,19 @@
 
             const strikerShirtMat = new THREE.MeshStandardMaterial({ map: createJerseyTexture(jersey), roughness: 0.7 });
             const strikerShortMat = new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
+            const strikerBootMat = new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
+
+            const stripHeavyMaps = (mat) => {
+                if (!isIOS || !mat) return mat;
+                ['normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'bumpMap', 'emissiveMap'].forEach((key) => {
+                    if (mat[key]) {
+                        mat[key].dispose();
+                        mat[key] = null;
+                    }
+                });
+                mat.needsUpdate = true;
+                return mat;
+            };
 
             let spineBone = null;
             model.traverse((child) => {
@@ -1149,11 +1165,18 @@
                 child.castShadow = !isIOS;
                 const name = (child.name || '').toLowerCase();
                 if (name.includes('shirt') || name.includes('top') || name.includes('jersey') || name.includes('torso')) {
+                    if (child.material.dispose) child.material.dispose();
                     child.material = strikerShirtMat;
                 } else if (name.includes('short') || name.includes('pant')) {
+                    if (child.material.dispose) child.material.dispose();
                     child.material = strikerShortMat;
                 } else if (name.includes('shoe') || name.includes('boot')) {
-                    child.material = new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
+                    if (child.material.dispose) child.material.dispose();
+                    child.material = strikerBootMat;
+                } else if (Array.isArray(child.material)) {
+                    child.material = child.material.map((m) => stripHeavyMaps(m));
+                } else {
+                    stripHeavyMaps(child.material);
                 }
             });
 
@@ -1175,6 +1198,9 @@
         loader.setDRACOLoader(dracoLoader);
 
         loader.load('player.glb?v=trening', (gltf) => {
+            if (isIOS) {
+                try { dracoLoader.dispose(); } catch (e) {}
+            }
             setupStrikerModel(gltf);
             hideLoader();
         }, undefined, () => hideLoader());
