@@ -1159,7 +1159,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ -->
 /* ║                   ПОЧАТОК ЧАСТИНИ 10 з 15                    ║ -->
-/* ║       Кріплення рукавиць, текстури форми та м'яча            ║ -->
+/* ║       Кріплення рукавиць, текстури форми з номером та м'яча  ║ -->
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function attachToSleeveEnd(holder, foreArmBone, handBone) {
             const armBone = foreArmBone || (handBone && handBone.parent);
@@ -1200,7 +1200,7 @@
             glovesLoaded = true;
         }
 
-        function createJerseyTexture(jersey) {
+        function createJerseyTexture(jersey, num = '10', numCol = '#ffffff') {
             const size = isIOS ? 256 : 512;
             const canvas = document.createElement('canvas');
             canvas.width = size;
@@ -1233,30 +1233,22 @@
                 ctx.fillRect(398, 0, 114, 512);
             }
 
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.flipY = false;
-            tex.colorSpace = THREE.SRGBColorSpace;
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        function createBackNumberTexture(num, numCol) {
-            const canvas = document.createElement('canvas');
-            canvas.width = 256;
-            canvas.height = 256;
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, 256, 256);
-
+            // Малюємо номер прямо на тканині спини футболки
+            ctx.save();
             ctx.fillStyle = numCol;
             ctx.strokeStyle = numCol === '#000000' ? '#ffffff' : '#000000';
-            ctx.lineWidth = 10;
-            ctx.font = '900 165px "Segoe UI", sans-serif';
+            ctx.lineWidth = 7;
+            ctx.font = '900 95px "Segoe UI", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.strokeText(num, 128, 128);
-            ctx.fillText(num, 128, 128);
+            const backX = 308;
+            const backY = 230;
+            ctx.strokeText(String(num), backX, backY);
+            ctx.fillText(String(num), backX, backY);
+            ctx.restore();
 
             const tex = new THREE.CanvasTexture(canvas);
+            tex.flipY = false;
             tex.colorSpace = THREE.SRGBColorSpace;
             tex.needsUpdate = true;
             return tex;
@@ -1301,7 +1293,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 11 з 15                    ║ */
-/* ║    Завантаження моделі гравця з очищенням пам'яті для iOS    ║ */
+/* ║    Завантаження моделі гравця з номером у текстурі форми     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const jId = localStorage.getItem('eq_jerseys') || 'j1';
         const sId = localStorage.getItem('eq_shorts') || 's1';
@@ -1333,8 +1325,7 @@
                 return;
             }
 
-            const jerseyTex = createJerseyTexture(jersey);
-            let spineBone = null;
+            const jerseyTex = createJerseyTexture(jersey, num, numCol);
 
             const stripHeavyMaps = (mat) => {
                 if (!isIOS || !mat) return mat;
@@ -1344,6 +1335,8 @@
                         mat[key] = null;
                     }
                 });
+                if (typeof mat.metalness === 'number') mat.metalness = 0.05;
+                if (typeof mat.roughness === 'number') mat.roughness = 0.75;
                 mat.needsUpdate = true;
                 return mat;
             };
@@ -1360,10 +1353,6 @@
                     }
                     if (n.includes('hand') && n.includes('right') && !n.includes('middle') && !n.includes('index') && !n.includes('ring') && !n.includes('pinky') && !n.includes('thumb')) {
                         rightHandBone = child;
-                    }
-
-                    if (n.includes('spine2') || (!spineBone && n.includes('spine1'))) {
-                        spineBone = child;
                     }
                 }
 
@@ -1402,26 +1391,6 @@
                     stripHeavyMaps(child.material);
                 }
             });
-
-            const backNumberMat = new THREE.MeshBasicMaterial({
-                map: createBackNumberTexture(num, numCol),
-                transparent: true,
-                side: THREE.DoubleSide,
-                polygonOffset: true,
-                polygonOffsetFactor: -4
-            });
-            const backNumberMesh = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), backNumberMat);
-
-            if (spineBone) {
-                backNumberMesh.position.set(0, 1.5, -11.3);
-                backNumberMesh.rotation.set(0, Math.PI, 0);
-                spineBone.add(backNumberMesh);
-            } else {
-                backNumberMesh.scale.set(0.01, 0.01, 0.01);
-                backNumberMesh.position.set(0, 1.21, -0.113);
-                backNumberMesh.rotation.y = Math.PI;
-                playerModel.add(backNumberMesh);
-            }
 
             scene.add(playerModel);
 
