@@ -1850,7 +1850,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 13 з 15                    ║ */
-/* ║   Синхронізація з setings.html, Telegram ID та адмін-панель  ║ */
+/* ║   Синхронізація налаштувань, профілю в базі та адмін-панель  ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const quickSoundBtn = document.getElementById('quick-sound-btn');
 
@@ -1900,12 +1900,13 @@
                 const prevId = localStorage.getItem('tg_player_id') || '';
                 const id = 'tg_' + String(u.id);
                 const parts = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
-                const login = u.username ? `@${u.username}` : '';
-                const fullName = parts ? (login ? `${parts} (${login})` : parts) : (login || `Гравець #${u.id}`);
+                const username = (u.username || '').toLowerCase();
+                const customNick = localStorage.getItem('player_nick') || '';
+                const finalName = customNick || parts || `Гравець #${u.id}`;
 
                 localStorage.setItem('tg_player_id', id);
-                localStorage.setItem('tg_player_name', fullName);
-                if (u.username) localStorage.setItem('tg_username', u.username);
+                localStorage.setItem('tg_player_name', finalName);
+                if (username) localStorage.setItem('tg_username', username);
                 if (u.photo_url) localStorage.setItem('tg_player_avatar', u.photo_url);
 
                 const d = new Date();
@@ -1916,16 +1917,27 @@
                     fbRequest('DELETE', `/players/${prevId}.json`).catch(() => {});
                 }
 
-                fbRequest('PATCH', `/players/${id}.json`, {
+                const savedAvatar = localStorage.getItem('player_avatar') || u.photo_url || '';
+                const savedStyle = localStorage.getItem('nick_style_id') || 'c_white';
+                const isFounder = username === 'androgame11';
+
+                const patchData = {
                     id,
-                    name: fullName,
-                    avatar: u.photo_url || '',
+                    name: finalName,
+                    username,
+                    avatar: savedAvatar,
+                    nickStyleId: savedStyle,
                     coins: Number(localStorage.getItem('player_coins') || 500),
                     wins: Number(localStorage.getItem('matches_won') || 0),
                     joinedAt: localStorage.getItem('first_played_date') || today,
                     updatedAt: Date.now()
-                }).catch(() => {});
+                };
+                if (isFounder) {
+                    patchData.role = 'founder';
+                    fbRequest('PUT', '/chat/founderId.json', id).catch(() => {});
+                }
 
+                fbRequest('PATCH', `/players/${id}.json`, patchData).catch(() => {});
                 return id;
             }
             return localStorage.getItem('tg_player_id') || '';
