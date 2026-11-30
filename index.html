@@ -307,26 +307,26 @@
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 15                    ║ -->
-<!-- ║         HTML-розмітка екрану (посилання на setings.html)     ║ -->
+<!-- ║         HTML-розмітка екрану з підтримкою 5 мов              ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <body>
 
     <div id="loader-screen">
         <div class="spinner"></div>
-        <div id="loader-text">Завантаження стадіону...</div>
+        <div id="loader-text" data-i18n="loading_stadium">Завантаження стадіону...</div>
     </div>
 
     <div id="maintenance-overlay" style="display:none; position:fixed; inset:0; background:radial-gradient(circle at top, #0f294a, #040b17); z-index:999; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:24px;">
         <div style="font-size:3.5rem; margin-bottom:14px;">🔧</div>
-        <h2 style="font-size:1.35rem; font-weight:900; color:#38bdf8; margin-bottom:10px;">Технічні роботи</h2>
-        <p id="maintenance-text" style="font-size:0.95rem; color:#cbd5e1; max-width:340px; line-height:1.5;">Ведуться технічні покращення. Скоро повернемося!</p>
+        <h2 data-i18n="maint_title" style="font-size:1.35rem; font-weight:900; color:#38bdf8; margin-bottom:10px;">Технічні роботи</h2>
+        <p id="maintenance-text" data-i18n="maint_text" style="font-size:0.95rem; color:#cbd5e1; max-width:340px; line-height:1.5;">Ведуться технічні покращення. Скоро повернемося!</p>
     </div>
 
     <div id="canvas-container"></div>
 
     <div class="ui-layer">
         <div class="top-hud">
-            <a href="liga.html" class="player-league-hud" title="Відкрити Лігу Гравців">
+            <a href="liga.html" class="player-league-hud" data-i18n-title="league_title" title="Відкрити Лігу Гравців">
                 <div class="plh-top">
                     <span class="plh-icon" id="hud-league-icon">👟</span>
                     <div class="plh-info">
@@ -340,21 +340,21 @@
             </a>
 
             <div class="top-right-controls">
-                <a href="adminka.html" class="icon-circle-btn" id="admin-panel-btn" title="Адмін-панель" style="display:none; border-color:#f59e0b;">🛡️</a>
-                <a href="setings.html" class="icon-circle-btn" id="settings-btn" title="Налаштування">⚙️</a>
-                <button class="icon-circle-btn" id="quick-sound-btn" title="Звук трибун">🔊</button>
+                <a href="adminka.html" class="icon-circle-btn" id="admin-panel-btn" data-i18n-title="admin_panel" title="Адмін-панель" style="display:none; border-color:#f59e0b;">🛡️</a>
+                <a href="setings.html" class="icon-circle-btn" id="settings-btn" data-i18n-title="settings_title" title="Налаштування">⚙️</a>
+                <button class="icon-circle-btn" id="quick-sound-btn" data-i18n-title="sound_crowd" title="Звук трибун">🔊</button>
                 <div class="coins-pill" id="home-coins">💰 500</div>
             </div>
         </div>
 
         <div class="left-icon-rail">
-            <a href="trening.html" class="rail-icon-btn train" title="Тренування">🎯</a>
-            <a href="duel.html" class="rail-icon-btn duel" title="Дуелі">
+            <a href="trening.html" class="rail-icon-btn train" data-i18n-title="training" title="Тренування">🎯</a>
+            <a href="duel.html" class="rail-icon-btn duel" data-i18n-title="duels" title="Дуелі">
                 ⚔️
                 <span class="duel-badge" id="duels-count-badge">0</span>
             </a>
-            <a href="liga.html" class="rail-icon-btn league" title="Ліга Гравців">⚽</a>
-            <a href="turnir.html" class="rail-icon-btn" style="border-color:rgba(250, 204, 21, 0.75); background:linear-gradient(145deg, rgba(234, 179, 8, 0.32), rgba(15, 23, 42, 0.9));" title="Турніри">
+            <a href="liga.html" class="rail-icon-btn league" data-i18n-title="league_title" title="Ліга Гравців">⚽</a>
+            <a href="turnir.html" class="rail-icon-btn" data-i18n-title="tournaments" style="border-color:rgba(250, 204, 21, 0.75); background:linear-gradient(145deg, rgba(234, 179, 8, 0.32), rgba(15, 23, 42, 0.9));" title="Турніри">
                 🏆
                 <span class="duel-badge" id="active-tourn-badge" style="background:#22c55e; box-shadow:0 3px 8px rgba(34,197,94,0.6);">1</span>
             </a>
@@ -363,18 +363,18 @@
         <div class="right-action-rail">
             <button class="side-pill-btn ready-bonus" id="daily-bonus-btn">
                 <span class="sp-icon">🎁</span>
-                <span class="sp-title">Бонус</span>
+                <span class="sp-title" data-i18n="bonus">Бонус</span>
                 <span class="sp-sub" id="daily-bonus-timer">+150 💰</span>
             </button>
 
             <a href="rules.html" class="side-pill-btn" style="text-decoration:none; border-color:rgba(56, 189, 248, 0.55);">
                 <span class="sp-icon">📖</span>
-                <span class="sp-title">Гайд</span>
+                <span class="sp-title" data-i18n="guide">Гайд</span>
             </a>
 
             <a href="chat.html" class="side-pill-btn" id="home-chat-btn" style="text-decoration:none; border-color:rgba(56, 189, 248, 0.65);">
                 <span class="sp-icon">💬</span>
-                <span class="sp-title">Чат</span>
+                <span class="sp-title" data-i18n="chat">Чат</span>
                 <span class="duel-badge" id="chat-unread-badge">0</span>
             </a>
         </div>
@@ -382,11 +382,11 @@
         <div class="bottom-dock">
             <a href="shop.html" class="bottom-nav-btn wardrobe">
                 <span>👕</span>
-                <span>Гардероб</span>
+                <span data-i18n="wardrobe">Гардероб</span>
             </a>
             <a href="statustuka.html" class="bottom-nav-btn rating">
                 <span>📊</span>
-                <span>Рейтинг</span>
+                <span data-i18n="rating">Рейтинг</span>
             </a>
         </div>
     </div>
@@ -397,6 +397,40 @@
                 "three": "./libs/three.module.js"
             }
         }
+    </script>
+
+    <script type="module">
+        import { applyTranslations, t } from './lang.js';
+
+        function translateHomeDynamicParts() {
+            applyTranslations();
+
+            // Переклад поточної ліги та слова "перемог" у верхній картці
+            const leagueList = t('leagues');
+            const winsWord = t('wins_word');
+            const nameEl = document.getElementById('hud-league-name');
+            const subEl = document.getElementById('hud-league-sub');
+
+            if (nameEl && Array.isArray(leagueList)) {
+                const ukLeagues = [
+                    'Дворовий футболіст', 'Аматорська ліга', 'Міський чемпіонат',
+                    'Друга ліга', 'Перша ліга', 'Прем’єр-ліга', 'Ліга Чемпіонів', 'Легенда світу'
+                ];
+                const idx = ukLeagues.indexOf(nameEl.textContent.trim());
+                if (idx !== -1 && leagueList[idx]) {
+                    nameEl.textContent = leagueList[idx];
+                }
+            }
+
+            if (subEl && subEl.textContent.includes('перемог')) {
+                subEl.textContent = subEl.textContent.replace('перемог', winsWord);
+            }
+        }
+
+        translateHomeDynamicParts();
+        // Повторюємо після того, як основний скрипт підтягне прогрес гравця з Firebase
+        setTimeout(translateHomeDynamicParts, 800);
+        setTimeout(translateHomeDynamicParts, 2200);
     </script>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    КІНЕЦЬ ЧАСТИНИ 3 з 15                     ║ -->
