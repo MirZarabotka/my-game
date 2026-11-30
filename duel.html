@@ -1410,7 +1410,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                  ПОЧАТОК ЧАСТИНИ 8.2 з 12                    ║ */
-/* ║     Накладання номера по складках спини та завантаження 3D    ║ */
+/* ║     Накладання номера (+20% розмір) та завантаження 3D       ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function hideLoader() {
             const el = document.getElementById('loader-screen');
@@ -1484,12 +1484,13 @@
                     const center = new THREE.Vector3();
                     box.getCenter(center);
 
-                    const polyMinX = center.x - size.x * 0.16;
-                    const polyMaxX = center.x + size.x * 0.16;
-                    const minX = center.x - size.x * 0.115;
-                    const maxX = center.x + size.x * 0.115;
-                    const minY = box.min.y + size.y * 0.45;
-                    const maxY = box.min.y + size.y * 0.77;
+                    // Збільшено на 20% по ширині та висоті
+                    const polyMinX = center.x - size.x * 0.19;
+                    const polyMaxX = center.x + size.x * 0.19;
+                    const minX = center.x - size.x * 0.138;
+                    const maxX = center.x + size.x * 0.138;
+                    const minY = box.min.y + size.y * 0.418;
+                    const maxY = box.min.y + size.y * 0.802;
 
                     const backIndices = [];
                     const uvAttr = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
