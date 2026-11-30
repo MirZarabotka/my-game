@@ -1,3 +1,7 @@
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     ПОЧАТОК ЧАСТИНИ 1 з 2                    ║ -->
+<!-- ║       Шапка, стилі та HTML-розмітка сторінки налаштувань     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -74,6 +78,7 @@
             color: #cbd5e1;
             display: flex;
             justify-content: space-between;
+            align-items: center;
         }
         .setting-row label span {
             color: #4ade80;
@@ -84,6 +89,21 @@
             accent-color: #22c55e;
             cursor: pointer;
             height: 6px;
+        }
+        .lang-select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(56, 189, 248, 0.5);
+            background: #1e293b;
+            color: #f8fafc;
+            font-weight: 800;
+            font-size: 0.92rem;
+            cursor: pointer;
+            outline: none;
+        }
+        .lang-select:focus {
+            border-color: #38bdf8;
         }
         .toggle-btn {
             width: 100%;
@@ -115,13 +135,24 @@
 
     <div class="header">
         <a href="index.html" class="back-btn" id="back-link">← Назад</a>
-        <h1>⚙️ Налаштування</h1>
+        <h1 id="page-title">⚙️ Налаштування</h1>
         <div style="width: 74px;"></div>
     </div>
 
     <div class="settings-card">
         <div class="setting-row">
-            <label>Гучність трибун <span id="vol-label">70%</span></label>
+            <label for="lang-select" id="lang-title">🌐 Мова інтерфейсу</label>
+            <select id="lang-select" class="lang-select">
+                <option value="uk">🇺🇦 Українська</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="ar">🇸🇦 العربية</option>
+                <option value="ru">🇷🇺 Русский</option>
+            </select>
+        </div>
+
+        <div class="setting-row">
+            <label><span id="vol-title" style="color:#cbd5e1; font-weight:700;">Гучність трибун</span> <span id="vol-label">70%</span></label>
             <input type="range" id="stadium-vol" min="0" max="100" value="70">
         </div>
 
@@ -133,10 +164,18 @@
             <button class="toggle-btn active" id="toggle-shadows">✨ Тіні та деталізація: ВИСОКА</button>
         </div>
 
-        <p class="hint-text">Усі зміни зберігаються автоматично та застосовуються на стадіоні.</p>
+        <p class="hint-text" id="hint-text">Усі зміни зберігаються автоматично та застосовуються на стадіоні.</p>
     </div>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                      КІНЕЦЬ ЧАСТИНИ 1 з 2                    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     ПОЧАТОК ЧАСТИНИ 2 з 2                    ║ -->
+<!-- ║        Логіка перемикання мов, звуку, графіки та фінал       ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+    <script type="module">
+        import { getLang, setLang } from './lang.js';
 
-    <script>
         if (window.Telegram && window.Telegram.WebApp) {
             window.Telegram.WebApp.ready();
             window.Telegram.WebApp.expand();
@@ -144,33 +183,106 @@
 
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-        // Ініціалізація стану з localStorage
+        const SETTINGS_TEXT = {
+            uk: {
+                back: '← Назад',
+                title: '⚙️ Налаштування',
+                langLabel: '🌐 Мова інтерфейсу',
+                volLabel: 'Гучність трибун',
+                soundOn: '🔊 Спів та гул трибун: УВІМК',
+                soundOff: '🔇 Спів та гул трибун: ВИМК',
+                gfxHigh: '✨ Тіні та деталізація: ВИСОКА',
+                gfxLow: '⚡ Тіні та деталізація: НИЗЬКА',
+                hint: 'Усі зміни зберігаються автоматично та застосовуються на стадіоні.'
+            },
+            en: {
+                back: '← Back',
+                title: '⚙️ Settings',
+                langLabel: '🌐 Interface Language',
+                volLabel: 'Stadium Volume',
+                soundOn: '🔊 Crowd Chants & Sound: ON',
+                soundOff: '🔇 Crowd Chants & Sound: OFF',
+                gfxHigh: '✨ Shadows & Detail: HIGH',
+                gfxLow: '⚡ Shadows & Detail: LOW',
+                hint: 'All changes are saved automatically and applied across the stadium.'
+            },
+            es: {
+                back: '← Atrás',
+                title: '⚙️ Ajustes',
+                langLabel: '🌐 Idioma de la interfaz',
+                volLabel: 'Volumen del estadio',
+                soundOn: '🔊 Sonido y cánticos: SÍ',
+                soundOff: '🔇 Sonido y cánticos: NO',
+                gfxHigh: '✨ Sombras y detalles: ALTO',
+                gfxLow: '⚡ Sombras y detalles: BAJO',
+                hint: 'Todos los cambios se guardan automáticamente y se aplican en el estadio.'
+            },
+            ar: {
+                back: '← رجوع',
+                title: '⚙️ الإعدادات',
+                langLabel: '🌐 لغة الواجهة',
+                volLabel: 'صوت الملعب',
+                soundOn: '🔊 هتافات وصوت الملعب: تشغيل',
+                soundOff: '🔇 هتافات وصوت الملعب: إيقاف',
+                gfxHigh: '✨ الظلال والتفاصيل: عالية',
+                gfxLow: '⚡ الظلال والتفاصيل: منخفضة',
+                hint: 'يتم حفظ جميع التغييرات تلقائيًا وتطبيقها في الملعب.'
+            },
+            ru: {
+                back: '← Назад',
+                title: '⚙️ Настройки',
+                langLabel: '🌐 Язык интерфейса',
+                volLabel: 'Громкость трибун',
+                soundOn: '🔊 Пение и гул трибун: ВКЛ',
+                soundOff: '🔇 Пение и гул трибун: ВЫКЛ',
+                gfxHigh: '✨ Тени и детализация: ВЫСОКАЯ',
+                gfxLow: '⚡ Тени и детализация: НИЗКАЯ',
+                hint: 'Все изменения сохраняются автоматически и применяются на стадионе.'
+            }
+        };
+
         let soundEnabled = localStorage.getItem('stadium_sound') !== 'off';
         let volumeVal = Number(localStorage.getItem('stadium_vol') ?? 70);
-
-        // Для iPhone за замовчуванням низька графіка, якщо користувач ще не змінював сам
         let savedGraphics = localStorage.getItem('high_graphics');
         let highGraphics = savedGraphics !== null ? savedGraphics === 'true' : !isIOS;
 
+        const langSelect = document.getElementById('lang-select');
         const volSlider = document.getElementById('stadium-vol');
         const volLabel = document.getElementById('vol-label');
         const toggleSoundBtn = document.getElementById('toggle-crowd-sound');
         const toggleShadowsBtn = document.getElementById('toggle-shadows');
 
         function renderUI() {
+            const curLang = getLang();
+            const txt = SETTINGS_TEXT[curLang] || SETTINGS_TEXT.uk;
+            const isArabic = curLang === 'ar';
+
+            langSelect.value = curLang;
+            document.getElementById('back-link').textContent = txt.back;
+            document.getElementById('page-title').textContent = txt.title;
+            document.getElementById('lang-title').textContent = txt.langLabel;
+            document.getElementById('vol-title').textContent = txt.volLabel;
+            document.getElementById('hint-text').textContent = txt.hint;
+
+            ['page-title', 'lang-title', 'vol-title', 'hint-text'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.dir = isArabic ? 'rtl' : 'ltr';
+            });
+
             volSlider.value = volumeVal;
             volLabel.textContent = `${volumeVal}%`;
 
-            toggleSoundBtn.textContent = soundEnabled
-                ? '🔊 Спів та гул трибун: УВІМК'
-                : '🔇 Спів та гул трибун: ВИМК';
+            toggleSoundBtn.textContent = soundEnabled ? txt.soundOn : txt.soundOff;
             toggleSoundBtn.classList.toggle('active', soundEnabled);
 
-            toggleShadowsBtn.textContent = highGraphics
-                ? '✨ Тіні та деталізація: ВИСОКА'
-                : '⚡ Тіні та деталізація: НИЗЬКА';
+            toggleShadowsBtn.textContent = highGraphics ? txt.gfxHigh : txt.gfxLow;
             toggleShadowsBtn.classList.toggle('active', highGraphics);
         }
+
+        langSelect.addEventListener('change', (e) => {
+            setLang(e.target.value);
+            renderUI();
+        });
 
         volSlider.addEventListener('input', (e) => {
             volumeVal = Number(e.target.value);
@@ -190,7 +302,6 @@
             renderUI();
         });
 
-        // Якщо головний файл називається не index.html, кнопка поверне на попередню сторінку
         document.getElementById('back-link').addEventListener('click', (e) => {
             if (window.history.length > 1) {
                 e.preventDefault();
@@ -202,3 +313,6 @@
     </script>
 </body>
 </html>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                      КІНЕЦЬ ЧАСТИНИ 2 з 2                    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
