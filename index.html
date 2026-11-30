@@ -1301,7 +1301,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 11 з 15                    ║ */
-/* ║      Завантаження моделі гравця з номером як у trening.html  ║ */
+/* ║      Завантаження моделі гравця з вигнутим номером на спині  ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const jId = localStorage.getItem('eq_jerseys') || 'j1';
         const sId = localStorage.getItem('eq_shorts') || 's1';
@@ -1405,25 +1405,25 @@
                 }
             });
 
-            // Точна розмітка номера зі спини як у trening.html
-            const backNumberMesh = new THREE.Mesh(
-                new THREE.PlaneGeometry(30, 30),
-                new THREE.MeshBasicMaterial({
-                    map: createBackNumberTexture(num, numCol),
-                    transparent: true,
-                    side: THREE.DoubleSide,
-                    depthWrite: false
-                })
-            );
+            // Вигнутий номер нижче лопаток, що щільно прилягає до спини без висіння в повітрі
+            const backNumberMat = new THREE.MeshBasicMaterial({
+                map: createBackNumberTexture(num, numCol),
+                transparent: true,
+                depthWrite: false,
+                polygonOffset: true,
+                polygonOffsetFactor: -4
+            });
+            const curvedBackGeo = new THREE.CylinderGeometry(22.0, 20.5, 27, 24, 1, true, Math.PI - 0.52, 1.04);
+            const backNumberMesh = new THREE.Mesh(curvedBackGeo, backNumberMat);
+            backNumberMesh.scale.set(1.0, 1.0, 0.52);
 
             if (spineBone) {
-                backNumberMesh.position.set(0, 2.0, -13.2);
-                backNumberMesh.rotation.set(0.08, Math.PI, 0);
+                backNumberMesh.position.set(0, -1.5, -1.45);
+                backNumberMesh.rotation.set(0.05, 0, 0);
                 spineBone.add(backNumberMesh);
             } else {
-                backNumberMesh.scale.set(0.01, 0.01, 0.01);
-                backNumberMesh.position.set(0, 1.21, -0.132);
-                backNumberMesh.rotation.y = Math.PI;
+                backNumberMesh.scale.set(0.01, 0.01, 0.0052);
+                backNumberMesh.position.set(0, 1.18, -0.0145);
                 playerModel.add(backNumberMesh);
             }
 
