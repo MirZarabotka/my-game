@@ -14,17 +14,28 @@
         if (window.IS_IOS) {
             document.documentElement.classList.add('ios-lite');
             const showIosErr = (msg) => {
+                if (document.getElementById('ios-err-box')) {
+                    document.getElementById('ios-err-box').textContent += '\n' + msg;
+                    return;
+                }
                 const div = document.createElement('div');
-                div.style.cssText = 'position:fixed;top:62px;left:10px;right:10px;background:rgba(220,38,38,0.95);color:#fff;padding:10px;border-radius:10px;z-index:99999;font-size:11px;font-family:monospace;word-break:break-all;pointer-events:auto;';
+                div.id = 'ios-err-box';
+                div.style.cssText = 'position:fixed;top:62px;left:10px;right:10px;max-height:40vh;overflow:auto;background:rgba(220,38,38,0.95);color:#fff;padding:10px;border-radius:10px;z-index:99999;font-size:11px;font-family:monospace;white-space:pre-wrap;word-break:break-all;pointer-events:auto;';
                 div.textContent = msg;
                 (document.body || document.documentElement).appendChild(div);
             };
             window.addEventListener('error', (e) => {
-                showIosErr('JS Error: ' + (e.message || 'невідома') + ' | Файл: ' + (e.filename || 'inline') + ' | Рядок: ' + e.lineno);
+                if (!e.filename && e.lineno === 0) return; // ігноруємо крос-доменний шум
+                showIosErr('JS Error: ' + (e.message || '') + ' | Рядок: ' + e.lineno);
             });
             window.addEventListener('unhandledrejection', (e) => {
-                showIosErr('Promise Error: ' + (e.reason && (e.reason.message || String(e.reason))));
+                showIosErr('Promise: ' + (e.reason && (e.reason.message || String(e.reason))));
             });
+            const origErr = console.error;
+            console.error = function(...args) {
+                origErr.apply(console, args);
+                showIosErr('Console: ' + args.map(a => typeof a === 'object' ? (a.message || JSON.stringify(a)) : String(a)).join(' ').slice(0, 300));
+            };
         }
     </script>
     <style>
@@ -535,6 +546,7 @@
 
         const renderer = new THREE.WebGLRenderer({
             antialias: !isIOS,
+            precision: isIOS ? 'mediump' : 'highp',
             powerPreference: isIOS ? 'default' : 'high-performance'
         });
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -544,6 +556,10 @@
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
             renderer.toneMappingExposure = 1.15;
         }
+        renderer.domElement.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault();
+            console.error('WebGL Context Lost на iOS!');
+        });
         container.appendChild(renderer.domElement);
 
         scene.add(new THREE.AmbientLight(0xdbeafe, isIOS ? 1.45 : 1.05));
