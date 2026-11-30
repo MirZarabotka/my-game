@@ -1159,7 +1159,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ -->
 /* ║                   ПОЧАТОК ЧАСТИНИ 10 з 15                    ║ -->
-/* ║       Кріплення рукавиць, текстури форми з номером та м'яча  ║ -->
+/* ║       Кріплення рукавиць, текстури форми та м'яча            ║ -->
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function attachToSleeveEnd(holder, foreArmBone, handBone) {
             const armBone = foreArmBone || (handBone && handBone.parent);
@@ -1233,18 +1233,19 @@
                 ctx.fillRect(398, 0, 114, 512);
             }
 
-            // Малюємо номер прямо на тканині спини футболки
+            // Тимчасова сітка координат, щоб побачити точне місце спини на моделі
             ctx.save();
-            ctx.fillStyle = numCol;
-            ctx.strokeStyle = numCol === '#000000' ? '#ffffff' : '#000000';
-            ctx.lineWidth = 7;
-            ctx.font = '900 95px "Segoe UI", sans-serif';
+            ctx.font = 'bold 20px monospace';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            const backX = 308;
-            const backY = 230;
-            ctx.strokeText(String(num), backX, backY);
-            ctx.fillText(String(num), backX, backY);
+            for (let gx = 64; gx < 512; gx += 64) {
+                for (let gy = 64; gy < 512; gy += 64) {
+                    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+                    ctx.fillRect(gx - 28, gy - 12, 56, 24);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillText(`${gx},${gy}`, gx, gy);
+                }
+            }
             ctx.restore();
 
             const tex = new THREE.CanvasTexture(canvas);
