@@ -1,6 +1,6 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                     ПОЧАТОК ЧАСТИНИ 1 з 5                    ║ -->
-<!-- ║     nik.html — Стилі окремих карток та прев'ю профілю        ║ -->
+<!-- ║      nik.html — Закріплене прев'ю, акордеони та стилі        ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
@@ -20,48 +20,52 @@
             background: radial-gradient(circle at top, #0f294a, #040b17);
             color: #ffffff;
             display: flex; flex-direction: column; align-items: center;
-            padding: 16px 14px 40px;
-            gap: 14px;
+            padding: 0 14px 44px;
+            gap: 12px;
+        }
+        .sticky-top-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            width: 100%;
+            max-width: 430px;
+            background: linear-gradient(180deg, #09182e 78%, rgba(9, 24, 46, 0));
+            padding: 12px 0 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
         .header {
-            width: 100%; max-width: 430px;
+            width: 100%;
             display: flex; align-items: center; justify-content: space-between;
         }
         .back-btn {
             text-decoration: none; color: #f8fafc;
-            background: rgba(15, 23, 42, 0.92);
+            background: rgba(15, 23, 42, 0.95);
             border: 1.5px solid rgba(56, 189, 248, 0.45);
             border-radius: 14px; padding: 8px 13px;
             font-weight: 800; font-size: 0.88rem;
         }
         .coins-pill {
-            background: rgba(15, 23, 42, 0.92);
+            background: rgba(15, 23, 42, 0.95);
             color: #facc15; padding: 8px 13px;
             border-radius: 20px; border: 1px solid rgba(250, 204, 21, 0.45);
             font-weight: 900; font-size: 0.88rem;
         }
-        .section-card {
-            width: 100%; max-width: 430px;
-            background: rgba(15, 23, 42, 0.94);
-            border: 1.5px solid rgba(56, 189, 248, 0.32);
-            border-radius: 22px; padding: 16px;
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
-            display: flex; flex-direction: column; gap: 12px;
-        }
         .preview-box {
             background: linear-gradient(145deg, #0b172a, #172a46);
-            border: 1.5px solid rgba(56, 189, 248, 0.5);
-            border-radius: 22px; padding: 16px;
-            width: 100%; max-width: 430px;
+            border: 1.5px solid rgba(56, 189, 248, 0.55);
+            border-radius: 20px; padding: 12px 16px;
+            width: 100%;
             display: flex; align-items: center; justify-content: center; gap: 14px;
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
         }
         .preview-ava {
-            width: 64px; height: 64px; border-radius: 50%;
+            width: 56px; height: 56px; border-radius: 50%;
             border: 2.5px solid #38bdf8;
             background: #1e293b;
             display: flex; align-items: center; justify-content: center;
-            font-size: 1.85rem; font-weight: 900; color: #fff;
+            font-size: 1.7rem; font-weight: 900; color: #fff;
             overflow: hidden; flex-shrink: 0;
         }
         .preview-ava img {
@@ -71,7 +75,7 @@
             text-align: left; min-width: 0;
         }
         .preview-nick {
-            font-size: 1.5rem; font-weight: 900;
+            font-size: 1.45rem; font-weight: 900;
             letter-spacing: 0.4px;
             display: inline-block;
             max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -82,19 +86,44 @@
             -webkit-text-fill-color: transparent !important;
             color: transparent !important;
         }
+        .section-card {
+            width: 100%; max-width: 430px;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1.5px solid rgba(56, 189, 248, 0.32);
+            border-radius: 22px; padding: 14px 16px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+            display: flex; flex-direction: column; gap: 12px;
+        }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                      КІНЕЦЬ ЧАСТИНИ 1 з 5                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     ПОЧАТОК ЧАСТИНИ 2 з 5                    ║ */
-/* ║     nik.html — 3 окремі картки: Аватар, Нік та Кольори       ║ */
+/* ║     nik.html — Акордеони, кнопки фото та HTML-розмітка       ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         .section-title {
             font-size: 0.92rem; font-weight: 900; color: #f8fafc;
             display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer;
+        }
+        .title-right {
+            display: flex; align-items: center; gap: 8px;
+        }
+        .chevron {
+            font-size: 0.8rem; color: #38bdf8;
+            transition: transform 0.2s ease;
+        }
+        .section-card.collapsed .section-body {
+            display: none;
+        }
+        .section-card.collapsed .chevron {
+            transform: rotate(-90deg);
+        }
+        .section-body {
+            display: flex; flex-direction: column; gap: 10px;
         }
         .price-tag {
-            font-size: 0.76rem; font-weight: 900;
+            font-size: 0.74rem; font-weight: 900;
             padding: 4px 10px; border-radius: 10px;
             background: rgba(250, 204, 21, 0.15); color: #facc15;
             border: 1px solid rgba(250, 204, 21, 0.35);
@@ -127,31 +156,31 @@
             display: flex; gap: 8px;
         }
         .ava-btn {
-            flex: 1; padding: 11px 8px; border-radius: 12px;
+            flex: 1; padding: 12px 8px; border-radius: 12px;
             border: 1px solid rgba(56, 189, 248, 0.45);
             background: #1e293b; color: #f8fafc;
-            font-weight: 800; font-size: 0.8rem;
+            font-weight: 800; font-size: 0.82rem;
             cursor: pointer; text-align: center;
-            display: flex; align-items: center; justify-content: center;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
         }
         .ava-btn:active { transform: scale(0.96); }
-        .preset-avas {
-            display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+        .ava-btn:disabled { opacity: 0.6; cursor: wait; }
+        .upload-status {
+            display: none;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #38bdf8;
+            text-align: center;
+            padding: 6px;
+            background: rgba(56, 189, 248, 0.12);
+            border-radius: 10px;
         }
-        .preset-ava-item {
-            aspect-ratio: 1; border-radius: 12px;
-            background: #1e293b; border: 1.5px solid rgba(255,255,255,0.12);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.35rem; cursor: pointer;
-        }
-        .preset-ava-item.active {
-            border-color: #22c55e; background: rgba(34, 197, 94, 0.2);
-        }
+        .upload-status.visible { display: block; }
 
         .sub-label {
             font-size: 0.8rem; font-weight: 800; color: #94a3b8;
             display: flex; justify-content: space-between; align-items: center;
-            margin-top: 4px;
+            margin-top: 2px;
         }
         .colors-grid {
             display: grid; grid-template-columns: repeat(3, 1fr);
@@ -199,61 +228,77 @@
 </head>
 <body>
 
-    <div class="header">
-        <a href="index.html" class="back-btn" id="back-link">← Назад</a>
-        <div class="coins-pill" id="coins-pill">💰 500</div>
-    </div>
+    <div class="sticky-top-wrap">
+        <div class="header">
+            <a href="index.html" class="back-btn" id="back-link">← Назад</a>
+            <div class="coins-pill" id="coins-pill">💰 500</div>
+        </div>
 
-    <div class="preview-box">
-        <div class="preview-ava" id="preview-ava">⚽</div>
-        <div class="preview-text">
-            <div class="preview-nick" id="preview-nick">Гравець</div>
+        <div class="preview-box">
+            <div class="preview-ava" id="preview-ava">⚽</div>
+            <div class="preview-text">
+                <div class="preview-nick" id="preview-nick">Гравець</div>
+            </div>
         </div>
     </div>
 
-    <div class="section-card">
-        <div class="section-title">
+    <div class="section-card" id="card-ava">
+        <div class="section-title" data-toggle="card-ava">
             <span id="lbl-change-ava">🖼️ 1. Аватар профілю</span>
-            <span class="price-tag free" id="ava-price-badge">Безкоштовно (1-й раз)</span>
+            <div class="title-right">
+                <span class="price-tag free" id="ava-price-badge">Безкоштовно</span>
+                <span class="chevron">▼</span>
+            </div>
         </div>
-        <div class="ava-actions">
-            <button type="button" class="ava-btn" id="btn-tg-ava">✈️ Фото з Telegram</button>
-            <button type="button" class="ava-btn" id="btn-upload-ava">📷 З галереї</button>
-            <input type="file" id="ava-file-input" accept="image/*" style="display:none;">
+        <div class="section-body">
+            <div class="ava-actions">
+                <button type="button" class="ava-btn" id="btn-tg-ava">✈️ Фото з Telegram</button>
+                <button type="button" class="ava-btn" id="btn-upload-ava">📷 З галереї</button>
+                <input type="file" id="ava-file-input" accept="image/*" style="display:none;">
+            </div>
+            <div class="upload-status" id="upload-status">⏳ Завантаження фото...</div>
         </div>
-        <div class="preset-avas" id="preset-avas-grid"></div>
     </div>
 
-    <div class="section-card">
-        <div class="section-title">
+    <div class="section-card" id="card-nick">
+        <div class="section-title" data-toggle="card-nick">
             <span id="lbl-change-nick">✏️ 2. Змінити нікнейм</span>
-            <span class="price-tag free" id="nick-price-badge">Безкоштовно (1-й раз)</span>
+            <div class="title-right">
+                <span class="price-tag free" id="nick-price-badge">Безкоштовно (1-й раз)</span>
+                <span class="chevron">▼</span>
+            </div>
         </div>
-        <div class="nick-input-row">
-            <input type="text" id="nick-input" class="nick-input" maxlength="16" placeholder="Введи нік (3-16 симв.)">
-            <button type="button" class="save-btn" id="save-nick-btn">Зберегти</button>
+        <div class="section-body">
+            <div class="nick-input-row">
+                <input type="text" id="nick-input" class="nick-input" maxlength="16" placeholder="Введи нік (3-16 симв.)">
+                <button type="button" class="save-btn" id="save-nick-btn">Зберегти</button>
+            </div>
         </div>
     </div>
 
-    <div class="section-card">
-        <div class="section-title">
+    <div class="section-card" id="card-style">
+        <div class="section-title" data-toggle="card-style">
             <span id="lbl-style-section">🎨 3. Колір та градієнт ніка</span>
+            <div class="title-right">
+                <span class="chevron">▼</span>
+            </div>
         </div>
+        <div class="section-body">
+            <div class="sub-label">
+                <span id="lbl-solid-colors">Звичайні кольори</span>
+                <span class="price-tag">500 💰</span>
+            </div>
+            <div class="colors-grid" id="solid-grid"></div>
 
-        <div class="sub-label">
-            <span id="lbl-solid-colors">Звичайні кольори</span>
-            <span class="price-tag">500 💰</span>
-        </div>
-        <div class="colors-grid" id="solid-grid"></div>
+            <div class="sub-label">
+                <span id="lbl-grad-colors">Преміум градієнти</span>
+                <span class="price-tag">10 000 💰</span>
+            </div>
+            <div class="colors-grid" id="grad-grid"></div>
 
-        <div class="sub-label">
-            <span id="lbl-grad-colors">Преміум градієнти</span>
-            <span class="price-tag">10 000 💰</span>
-        </div>
-        <div class="colors-grid" id="grad-grid"></div>
-
-        <div class="buy-style-bar" id="buy-style-bar">
-            <button type="button" class="buy-style-btn" id="buy-style-btn">🛒 Купити обраний стиль</button>
+            <div class="buy-style-bar" id="buy-style-bar">
+                <button type="button" class="buy-style-btn" id="buy-style-btn">🛒 Купити обраний стиль</button>
+            </div>
         </div>
     </div>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
@@ -261,7 +306,7 @@
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                     ПОЧАТОК ЧАСТИНИ 3 з 5                    ║ -->
-<!-- ║        nik.html — Словник 5 мов та каталоги кольорів         ║ -->
+<!-- ║      nik.html — Словник 5 мов та 12 преміум-градієнтів       ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
         import { fbRequest } from './duel-api.js';
@@ -276,15 +321,19 @@
             uk: {
                 back: '← Назад',
                 changeAva: '🖼️ 1. Аватар профілю',
+                freeTag: 'Безкоштовно',
                 tgAva: '✈️ Фото з Telegram',
                 uploadAva: '📷 З галереї',
+                uploading: '⏳ Завантаження та стиснення фото...',
+                uploadDone: '✅ Аватар успішно оновлено!',
+                tgLoading: '⏳ Шукаємо фото профілю Telegram...',
                 changeNick: '✏️ 2. Змінити нікнейм',
                 styleSection: '🎨 3. Колір та градієнт ніка',
                 freeFirst: 'Безкоштовно (1-й раз)',
                 placeholder: 'Введи нік (3-16 симв.)',
                 save: 'Зберегти',
                 solidTitle: 'Звичайні кольори',
-                gradTitle: 'Преміум градієнти',
+                gradTitle: 'Преміум градієнти (12)',
                 equipped: 'Обрано',
                 owned: 'Куплено',
                 previewing: 'Перегляд',
@@ -293,20 +342,24 @@
                 errLen: 'Нік повинен містити від 3 до 16 символів!',
                 errCoins: 'Недостатньо монет!',
                 savedOk: '✅ Профіль успішно оновлено!',
-                noTgPhoto: 'У твоєму профілі Telegram немає відкритого фото.'
+                noTgPhoto: 'Telegram не передав фото профілю (перевір налаштування приватності фото в Telegram) або завантаж фото з галереї.'
             },
             en: {
                 back: '← Back',
                 changeAva: '🖼️ 1. Profile Avatar',
+                freeTag: 'Free',
                 tgAva: '✈️ Telegram Photo',
                 uploadAva: '📷 From Gallery',
+                uploading: '⏳ Uploading & compressing photo...',
+                uploadDone: '✅ Avatar updated!',
+                tgLoading: '⏳ Fetching Telegram photo...',
                 changeNick: '✏️ 2. Change Nickname',
                 styleSection: '🎨 3. Nickname Color & Gradient',
                 freeFirst: 'Free (1st time)',
                 placeholder: 'Enter nick (3-16 chars)',
                 save: 'Save',
                 solidTitle: 'Standard Colors',
-                gradTitle: 'Premium Gradients',
+                gradTitle: 'Premium Gradients (12)',
                 equipped: 'Active',
                 owned: 'Owned',
                 previewing: 'Preview',
@@ -315,20 +368,24 @@
                 errLen: 'Nickname must be 3 to 16 characters!',
                 errCoins: 'Not enough coins!',
                 savedOk: '✅ Profile updated!',
-                noTgPhoto: 'No public profile photo found in your Telegram account.'
+                noTgPhoto: 'Telegram did not provide a profile photo. Please upload one from your gallery.'
             },
             es: {
                 back: '← Atrás',
                 changeAva: '🖼️ 1. Avatar de perfil',
+                freeTag: 'Gratis',
                 tgAva: '✈️ Foto de Telegram',
                 uploadAva: '📷 De galería',
+                uploading: '⏳ Subiendo y comprimiendo foto...',
+                uploadDone: '✅ ¡Avatar actualizado!',
+                tgLoading: '⏳ Buscando foto de Telegram...',
                 changeNick: '✏️ 2. Cambiar apodo',
                 styleSection: '🎨 3. Color y degradado',
                 freeFirst: 'Gratis (1.ª vez)',
                 placeholder: 'Apodo (3-16 car.)',
                 save: 'Guardar',
                 solidTitle: 'Colores estándar',
-                gradTitle: 'Degradados premium',
+                gradTitle: 'Degradados premium (12)',
                 equipped: 'Activo',
                 owned: 'Comprado',
                 previewing: 'Vista previa',
@@ -337,20 +394,24 @@
                 errLen: '¡El apodo debe tener entre 3 y 16 caracteres!',
                 errCoins: '¡No hay suficientes monedas!',
                 savedOk: '✅ ¡Perfil actualizado!',
-                noTgPhoto: 'No se encontró foto de perfil pública en Telegram.'
+                noTgPhoto: 'Telegram no envió foto de perfil. Sube una desde tu galería.'
             },
             ar: {
                 back: '← رجوع',
                 changeAva: '🖼️ 1. صورة الملف الشخصي',
+                freeTag: 'مجانًا',
                 tgAva: '✈️ صورة تيليجرام',
                 uploadAva: '📷 من المعرض',
+                uploading: '⏳ جارٍ رفع وضغط الصورة...',
+                uploadDone: '✅ تم تحديث الصورة!',
+                tgLoading: '⏳ جارٍ البحث عن صورة تيليجرام...',
                 changeNick: '✏️ 2. تغيير الاسم المستعار',
                 styleSection: '🎨 3. لون وتدرج الاسم',
                 freeFirst: 'مجانًا (المرة الأولى)',
                 placeholder: 'أدخل الاسم (3-16 حرفًا)',
                 save: 'حفظ',
                 solidTitle: 'ألوان عادية',
-                gradTitle: 'تدرجات بريميوم',
+                gradTitle: 'تدرجات بريميوم (12)',
                 equipped: 'مُفعّل',
                 owned: 'مملوك',
                 previewing: 'معاينة',
@@ -359,20 +420,24 @@
                 errLen: 'يجب أن يتكون الاسم من 3 إلى 16 حرفًا!',
                 errCoins: 'لا توجد عملات كافية!',
                 savedOk: '✅ تم تحديث الملف الشخصي بنجاح!',
-                noTgPhoto: 'لا توجد صورة ملف شخصي متاحة في حساب تيليجرام.'
+                noTgPhoto: 'لم يرسل تيليجرام صورة الملف الشخصي. يرجى رفع صورة من المعرض.'
             },
             ru: {
                 back: '← Назад',
                 changeAva: '🖼️ 1. Аватар профиля',
+                freeTag: 'Бесплатно',
                 tgAva: '✈️ Фото из Telegram',
                 uploadAva: '📷 Из галереи',
+                uploading: '⏳ Загрузка и сжатие фото...',
+                uploadDone: '✅ Аватар успешно обновлён!',
+                tgLoading: '⏳ Поиск фото профиля Telegram...',
                 changeNick: '✏️ 2. Изменить никнейм',
                 styleSection: '🎨 3. Цвет и градиент ника',
                 freeFirst: 'Бесплатно (1-й раз)',
                 placeholder: 'Введи ник (3-16 симв.)',
                 save: 'Сохранить',
                 solidTitle: 'Обычные цвета',
-                gradTitle: 'Премиум градиенты',
+                gradTitle: 'Премиум градиенты (12)',
                 equipped: 'Выбрано',
                 owned: 'Куплено',
                 previewing: 'Просмотр',
@@ -381,7 +446,7 @@
                 errLen: 'Ник должен содержать от 3 до 16 символов!',
                 errCoins: 'Недостаточно монет!',
                 savedOk: '✅ Профиль успешно обновлён!',
-                noTgPhoto: 'В твоём профиле Telegram нет открытого фото.'
+                noTgPhoto: 'Telegram не передал фото профиля. Загрузи фото из галереи.'
             }
         };
 
@@ -403,23 +468,29 @@
             { id: 'g_fire', name: 'Інферно', val: 'linear-gradient(90deg, #ef4444, #f97316, #facc15)', price: 10000 },
             { id: 'g_toxic', name: 'Неон', val: 'linear-gradient(90deg, #4ade80, #22d3ee)', price: 10000 },
             { id: 'g_royal', name: 'Король', val: 'linear-gradient(90deg, #818cf8, #c084fc, #f472b6)', price: 10000 },
-            { id: 'g_ice', name: 'Льодовик', val: 'linear-gradient(90deg, #e0f2fe, #38bdf8, #0284c7)', price: 10000 }
+            { id: 'g_ice', name: 'Льодовик', val: 'linear-gradient(90deg, #e0f2fe, #38bdf8, #0284c7)', price: 10000 },
+            { id: 'g_sunset', name: 'Захід', val: 'linear-gradient(90deg, #fb7185, #fdba74, #fef08a)', price: 10000 },
+            { id: 'g_emerald', name: 'Матриця', val: 'linear-gradient(90deg, #10b981, #a3e635, #4ade80)', price: 10000 },
+            { id: 'g_ocean', name: 'Океан', val: 'linear-gradient(90deg, #2563eb, #06b6d4, #67e8f9)', price: 10000 },
+            { id: 'g_magma', name: 'Магма', val: 'linear-gradient(90deg, #dc2626, #f43f5e, #fb923c)', price: 10000 },
+            { id: 'g_amethyst', name: 'Аметист', val: 'linear-gradient(90deg, #7c3aed, #d946ef, #f0abfc)', price: 10000 },
+            { id: 'g_platinum', name: 'Платина', val: 'linear-gradient(90deg, #94a3b8, #f8fafc, #38bdf8)', price: 10000 }
         ];
 
         const ALL_STYLES = [...SOLID_COLORS, ...GRADIENT_COLORS];
-        const PRESET_AVATARS = ['⚽', '🥅', '🏆', '🔥', '👑', '⚡'];
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                      КІНЕЦЬ ЧАСТИНИ 3 з 5                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     ПОЧАТОК ЧАСТИНИ 4 з 5                    ║ */
-/* ║     nik.html — Стан гравця, прев'ю стилю та зміна аватара    ║ */
+/* ║     nik.html — Акордеон, прев'ю та синхронізація профілю     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const curLang = getLang();
         const L = TEXTS[curLang] || TEXTS.uk;
 
         document.getElementById('back-link').textContent = L.back;
         document.getElementById('lbl-change-ava').textContent = L.changeAva;
+        document.getElementById('ava-price-badge').textContent = L.freeTag;
         document.getElementById('btn-tg-ava').textContent = L.tgAva;
         document.getElementById('btn-upload-ava').textContent = L.uploadAva;
         document.getElementById('lbl-change-nick').textContent = L.changeNick;
@@ -429,16 +500,42 @@
         document.getElementById('lbl-solid-colors').textContent = L.solidTitle;
         document.getElementById('lbl-grad-colors').textContent = L.gradTitle;
 
-        const myId = localStorage.getItem('tg_player_id') || '';
+        // Згортання та розгортання карток при натисканні на заголовок
+        document.querySelectorAll('.section-title[data-toggle]').forEach((headerEl) => {
+            headerEl.addEventListener('click', () => {
+                const cardId = headerEl.getAttribute('data-toggle');
+                const cardEl = document.getElementById(cardId);
+                if (cardEl) cardEl.classList.toggle('collapsed');
+            });
+        });
+
+        function detectTelegramUser() {
+            let u = window.Telegram?.WebApp?.initDataUnsafe?.user;
+            if (!u) {
+                try {
+                    const raw = (window.location.hash || window.location.search || '').replace(/^[#?]/, '');
+                    const webAppData = new URLSearchParams(raw).get('tgWebAppData');
+                    if (webAppData) {
+                        const userJson = new URLSearchParams(webAppData).get('user');
+                        if (userJson) u = JSON.parse(userJson);
+                    }
+                } catch (e) {}
+            }
+            return u || null;
+        }
+
+        const tgUser = detectTelegramUser();
+        if (tgUser?.photo_url) {
+            localStorage.setItem('tg_photo_url', tgUser.photo_url);
+            localStorage.setItem('tg_player_avatar', tgUser.photo_url);
+        }
+
+        const myId = localStorage.getItem('tg_player_id') || (tgUser?.id ? `tg_${tgUser.id}` : '');
         let coins = Number(localStorage.getItem('player_coins') || 500);
         let nickChangedOnce = localStorage.getItem('nick_changed_once') === 'true';
-        let avaChangedOnce = localStorage.getItem('ava_changed_once') === 'true';
-
-        const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
-        if (tgUser?.photo_url) localStorage.setItem('tg_photo_url', tgUser.photo_url);
 
         let currentNick = localStorage.getItem('player_nick') || localStorage.getItem('tg_player_name') || (tgUser?.first_name || 'Гравець');
-        let currentAvatar = localStorage.getItem('player_avatar') || localStorage.getItem('tg_photo_url') || '⚽';
+        let currentAvatar = localStorage.getItem('player_avatar') || localStorage.getItem('tg_photo_url') || localStorage.getItem('tg_player_avatar') || '⚽';
         let activeStyleId = localStorage.getItem('nick_style_id') || 'c_white';
         let previewStyleId = activeStyleId;
         let ownedStyles = JSON.parse(localStorage.getItem('owned_nick_colors') || '["c_white"]');
@@ -449,10 +546,20 @@
         const previewNick = document.getElementById('preview-nick');
         const nickInput = document.getElementById('nick-input');
         const priceBadge = document.getElementById('nick-price-badge');
-        const avaPriceBadge = document.getElementById('ava-price-badge');
         const saveNickBtn = document.getElementById('save-nick-btn');
         const buyStyleBar = document.getElementById('buy-style-bar');
         const buyStyleBtn = document.getElementById('buy-style-btn');
+        const uploadStatusEl = document.getElementById('upload-status');
+
+        function setStatusMessage(msg) {
+            if (!msg) {
+                uploadStatusEl.classList.remove('visible');
+                uploadStatusEl.textContent = '';
+            } else {
+                uploadStatusEl.textContent = msg;
+                uploadStatusEl.classList.add('visible');
+            }
+        }
 
         function renderAvatarToBox(boxEl, avaVal) {
             if (!avaVal) avaVal = '⚽';
@@ -464,7 +571,7 @@
         }
 
         function applyNickStyleToElement(el, styleId) {
-            const item = ALL_STYLES.find(x => x.id === styleId) || SOLID_COLORS[0];
+            const item = ALL_STYLES.find(x => x.id === styleId) || SOLID_COLORS;
             if (item.id.startsWith('g_')) {
                 el.classList.add('nick-gradient-text');
                 el.style.backgroundImage = item.val;
@@ -490,14 +597,6 @@
                 priceBadge.classList.add('free');
             }
 
-            if (avaChangedOnce) {
-                avaPriceBadge.textContent = '2 000 💰';
-                avaPriceBadge.classList.remove('free');
-            } else {
-                avaPriceBadge.textContent = L.freeFirst;
-                avaPriceBadge.classList.add('free');
-            }
-
             const previewItem = ALL_STYLES.find(x => x.id === previewStyleId);
             if (previewItem && !ownedStyles.includes(previewItem.id)) {
                 buyStyleBar.classList.add('visible');
@@ -517,31 +616,18 @@
                 avatar: currentAvatar,
                 coins,
                 nickStyleId: activeStyleId,
-                nickChangedOnce,
-                avaChangedOnce
+                nickChangedOnce
             }).catch(() => {});
         }
 
-        async function changePlayerAvatar(newAvaVal) {
-            if (!newAvaVal || newAvaVal === currentAvatar) return;
-            const cost = avaChangedOnce ? 2000 : 0;
-            if (coins < cost) {
-                alert(`${L.errCoins} (${cost} 💰)`);
-                return;
-            }
-            if (cost > 0 && !confirm(`${L.changeAva} (${cost} 💰)?`)) return;
-
-            coins -= cost;
+        async function applyFreeAvatar(newAvaVal) {
+            if (!newAvaVal) return;
             currentAvatar = newAvaVal;
-            avaChangedOnce = true;
-
-            localStorage.setItem('player_coins', String(coins));
             localStorage.setItem('player_avatar', currentAvatar);
-            localStorage.setItem('ava_changed_once', 'true');
-
-            await syncProfileToFirebase();
             updateHeaderAndPreview();
-            renderPresetAvatars();
+            await syncProfileToFirebase();
+            setStatusMessage(L.uploadDone);
+            setTimeout(() => setStatusMessage(''), 2500);
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                      КІНЕЦЬ ЧАСТИНИ 4 з 5                    ║ */
@@ -550,65 +636,87 @@
 /* ║                     ПОЧАТОК ЧАСТИНИ 5 з 5                    ║ */
 /* ║    nik.html — Завантаження з галереї, TG фото та покупка     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-        document.getElementById('btn-tg-ava').addEventListener('click', async () => {
-            let tgPhoto = window.Telegram?.WebApp?.initDataUnsafe?.user?.photo_url || localStorage.getItem('tg_photo_url');
+        const btnTgAva = document.getElementById('btn-tg-ava');
+        const btnUploadAva = document.getElementById('btn-upload-ava');
+        const avaFileInput = document.getElementById('ava-file-input');
 
-            if (!tgPhoto && myId) {
-                const dbPlayer = await fbRequest('GET', `/players/${myId}.json`).catch(() => null);
-                if (dbPlayer && dbPlayer.tgPhotoUrl) {
-                    tgPhoto = dbPlayer.tgPhotoUrl;
-                    localStorage.setItem('tg_photo_url', tgPhoto);
+        btnTgAva.addEventListener('click', async () => {
+            btnTgAva.disabled = true;
+            setStatusMessage(L.tgLoading);
+
+            try {
+                const freshTgUser = detectTelegramUser();
+                let tgPhoto = freshTgUser?.photo_url
+                    || localStorage.getItem('tg_photo_url')
+                    || localStorage.getItem('tg_player_avatar');
+
+                // Перевіряємо також збережене фото у Firebase
+                if (!tgPhoto && myId) {
+                    const dbPlayer = await fbRequest('GET', `/players/${myId}.json`).catch(() => null);
+                    if (dbPlayer) {
+                        const candidate = dbPlayer.tgPhotoUrl || dbPlayer.avatar || '';
+                        if (candidate.startsWith('http')) {
+                            tgPhoto = candidate;
+                        }
+                    }
                 }
-            }
 
-            if (!tgPhoto) {
-                alert(L.noTgPhoto);
-                return;
+                if (!tgPhoto) {
+                    setStatusMessage('');
+                    alert(L.noTgPhoto);
+                    return;
+                }
+
+                localStorage.setItem('tg_photo_url', tgPhoto);
+                await applyFreeAvatar(tgPhoto);
+            } finally {
+                btnTgAva.disabled = false;
             }
-            changePlayerAvatar(tgPhoto);
         });
 
-        const avaFileInput = document.getElementById('ava-file-input');
-        document.getElementById('btn-upload-ava').addEventListener('click', () => {
+        btnUploadAva.addEventListener('click', () => {
             avaFileInput.value = '';
             avaFileInput.click();
         });
 
         avaFileInput.addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
+            const file = e.target.files && e.target.files;
             if (!file) return;
+
+            btnUploadAva.disabled = true;
+            setStatusMessage(L.uploading);
 
             const reader = new FileReader();
             reader.onload = (ev) => {
                 const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = 128;
-                    canvas.height = 128;
-                    const ctx = canvas.getContext('2d');
-                    const minSide = Math.min(img.width, img.height);
-                    const sx = (img.width - minSide) / 2;
-                    const sy = (img.height - minSide) / 2;
-                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 128, 128);
-                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-                    changePlayerAvatar(compressedDataUrl);
+                img.onload = async () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 128;
+                        canvas.height = 128;
+                        const ctx = canvas.getContext('2d');
+                        const minSide = Math.min(img.width, img.height);
+                        const sx = (img.width - minSide) / 2;
+                        const sy = (img.height - minSide) / 2;
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 128, 128);
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                        await applyFreeAvatar(compressedDataUrl);
+                    } finally {
+                        btnUploadAva.disabled = false;
+                    }
+                };
+                img.onerror = () => {
+                    btnUploadAva.disabled = false;
+                    setStatusMessage('');
                 };
                 img.src = ev.target.result;
             };
+            reader.onerror = () => {
+                btnUploadAva.disabled = false;
+                setStatusMessage('');
+            };
             reader.readAsDataURL(file);
         });
-
-        function renderPresetAvatars() {
-            const grid = document.getElementById('preset-avas-grid');
-            grid.innerHTML = '';
-            PRESET_AVATARS.forEach((emoji) => {
-                const btn = document.createElement('div');
-                btn.className = 'preset-ava-item' + (currentAvatar === emoji ? ' active' : '');
-                btn.textContent = emoji;
-                btn.onclick = () => changePlayerAvatar(emoji);
-                grid.appendChild(btn);
-            });
-        }
 
         saveNickBtn.addEventListener('click', async () => {
             const newNick = nickInput.value.trim();
@@ -721,7 +829,6 @@
         });
 
         updateHeaderAndPreview();
-        renderPresetAvatars();
         renderAllGrids();
     </script>
 </body>
