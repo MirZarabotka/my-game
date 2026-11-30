@@ -1017,8 +1017,8 @@
 /* ║                    КІНЕЦЬ ЧАСТИНИ 8 з 12                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 9 з 12                    ║ */
-/* ║      М'яч, форма та нападник (яскраві кольори та очистка)    ║ */
+/* ║                  ПОЧАТОК ЧАСТИНИ 9.1 з 12                    ║ */
+/* ║     Текстури м'яча, форми, номера та фарбування нападника    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function createBallTexture(c1, c2) {
             const c = document.createElement('canvas');
@@ -1061,15 +1061,25 @@
             const c = document.createElement('canvas');
             c.width = 256; c.height = 256;
             const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, 256, 256);
+
+            ctx.save();
+            ctx.translate(128, 128);
+            ctx.scale(0.72, 1.0);
+
             ctx.fillStyle = numCol;
             ctx.strokeStyle = numCol === '#000000' ? '#ffffff' : '#000000';
             ctx.lineWidth = 10;
-            ctx.font = '900 165px "Segoe UI", sans-serif';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.strokeText(num, 128, 128);
-            ctx.fillText(num, 128, 128);
+            ctx.font = '800 170px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeText(num, 0, 0);
+            ctx.fillText(num, 0, 0);
+            ctx.restore();
+
             const tex = new THREE.CanvasTexture(c);
             tex.colorSpace = THREE.SRGBColorSpace;
+            tex.needsUpdate = true;
             return tex;
         }
 
@@ -1145,19 +1155,17 @@
                         mat[key] = null;
                     }
                 });
-                // Скидаємо metalness, щоб після видалення metalnessMap шкіра не ставала чорною
                 if (typeof mat.metalness === 'number') mat.metalness = 0.05;
                 if (typeof mat.roughness === 'number') mat.roughness = 0.75;
                 mat.needsUpdate = true;
                 return mat;
             };
 
-            let spineBone = null;
+            let shirtMeshRef = null;
             model.traverse((child) => {
                 if (child.isBone && child.name) {
                     const n = child.name.toLowerCase();
                     strikerBones[n] = child;
-                    if (n.includes('spine2') || (!spineBone && n.includes('spine1'))) spineBone = child;
                 }
                 if (!child.isMesh || !child.material) return;
                 child.castShadow = !isIOS;
@@ -1165,6 +1173,7 @@
                 if (name.includes('shirt') || name.includes('top') || name.includes('jersey') || name.includes('torso')) {
                     if (child.material.dispose) child.material.dispose();
                     child.material = strikerShirtMat;
+                    shirtMeshRef = child;
                 } else if (name.includes('short') || name.includes('pant')) {
                     if (child.material.dispose) child.material.dispose();
                     child.material = strikerShortMat;
@@ -1176,6 +1185,7 @@
                         const mName = (m.name || '').toLowerCase();
                         if (mName.includes('shirt') || mName.includes('top') || idx === 1) {
                             if (m.dispose) m.dispose();
+                            shirtMeshRef = child;
                             return strikerShirtMat;
                         }
                         if (mName.includes('short') || idx === 2) {
@@ -1192,16 +1202,83 @@
                     stripHeavyMaps(child.material);
                 }
             });
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   КІНЕЦЬ ЧАСТИНИ 9.1 з 12                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                  ПОЧАТОК ЧАСТИНИ 9.2 з 12                    ║ */
+/* ║     Накладання номера по складках спини та завантаження 3D    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+            if (shirtMeshRef && shirtMeshRef.geometry) {
+                const srcGeo = shirtMeshRef.geometry;
+                const backGeo = srcGeo.clone();
+                const pos = backGeo.attributes.position;
+                const norm = backGeo.attributes.normal;
+                const index = backGeo.index;
 
-            const numMesh = new THREE.Mesh(
-                new THREE.PlaneGeometry(30, 30),
-                new THREE.MeshBasicMaterial({ map: createBackNumberTexture(num, numCol), transparent: true, side: THREE.DoubleSide, depthWrite: false })
-            );
-            if (spineBone) {
-                numMesh.position.set(0, 2.0, -13.2);
-                numMesh.rotation.set(0.08, Math.PI, 0);
-                spineBone.add(numMesh);
+                if (pos && norm && index) {
+                    const box = new THREE.Box3().setFromBufferAttribute(pos);
+                    const size = new THREE.Vector3();
+                    box.getSize(size);
+                    const center = new THREE.Vector3();
+                    box.getCenter(center);
+
+                    const polyMinX = center.x - size.x * 0.16;
+                    const polyMaxX = center.x + size.x * 0.16;
+                    const minX = center.x - size.x * 0.115;
+                    const maxX = center.x + size.x * 0.115;
+                    const minY = box.min.y + size.y * 0.45;
+                    const maxY = box.min.y + size.y * 0.77;
+
+                    const backIndices = [];
+                    const uvAttr = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
+
+                    for (let i = 0; i < pos.count; i++) {
+                        const u = 1.0 - (pos.getX(i) - minX) / (maxX - minX);
+                        const v = (pos.getY(i) - minY) / (maxY - minY);
+                        uvAttr.setXY(i, u, v);
+                    }
+                    backGeo.setAttribute('uv', uvAttr);
+
+                    for (let i = 0; i < index.count; i += 3) {
+                        const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+                        const nz = (norm.getZ(a) + norm.getZ(b) + norm.getZ(c)) / 3;
+                        const cx = (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3;
+                        const cy = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3;
+                        const cz = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3;
+
+                        if (nz < -0.35 && cz < center.z && cx >= polyMinX && cx <= polyMaxX && cy >= minY && cy <= maxY) {
+                            backIndices.push(a, b, c);
+                        }
+                    }
+
+                    if (backIndices.length > 0) {
+                        backGeo.setIndex(backIndices);
+                        const numTex = createBackNumberTexture(num, numCol);
+                        numTex.wrapS = THREE.ClampToEdgeWrapping;
+                        numTex.wrapT = THREE.ClampToEdgeWrapping;
+
+                        const decalMat = new THREE.MeshStandardMaterial({
+                            map: numTex,
+                            transparent: true,
+                            roughness: 0.7,
+                            depthWrite: false,
+                            polygonOffset: true,
+                            polygonOffsetFactor: -4
+                        });
+
+                        let numberOverlay;
+                        if (shirtMeshRef.isSkinnedMesh && shirtMeshRef.skeleton) {
+                            numberOverlay = new THREE.SkinnedMesh(backGeo, decalMat);
+                            numberOverlay.bind(shirtMeshRef.skeleton, shirtMeshRef.bindMatrix);
+                        } else {
+                            numberOverlay = new THREE.Mesh(backGeo, decalMat);
+                        }
+                        shirtMeshRef.parent.add(numberOverlay);
+                    }
+                }
             }
+
             strikerContainer.add(model);
         }
 
@@ -1218,7 +1295,7 @@
             hideLoader();
         }, undefined, () => hideLoader());
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    КІНЕЦЬ ЧАСТИНИ 9 з 12                     ║ */
+/* ║                   КІНЕЦЬ ЧАСТИНИ 9.2 з 12                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 10 з 12                    ║ */
