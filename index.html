@@ -8,19 +8,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Penalty 3D — Головне меню</title>
-    <script src="https://telegram.org"></script>
+    <script src="https://telegram.org" crossorigin="anonymous"></script>
     <script>
         window.IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         if (window.IS_IOS) {
             document.documentElement.classList.add('ios-lite');
             const showIosErr = (msg) => {
                 const div = document.createElement('div');
-                div.style.cssText = 'position:fixed;top:62px;left:10px;right:10px;background:rgba(220,38,38,0.95);color:#fff;padding:10px;border-radius:10px;z-index:99999;font-size:12px;font-family:monospace;word-break:break-all;pointer-events:auto;';
+                div.style.cssText = 'position:fixed;top:62px;left:10px;right:10px;background:rgba(220,38,38,0.95);color:#fff;padding:10px;border-radius:10px;z-index:99999;font-size:11px;font-family:monospace;word-break:break-all;pointer-events:auto;';
                 div.textContent = msg;
                 (document.body || document.documentElement).appendChild(div);
             };
             window.addEventListener('error', (e) => {
-                showIosErr('JS Error: ' + (e.message || 'невідома') + ' (рядок ' + e.lineno + ')');
+                showIosErr('JS Error: ' + (e.message || 'невідома') + ' | Файл: ' + (e.filename || 'inline') + ' | Рядок: ' + e.lineno);
             });
             window.addEventListener('unhandledrejection', (e) => {
                 showIosErr('Promise Error: ' + (e.reason && (e.reason.message || String(e.reason))));
@@ -380,7 +380,6 @@
         </div>
     </div>
 
-    <script async src="https://jspm.io"></script>
     <script type="importmap">
         {
             "imports": {
@@ -389,7 +388,7 @@
         }
     </script>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    КІНЕЦЬ ЧАСТИНИ 3 з 15                     ║ */
+<!-- ║                    КІНЕЦЬ ЧАСТИНИ 3 з 15                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 4 з 15                    ║ -->
