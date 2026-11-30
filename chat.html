@@ -713,7 +713,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 5 з 9                     ║ */
-/* ║        Ліги, авторизація гравця та ініціалізація 3D-сцени    ║ */
+/* ║     Ліги, авторизація, роль Засновника та 3D-в'ювер          ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const LEAGUES = [
             { id: 1, name: 'Дворовий футболіст', icon: '👟', minWins: 0, color: '#94a3b8' },
@@ -777,6 +777,16 @@
             const displayNick = cleanDisplayName(customNick || savedName || 'Гравець');
             const isFounder = username === FOUNDER_USERNAME || savedName.toLowerCase().includes('@' + FOUNDER_USERNAME) || localStorage.getItem('is_admin_androgame11') === 'true';
 
+            if (isFounder && id) {
+                localStorage.setItem('is_admin_androgame11', 'true');
+                // Записуємо в базу, щоб усі гравці бачили корону Засновника незалежно від ніка
+                fbRequest('PATCH', `/players/${id}.json`, {
+                    role: 'founder',
+                    username: FOUNDER_USERNAME
+                }).catch(() => {});
+                fbRequest('PUT', '/chat/founderId.json', id).catch(() => {});
+            }
+
             return {
                 id,
                 name: displayNick,
@@ -795,6 +805,7 @@
         let bansMap = {};
         let messagesMap = {};
         let duelsMap = {};
+        let founderDbId = '';
         let replyTarget = null;
         let banTargetPlayer = null;
 
@@ -826,11 +837,17 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 6.1 з 9                    ║ */
-/* ║     Перевірка банів та допоміжні функції аватара і тексту    ║ */
+/* ║     Перевірка ролей, банів та функції аватара й тексту       ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function isUserFounder(userId, userObj) {
+            if (!userId) return false;
             if (userId === me.id && me.isFounder) return true;
-            const n = String((userObj && userObj.name) || '').toLowerCase();
+            if (founderDbId && userId === founderDbId) return true;
+            const dbP = (playersMap && playersMap[userId]) || userObj || {};
+            if (dbP.role === 'founder') return true;
+            const uname = String(dbP.username || '').toLowerCase().replace(/^@/, '');
+            if (uname === FOUNDER_USERNAME) return true;
+            const n = String(dbP.name || '').toLowerCase();
             return n.includes('@' + FOUNDER_USERNAME);
         }
 
@@ -1357,18 +1374,20 @@
         };
 
         async function syncChatData() {
-            const [pData, mData, modData, bData, dData] = await Promise.all([
+            const [pData, mData, modData, bData, dData, fId] = await Promise.all([
                 fbRequest('GET', '/players.json').catch(() => ({})),
                 fbRequest('GET', '/chat/messages.json').catch(() => ({})),
                 fbRequest('GET', '/chat/moderators.json').catch(() => ({})),
                 fbRequest('GET', '/chat/bans.json').catch(() => ({})),
-                fbRequest('GET', '/duels.json').catch(() => ({}))
+                fbRequest('GET', '/duels.json').catch(() => ({})),
+                fbRequest('GET', '/chat/founderId.json').catch(() => '')
             ]);
             playersMap = pData || {};
             messagesMap = mData || {};
             moderatorsMap = modData || {};
             bansMap = bData || {};
             duelsMap = dData || {};
+            if (fId) founderDbId = String(fId);
 
             let maxTs = Date.now();
             if (messagesMap && typeof messagesMap === 'object') {
