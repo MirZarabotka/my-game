@@ -1200,7 +1200,7 @@
             glovesLoaded = true;
         }
 
-        function createJerseyTexture(jersey, num = '10', numCol = '#ffffff') {
+        function createJerseyTexture(jersey) {
             const size = isIOS ? 256 : 512;
             const canvas = document.createElement('canvas');
             canvas.width = size;
@@ -1233,23 +1233,30 @@
                 ctx.fillRect(398, 0, 114, 512);
             }
 
-            // Тимчасова сітка координат, щоб побачити точне місце спини на моделі
-            ctx.save();
-            ctx.font = 'bold 20px monospace';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            for (let gx = 64; gx < 512; gx += 64) {
-                for (let gy = 64; gy < 512; gy += 64) {
-                    ctx.fillStyle = 'rgba(0,0,0,0.65)';
-                    ctx.fillRect(gx - 28, gy - 12, 56, 24);
-                    ctx.fillStyle = '#fde047';
-                    ctx.fillText(`${gx},${gy}`, gx, gy);
-                }
-            }
-            ctx.restore();
-
             const tex = new THREE.CanvasTexture(canvas);
             tex.flipY = false;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        function createBackNumberTexture(num, numCol) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, 256, 256);
+
+            ctx.fillStyle = numCol;
+            ctx.strokeStyle = numCol === '#000000' ? '#ffffff' : '#000000';
+            ctx.lineWidth = 10;
+            ctx.font = '900 165px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeText(num, 128, 128);
+            ctx.fillText(num, 128, 128);
+
+            const tex = new THREE.CanvasTexture(canvas);
             tex.colorSpace = THREE.SRGBColorSpace;
             tex.needsUpdate = true;
             return tex;
@@ -1294,7 +1301,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 11 з 15                    ║ */
-/* ║    Завантаження моделі гравця з номером у текстурі форми     ║ */
+/* ║      Завантаження моделі гравця з вигнутим номером на спині  ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const jId = localStorage.getItem('eq_jerseys') || 'j1';
         const sId = localStorage.getItem('eq_shorts') || 's1';
@@ -1326,7 +1333,8 @@
                 return;
             }
 
-            const jerseyTex = createJerseyTexture(jersey, num, numCol);
+            const jerseyTex = createJerseyTexture(jersey);
+            let spineBone = null;
 
             const stripHeavyMaps = (mat) => {
                 if (!isIOS || !mat) return mat;
@@ -1354,6 +1362,10 @@
                     }
                     if (n.includes('hand') && n.includes('right') && !n.includes('middle') && !n.includes('index') && !n.includes('ring') && !n.includes('pinky') && !n.includes('thumb')) {
                         rightHandBone = child;
+                    }
+
+                    if (n.includes('spine2') || (!spineBone && n.includes('spine1'))) {
+                        spineBone = child;
                     }
                 }
 
@@ -1392,6 +1404,29 @@
                     stripHeavyMaps(child.material);
                 }
             });
+
+            // Вигнутий по формі спини сегмент циліндра замість плоскої таблички
+            const backNumberMat = new THREE.MeshBasicMaterial({
+                map: createBackNumberTexture(num, numCol),
+                transparent: true,
+                depthWrite: false,
+                polygonOffset: true,
+                polygonOffsetFactor: -4
+            });
+            // Радіус ~18 одиниць повторює вигин спини, дуга 1.15 рад (~66 градусів)
+            const curvedBackGeo = new THREE.CylinderGeometry(18.5, 17.5, 28, 16, 1, true, Math.PI - 0.58, 1.16);
+            const backNumberMesh = new THREE.Mesh(curvedBackGeo, backNumberMat);
+
+            if (spineBone) {
+                // Центруємо циліндр всередині торса так, щоб його вигнута стінка лягла точно по шкірі спини
+                backNumberMesh.position.set(0, 1.5, 6.4);
+                backNumberMesh.rotation.set(0.06, 0, 0);
+                spineBone.add(backNumberMesh);
+            } else {
+                backNumberMesh.scale.set(0.01, 0.01, 0.01);
+                backNumberMesh.position.set(0, 1.21, 0.064);
+                playerModel.add(backNumberMesh);
+            }
 
             scene.add(playerModel);
 
