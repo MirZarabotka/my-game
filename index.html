@@ -1301,7 +1301,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 11 з 15                    ║ */
-/* ║      Завантаження моделі гравця (без перчаток на iOS)        ║ */
+/* ║    Завантаження моделі гравця з очищенням пам'яті для iOS    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const jId = localStorage.getItem('eq_jerseys') || 'j1';
         const sId = localStorage.getItem('eq_shorts') || 's1';
@@ -1317,20 +1317,36 @@
         const gloveItem = CATALOG.gloves.find(x => x.id === gId) || CATALOG.gloves.at(0);
         const ballItem = CATALOG.balls.find(x => x.id === ballId) || CATALOG.balls.at(0);
 
+        ballMesh.material.map = createBallTexture(ballItem.c1, ballItem.c2);
+        ballMesh.material.needsUpdate = true;
+        ballMesh.position.set(0.34, 0.103, 0.24);
+        ballMesh.visible = true;
+
         loader.load('player.glb', (gltf) => {
+            if (isIOS) {
+                try { dracoLoader.dispose(); } catch (e) {}
+            }
+
             const playerModel = gltf.scene || (gltf.scenes && gltf.scenes.at(0));
             if (!playerModel) {
                 hideLoader();
                 return;
             }
 
-            ballMesh.material.map = createBallTexture(ballItem.c1, ballItem.c2);
-            ballMesh.material.needsUpdate = true;
-            ballMesh.position.set(0.34, 0.103, 0.24);
-            ballMesh.visible = true;
-
             const jerseyTex = createJerseyTexture(jersey);
             let spineBone = null;
+
+            const stripHeavyMaps = (mat) => {
+                if (!isIOS || !mat) return mat;
+                ['normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'bumpMap', 'emissiveMap'].forEach((key) => {
+                    if (mat[key]) {
+                        mat[key].dispose();
+                        mat[key] = null;
+                    }
+                });
+                mat.needsUpdate = true;
+                return mat;
+            };
 
             walkModel(playerModel, (child) => {
                 if (child.isBone && child.name) {
@@ -1357,25 +1373,33 @@
                 const name = (child.name || '').toLowerCase();
 
                 if (name.includes('shirt') || name.includes('top') || name.includes('jersey') || name.includes('torso')) {
+                    if (child.material.dispose) child.material.dispose();
                     child.material = new THREE.MeshStandardMaterial({ map: jerseyTex, roughness: 0.7 });
                 } else if (name.includes('short') || name.includes('pant')) {
+                    if (child.material.dispose) child.material.dispose();
                     child.material = new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
                 } else if (name.includes('shoe') || name.includes('boot')) {
+                    if (child.material.dispose) child.material.dispose();
                     child.material = new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
                 } else if (Array.isArray(child.material)) {
                     child.material = child.material.map((m, idx) => {
                         const mName = (m.name || '').toLowerCase();
                         if (mName.includes('shirt') || mName.includes('top') || idx === 1) {
+                            if (m.dispose) m.dispose();
                             return new THREE.MeshStandardMaterial({ map: jerseyTex, roughness: 0.7 });
                         }
                         if (mName.includes('short') || idx === 2) {
+                            if (m.dispose) m.dispose();
                             return new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
                         }
                         if (mName.includes('shoe') || mName.includes('boot') || idx === 3) {
+                            if (m.dispose) m.dispose();
                             return new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
                         }
-                        return m;
+                        return stripHeavyMaps(m);
                     });
+                } else {
+                    stripHeavyMaps(child.material);
                 }
             });
 
@@ -1401,7 +1425,6 @@
 
             scene.add(playerModel);
 
-            // ЗАВАНТАЖЕННЯ ПЕРЧАТОК ТІЛЬКИ НЕ ДЛЯ IPHONE (isIOS === false)
             if (!isIOS) {
                 loader.load(
                     './glove.glb?v=3',
@@ -1409,12 +1432,8 @@
                         try {
                             const gScene = gloveGltf.scene || (gloveGltf.scenes && gloveGltf.scenes.at(0));
                             if (gScene) mountGloveModel(gScene, gloveItem.c1);
-                        } catch (e) {
-                            console.error('Помилка рукавиць:', e);
-                        }
-                    },
-                    undefined,
-                    (err) => console.error('Помилка завантаження glove.glb:', err)
+                        } catch (e) {}
+                    }
                 );
             }
 
@@ -1425,8 +1444,7 @@
             }
 
             hideLoader();
-        }, undefined, (err) => {
-            console.error('Помилка завантаження player.glb:', err);
+        }, undefined, () => {
             hideLoader();
         });
 /* ╔══════════════════════════════════════════════════════════════╗ */
