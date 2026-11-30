@@ -1,13 +1,13 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     ПОЧАТОК ЧАСТИНИ 1 з 2                    ║ -->
-<!-- ║          nik.html — Стилі та HTML-розмітка профілю           ║ -->
+<!-- ║                     ПОЧАТОК ЧАСТИНИ 1 з 5                    ║ -->
+<!-- ║        nik.html — Шапка та стилі попереднього перегляду      ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Penalty 3D — Нік та стиль</title>
+    <title>Penalty 3D — Нік, аватар та стиль</title>
     <script src="https://telegram.org"></script>
     <style>
         * {
@@ -20,7 +20,7 @@
             background: radial-gradient(circle at top, #0f294a, #040b17);
             color: #ffffff;
             display: flex; flex-direction: column; align-items: center;
-            padding: 16px 14px 32px;
+            padding: 16px 14px 36px;
         }
         .header {
             width: 100%; max-width: 430px;
@@ -46,22 +46,37 @@
             border: 1px solid rgba(56, 189, 248, 0.35);
             border-radius: 24px; padding: 18px;
             box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
-            display: flex; flex-direction: column; gap: 16px;
+            display: flex; flex-direction: column; gap: 18px;
         }
         .preview-box {
             background: linear-gradient(145deg, #0b172a, #172a46);
             border: 1.5px solid rgba(56, 189, 248, 0.4);
             border-radius: 18px; padding: 16px;
-            text-align: center;
+            display: flex; align-items: center; justify-content: center; gap: 14px;
+        }
+        .preview-ava {
+            width: 62px; height: 62px; border-radius: 50%;
+            border: 2.5px solid #38bdf8;
+            background: #1e293b;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; font-weight: 900; color: #fff;
+            overflow: hidden; flex-shrink: 0;
+        }
+        .preview-ava img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .preview-text {
+            text-align: left; min-width: 0;
         }
         .preview-tg {
             font-size: 0.78rem; color: #94a3b8; font-weight: 700;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
         }
         .preview-nick {
-            font-size: 1.55rem; font-weight: 900;
+            font-size: 1.45rem; font-weight: 900;
             letter-spacing: 0.4px;
             display: inline-block;
+            max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
         .nick-gradient-text {
             -webkit-background-clip: text !important;
@@ -69,6 +84,13 @@
             -webkit-text-fill-color: transparent !important;
             color: transparent !important;
         }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                      КІНЕЦЬ ЧАСТИНИ 1 з 5                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     ПОЧАТОК ЧАСТИНИ 2 з 5                    ║ */
+/* ║        nik.html — Стилі сітки кольорів та HTML-розмітка      ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         .section-title {
             font-size: 0.86rem; font-weight: 800; color: #cbd5e1;
             display: flex; justify-content: space-between; align-items: center;
@@ -104,6 +126,30 @@
         }
         .save-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
+        .ava-actions {
+            display: flex; gap: 8px; margin-bottom: 10px;
+        }
+        .ava-btn {
+            flex: 1; padding: 10px 8px; border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: #1e293b; color: #f8fafc;
+            font-weight: 800; font-size: 0.8rem;
+            cursor: pointer; text-align: center;
+        }
+        .ava-btn:active { transform: scale(0.96); }
+        .preset-avas {
+            display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+        }
+        .preset-ava-item {
+            aspect-ratio: 1; border-radius: 12px;
+            background: #1e293b; border: 1.5px solid rgba(255,255,255,0.12);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.35rem; cursor: pointer;
+        }
+        .preset-ava-item.active {
+            border-color: #22c55e; background: rgba(34, 197, 94, 0.2);
+        }
+
         .colors-grid {
             display: grid; grid-template-columns: repeat(3, 1fr);
             gap: 8px;
@@ -113,12 +159,16 @@
             border: 1.5px solid rgba(255, 255, 255, 0.12);
             border-radius: 14px; padding: 10px 6px;
             display: flex; flex-direction: column; align-items: center; gap: 6px;
-            cursor: pointer; transition: transform 0.14s, border-color 0.2s;
+            cursor: pointer; transition: transform 0.14s, border-color 0.2s, background 0.2s;
         }
         .color-item:active { transform: scale(0.95); }
+        .color-item.previewing {
+            border-color: #facc15;
+            background: rgba(250, 204, 21, 0.15);
+        }
         .color-item.equipped {
             border-color: #22c55e;
-            background: rgba(34, 197, 94, 0.16);
+            background: rgba(34, 197, 94, 0.18);
         }
         .color-swatch {
             width: 34px; height: 34px; border-radius: 50%;
@@ -127,6 +177,21 @@
         .color-name { font-size: 0.74rem; font-weight: 800; color: #e2e8f0; }
         .color-cost { font-size: 0.7rem; font-weight: 900; color: #facc15; }
         .color-item.owned .color-cost { color: #4ade80; }
+
+        .buy-style-bar {
+            display: none;
+            margin-top: 10px;
+        }
+        .buy-style-bar.visible {
+            display: block;
+        }
+        .buy-style-btn {
+            width: 100%; padding: 13px; border-radius: 14px; border: none;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff; font-weight: 900; font-size: 0.92rem;
+            cursor: pointer; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+        }
+        .buy-style-btn:active { transform: scale(0.97); }
     </style>
 </head>
 <body>
@@ -138,8 +203,24 @@
 
     <div class="card">
         <div class="preview-box">
-            <div class="preview-tg" id="preview-tg">@player</div>
-            <div class="preview-nick" id="preview-nick">Гравець</div>
+            <div class="preview-ava" id="preview-ava">⚽</div>
+            <div class="preview-text">
+                <div class="preview-tg" id="preview-tg">@player</div>
+                <div class="preview-nick" id="preview-nick">Гравець</div>
+            </div>
+        </div>
+
+        <div>
+            <div class="section-title">
+                <span id="lbl-change-ava">🖼️ Аватар профілю</span>
+                <span class="price-tag free" id="ava-price-badge">Безкоштовно (1-й раз)</span>
+            </div>
+            <div class="ava-actions">
+                <button class="ava-btn" id="btn-tg-ava">✈️ Фото з Telegram</button>
+                <label class="ava-btn" for="ava-file-input" id="lbl-upload-ava">📷 Завантажити фото</label>
+                <input type="file" id="ava-file-input" accept="image/*" style="display:none;">
+            </div>
+            <div class="preset-avas" id="preset-avas-grid"></div>
         </div>
 
         <div>
@@ -167,14 +248,18 @@
                 <span class="price-tag">10 000 💰</span>
             </div>
             <div class="colors-grid" id="grad-grid"></div>
+
+            <div class="buy-style-bar" id="buy-style-bar">
+                <button class="buy-style-btn" id="buy-style-btn">🛒 Купити обраний стиль</button>
+            </div>
         </div>
     </div>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                      КІНЕЦЬ ЧАСТИНИ 1 з 2                    ║ -->
+<!-- ║                      КІНЕЦЬ ЧАСТИНИ 2 з 5                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     ПОЧАТОК ЧАСТИНИ 2 з 3                    ║ -->
-<!-- ║    nik.html — Словник 5 мов, кольори та попередній перегляд  ║ -->
+<!-- ║                     ПОЧАТОК ЧАСТИНИ 3 з 5                    ║ -->
+<!-- ║        nik.html — Словник 5 мов та каталоги кольорів         ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
         import { fbRequest } from './duel-api.js';
@@ -188,6 +273,9 @@
         const TEXTS = {
             uk: {
                 back: '← Назад',
+                changeAva: '🖼️ Аватар профілю',
+                tgAva: '✈️ Фото з Telegram',
+                uploadAva: '📷 Завантажити фото',
                 changeNick: '✏️ Змінити нікнейм',
                 freeFirst: 'Безкоштовно (1-й раз)',
                 placeholder: 'Введи нік (3-16 симв.)',
@@ -196,12 +284,19 @@
                 gradTitle: '✨ Преміум градієнти',
                 equipped: 'Обрано',
                 owned: 'Куплено',
+                previewing: 'Перегляд',
+                buyBtn: '🛒 Купити та застосувати:',
+                confirmBuy: 'Підтвердити покупку стилю',
                 errLen: 'Нік повинен містити від 3 до 16 символів!',
                 errCoins: 'Недостатньо монет!',
-                savedOk: '✅ Нікнейм успішно оновлено!'
+                savedOk: '✅ Профіль успішно оновлено!',
+                noTgPhoto: 'У твоєму профілі Telegram немає відкритого фото.'
             },
             en: {
                 back: '← Back',
+                changeAva: '🖼️ Profile Avatar',
+                tgAva: '✈️ Telegram Photo',
+                uploadAva: '📷 Upload Photo',
                 changeNick: '✏️ Change Nickname',
                 freeFirst: 'Free (1st time)',
                 placeholder: 'Enter nick (3-16 chars)',
@@ -210,12 +305,19 @@
                 gradTitle: '✨ Premium Gradients',
                 equipped: 'Active',
                 owned: 'Owned',
+                previewing: 'Preview',
+                buyBtn: '🛒 Buy & Apply:',
+                confirmBuy: 'Confirm style purchase',
                 errLen: 'Nickname must be 3 to 16 characters!',
                 errCoins: 'Not enough coins!',
-                savedOk: '✅ Nickname updated!'
+                savedOk: '✅ Profile updated!',
+                noTgPhoto: 'No public profile photo found in your Telegram account.'
             },
             es: {
                 back: '← Atrás',
+                changeAva: '🖼️ Avatar de perfil',
+                tgAva: '✈️ Foto de Telegram',
+                uploadAva: '📷 Subir foto',
                 changeNick: '✏️ Cambiar apodo',
                 freeFirst: 'Gratis (1.ª vez)',
                 placeholder: 'Apodo (3-16 car.)',
@@ -224,12 +326,19 @@
                 gradTitle: '✨ Degradados premium',
                 equipped: 'Activo',
                 owned: 'Comprado',
+                previewing: 'Vista previa',
+                buyBtn: '🛒 Comprar y aplicar:',
+                confirmBuy: 'Confirmar compra de estilo',
                 errLen: '¡El apodo debe tener entre 3 y 16 caracteres!',
                 errCoins: '¡No hay suficientes monedas!',
-                savedOk: '✅ ¡Apodo actualizado!'
+                savedOk: '✅ ¡Perfil actualizado!',
+                noTgPhoto: 'No se encontró foto de perfil pública en Telegram.'
             },
             ar: {
                 back: '← رجوع',
+                changeAva: '🖼️ صورة الملف الشخصي',
+                tgAva: '✈️ صورة تيليجرام',
+                uploadAva: '📷 رفع صورة',
                 changeNick: '✏️ تغيير الاسم المستعار',
                 freeFirst: 'مجانًا (المرة الأولى)',
                 placeholder: 'أدخل الاسم (3-16 حرفًا)',
@@ -238,12 +347,19 @@
                 gradTitle: '✨ تدرجات بريميوم',
                 equipped: 'مُفعّل',
                 owned: 'مملوك',
+                previewing: 'معاينة',
+                buyBtn: '🛒 شراء وتطبيق:',
+                confirmBuy: 'تأكيد شراء النمط',
                 errLen: 'يجب أن يتكون الاسم من 3 إلى 16 حرفًا!',
                 errCoins: 'لا توجد عملات كافية!',
-                savedOk: '✅ تم تحديث الاسم بنجاح!'
+                savedOk: '✅ تم تحديث الملف الشخصي بنجاح!',
+                noTgPhoto: 'لا توجد صورة ملف شخصي متاحة في حساب تيليجرام.'
             },
             ru: {
                 back: '← Назад',
+                changeAva: '🖼️ Аватар профиля',
+                tgAva: '✈️ Фото из Telegram',
+                uploadAva: '📷 Загрузить фото',
                 changeNick: '✏️ Изменить никнейм',
                 freeFirst: 'Бесплатно (1-й раз)',
                 placeholder: 'Введи ник (3-16 симв.)',
@@ -252,9 +368,13 @@
                 gradTitle: '✨ Премиум градиенты',
                 equipped: 'Выбрано',
                 owned: 'Куплено',
+                previewing: 'Просмотр',
+                buyBtn: '🛒 Купить и применить:',
+                confirmBuy: 'Подтвердить покупку стиля',
                 errLen: 'Ник должен содержать от 3 до 16 символов!',
                 errCoins: 'Недостаточно монет!',
-                savedOk: '✅ Никнейм успешно обновлён!'
+                savedOk: '✅ Профиль успешно обновлён!',
+                noTgPhoto: 'В твоём профиле Telegram нет открытого фото.'
             }
         };
 
@@ -279,10 +399,22 @@
             { id: 'g_ice', name: 'Льодовик', val: 'linear-gradient(90deg, #e0f2fe, #38bdf8, #0284c7)', price: 10000 }
         ];
 
+        const ALL_STYLES = [...SOLID_COLORS, ...GRADIENT_COLORS];
+        const PRESET_AVATARS = ['⚽', '🥅', '🏆', '🔥', '👑', '⚡'];
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                      КІНЕЦЬ ЧАСТИНИ 3 з 5                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     ПОЧАТОК ЧАСТИНИ 4 з 5                    ║ */
+/* ║     nik.html — Стан гравця, прев'ю стилю та зміна аватара    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         const curLang = getLang();
         const L = TEXTS[curLang] || TEXTS.uk;
 
         document.getElementById('back-link').textContent = L.back;
+        document.getElementById('lbl-change-ava').textContent = L.changeAva;
+        document.getElementById('btn-tg-ava').textContent = L.tgAva;
+        document.getElementById('lbl-upload-ava').textContent = L.uploadAva;
         document.getElementById('lbl-change-nick').textContent = L.changeNick;
         document.getElementById('nick-input').placeholder = L.placeholder;
         document.getElementById('save-nick-btn').textContent = L.save;
@@ -292,26 +424,42 @@
         const myId = localStorage.getItem('tg_player_id') || '';
         let coins = Number(localStorage.getItem('player_coins') || 500);
         let nickChangedOnce = localStorage.getItem('nick_changed_once') === 'true';
+        let avaChangedOnce = localStorage.getItem('ava_changed_once') === 'true';
 
         const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
         const savedTgLogin = localStorage.getItem('tg_username') || (tgUser?.username ? '@' + tgUser.username : (tgUser?.first_name || '@player'));
         if (tgUser?.username) localStorage.setItem('tg_username', '@' + tgUser.username);
+        if (tgUser?.photo_url) localStorage.setItem('tg_photo_url', tgUser.photo_url);
 
         let currentNick = localStorage.getItem('player_nick') || localStorage.getItem('tg_player_name') || (tgUser?.first_name || 'Гравець');
+        let currentAvatar = localStorage.getItem('player_avatar') || localStorage.getItem('tg_photo_url') || '⚽';
         let activeStyleId = localStorage.getItem('nick_style_id') || 'c_white';
+        let previewStyleId = activeStyleId;
         let ownedStyles = JSON.parse(localStorage.getItem('owned_nick_colors') || '["c_white"]');
         if (!ownedStyles.includes('c_white')) ownedStyles.push('c_white');
 
         const coinsPill = document.getElementById('coins-pill');
+        const previewAva = document.getElementById('preview-ava');
         const previewTg = document.getElementById('preview-tg');
         const previewNick = document.getElementById('preview-nick');
         const nickInput = document.getElementById('nick-input');
         const priceBadge = document.getElementById('nick-price-badge');
+        const avaPriceBadge = document.getElementById('ava-price-badge');
         const saveNickBtn = document.getElementById('save-nick-btn');
+        const buyStyleBar = document.getElementById('buy-style-bar');
+        const buyStyleBtn = document.getElementById('buy-style-btn');
+
+        function renderAvatarToBox(boxEl, avaVal) {
+            if (!avaVal) avaVal = '⚽';
+            if (avaVal.startsWith('http') || avaVal.startsWith('data:image')) {
+                boxEl.innerHTML = `<img src="${avaVal}" alt="ava">`;
+            } else {
+                boxEl.textContent = avaVal;
+            }
+        }
 
         function applyNickStyleToElement(el, styleId) {
-            const all = [...SOLID_COLORS, ...GRADIENT_COLORS];
-            const item = all.find(x => x.id === styleId) || SOLID_COLORS;
+            const item = ALL_STYLES.find(x => x.id === styleId) || SOLID_COLORS;
             if (item.id.startsWith('g_')) {
                 el.classList.add('nick-gradient-text');
                 el.style.backgroundImage = item.val;
@@ -325,9 +473,10 @@
 
         function updateHeaderAndPreview() {
             coinsPill.textContent = `💰 ${coins}`;
+            renderAvatarToBox(previewAva, currentAvatar);
             previewTg.textContent = savedTgLogin.startsWith('@') ? savedTgLogin : `@${savedTgLogin}`;
             previewNick.textContent = nickInput.value.trim() || currentNick;
-            applyNickStyleToElement(previewNick, activeStyleId);
+            applyNickStyleToElement(previewNick, previewStyleId);
 
             if (nickChangedOnce) {
                 priceBadge.textContent = '5 000 💰';
@@ -336,25 +485,111 @@
                 priceBadge.textContent = L.freeFirst;
                 priceBadge.classList.add('free');
             }
+
+            if (avaChangedOnce) {
+                avaPriceBadge.textContent = '2 000 💰';
+                avaPriceBadge.classList.remove('free');
+            } else {
+                avaPriceBadge.textContent = L.freeFirst;
+                avaPriceBadge.classList.add('free');
+            }
+
+            // Показуємо кнопку покупки лише якщо обраний для перегляду стиль ще не куплений
+            const previewItem = ALL_STYLES.find(x => x.id === previewStyleId);
+            if (previewItem && !ownedStyles.includes(previewItem.id)) {
+                buyStyleBar.classList.add('visible');
+                buyStyleBtn.textContent = `${L.buyBtn} ${previewItem.name} (${previewItem.price} 💰)`;
+            } else {
+                buyStyleBar.classList.remove('visible');
+            }
         }
 
         nickInput.value = currentNick;
         nickInput.addEventListener('input', updateHeaderAndPreview);
-//<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-//<!-- ║                      КІНЕЦЬ ЧАСТИНИ 2 з 3                    ║ -->
-//<!-- ╚══════════════════════════════════════════════════════════════╝ -->
-//<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-//<!-- ║                     ПОЧАТОК ЧАСТИНИ 3 з 3                    ║ -->
-//<!-- ║    nik.html — Збереження ніка, покупка стилів та фінал       ║ -->
-//<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+
         async function syncProfileToFirebase() {
             if (!myId) return;
             await fbRequest('PATCH', `/players/${myId}.json`, {
                 name: currentNick,
+                avatar: currentAvatar,
                 coins,
                 nickStyleId: activeStyleId,
-                nickChangedOnce
+                nickChangedOnce,
+                avaChangedOnce
             }).catch(() => {});
+        }
+
+        async function changePlayerAvatar(newAvaVal) {
+            if (!newAvaVal || newAvaVal === currentAvatar) return;
+            const cost = avaChangedOnce ? 2000 : 0;
+            if (coins < cost) {
+                alert(`${L.errCoins} (${cost} 💰)`);
+                return;
+            }
+            if (cost > 0 && !confirm(`${L.changeAva} (${cost} 💰)?`)) return;
+
+            coins -= cost;
+            currentAvatar = newAvaVal;
+            avaChangedOnce = true;
+
+            localStorage.setItem('player_coins', String(coins));
+            localStorage.setItem('player_avatar', currentAvatar);
+            localStorage.setItem('ava_changed_once', 'true');
+
+            await syncProfileToFirebase();
+            updateHeaderAndPreview();
+            renderPresetAvatars();
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                      КІНЕЦЬ ЧАСТИНИ 4 з 5                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     ПОЧАТОК ЧАСТИНИ 5 з 5                    ║ */
+/* ║    nik.html — Завантаження фото, нік та покупка стилю        ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        document.getElementById('btn-tg-ava').addEventListener('click', () => {
+            const tgPhoto = localStorage.getItem('tg_photo_url') || tgUser?.photo_url;
+            if (!tgPhoto) {
+                alert(L.noTgPhoto);
+                return;
+            }
+            changePlayerAvatar(tgPhoto);
+        });
+
+        document.getElementById('ava-file-input').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files;
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 128;
+                    canvas.height = 128;
+                    const ctx = canvas.getContext('2d');
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 128, 128);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    changePlayerAvatar(compressedDataUrl);
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function renderPresetAvatars() {
+            const grid = document.getElementById('preset-avas-grid');
+            grid.innerHTML = '';
+            PRESET_AVATARS.forEach((emoji) => {
+                const btn = document.createElement('div');
+                btn.className = 'preset-ava-item' + (currentAvatar === emoji ? ' active' : '');
+                btn.textContent = emoji;
+                btn.onclick = () => changePlayerAvatar(emoji);
+                grid.appendChild(btn);
+            });
         }
 
         saveNickBtn.addEventListener('click', async () => {
@@ -389,6 +624,31 @@
             alert(L.savedOk);
         });
 
+        // Покупка обраного в прев'ю кольору або градієнта після підтвердження
+        buyStyleBtn.addEventListener('click', async () => {
+            const item = ALL_STYLES.find(x => x.id === previewStyleId);
+            if (!item || ownedStyles.includes(item.id)) return;
+
+            if (coins < item.price) {
+                alert(`${L.errCoins} (${item.price} 💰)`);
+                return;
+            }
+
+            if (!confirm(`${L.confirmBuy}: "${item.name}" — ${item.price} 💰?`)) return;
+
+            coins -= item.price;
+            ownedStyles.push(item.id);
+            activeStyleId = item.id;
+
+            localStorage.setItem('player_coins', String(coins));
+            localStorage.setItem('owned_nick_colors', JSON.stringify(ownedStyles));
+            localStorage.setItem('nick_style_id', activeStyleId);
+
+            await syncProfileToFirebase();
+            updateHeaderAndPreview();
+            renderAllGrids();
+        });
+
         function renderColorGrid(containerId, items) {
             const grid = document.getElementById(containerId);
             grid.innerHTML = '';
@@ -396,35 +656,34 @@
             items.forEach((item) => {
                 const isOwned = ownedStyles.includes(item.id);
                 const isEquipped = activeStyleId === item.id;
+                const isPreviewing = !isOwned && previewStyleId === item.id;
 
                 const div = document.createElement('div');
-                div.className = 'color-item' + (isOwned ? ' owned' : '') + (isEquipped ? ' equipped' : '');
+                div.className = 'color-item'
+                    + (isOwned ? ' owned' : '')
+                    + (isEquipped ? ' equipped' : '')
+                    + (isPreviewing ? ' previewing' : '');
+
+                const statusText = isEquipped
+                    ? L.equipped
+                    : (isPreviewing ? L.previewing : (isOwned ? L.owned : `${item.price} 💰`));
+
                 div.innerHTML = `
                     <div class="color-swatch" style="background: ${item.val};"></div>
                     <div class="color-name">${item.name}</div>
-                    <div class="color-cost">${isEquipped ? L.equipped : (isOwned ? L.owned : item.price + ' 💰')}</div>
+                    <div class="color-cost">${statusText}</div>
                 `;
 
                 div.onclick = async () => {
-                    if (isEquipped) return;
+                    previewStyleId = item.id;
 
-                    if (!isOwned) {
-                        if (coins < item.price) {
-                            alert(`${L.errCoins} (${item.price} 💰)`);
-                            return;
-                        }
-                        if (!confirm(`${item.name} — ${item.price} 💰?`)) return;
-
-                        coins -= item.price;
-                        ownedStyles.push(item.id);
-                        localStorage.setItem('player_coins', String(coins));
-                        localStorage.setItem('owned_nick_colors', JSON.stringify(ownedStyles));
+                    // Якщо колір вже куплений — застосовуємо його одразу безкоштовно
+                    if (isOwned && activeStyleId !== item.id) {
+                        activeStyleId = item.id;
+                        localStorage.setItem('nick_style_id', activeStyleId);
+                        await syncProfileToFirebase();
                     }
 
-                    activeStyleId = item.id;
-                    localStorage.setItem('nick_style_id', activeStyleId);
-
-                    await syncProfileToFirebase();
                     updateHeaderAndPreview();
                     renderAllGrids();
                 };
@@ -446,10 +705,11 @@
         });
 
         updateHeaderAndPreview();
+        renderPresetAvatars();
         renderAllGrids();
     </script>
 </body>
 </html>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                      КІНЕЦЬ ЧАСТИНИ 3 з 3                    ║ -->
+<!-- ║                      КІНЕЦЬ ЧАСТИНИ 5 з 5                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
