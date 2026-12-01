@@ -1648,7 +1648,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                  ПОЧАТОК ЧАСТИНИ 11.2 з 15                   ║ */
-/* ║    Накладання номера, зменшення гравця на 30% та рукавиці    ║ */
+/* ║    Накладання номера (+35%), зменшення гравця та рукавиці    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
             if (shirtMeshRef && shirtMeshRef.geometry) {
                 const srcGeo = shirtMeshRef.geometry;
@@ -1664,12 +1664,12 @@
                     const center = new THREE.Vector3();
                     box.getCenter(center);
 
-                    const polyMinX = center.x - size.x * 0.19;
-                    const polyMaxX = center.x + size.x * 0.19;
-                    const minX = center.x - size.x * 0.138;
-                    const maxX = center.x + size.x * 0.138;
-                    const minY = box.min.y + size.y * 0.418;
-                    const maxY = box.min.y + size.y * 0.802;
+                    const polyMinX = center.x - size.x * 0.215;
+                    const polyMaxX = center.x + size.x * 0.215;
+                    const minX = center.x - size.x * 0.155;
+                    const maxX = center.x + size.x * 0.155;
+                    const minY = box.min.y + size.y * 0.395;
+                    const maxY = box.min.y + size.y * 0.825;
 
                     const backIndices = [];
                     const uvAttr = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
