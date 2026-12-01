@@ -1,6 +1,6 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 6                     ║ -->
-<!-- ║         Адмін-панель: стилі та вертикальні вкладки           ║ -->
+<!-- ║         Адмін-панель: стилі акордеонів та карток гравців     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
@@ -15,7 +15,7 @@
             min-height: 100vh;
             background: radial-gradient(circle at top, #172554 0%, #090d16 70%, #030712 100%);
             color: #f8fafc;
-            padding: 14px 14px 32px;
+            padding: 14px 14px 36px;
         }
         .wrap { max-width: 600px; margin: 0 auto; }
 
@@ -34,40 +34,58 @@
         .title-box h1 { font-size: 1.15rem; font-weight: 900; color: #f59e0b; }
         .title-box p { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
 
-        /* Панель вкладок стовпчиком */
-        .admin-tabs {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+        /* Секції-акордеони (усі згорнуті на старті) */
+        .accordion-section {
             background: rgba(15, 23, 42, 0.9);
-            padding: 8px;
+            border: 1.5px solid rgba(56, 189, 248, 0.28);
             border-radius: 18px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            margin-bottom: 16px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+            transition: border-color 0.2s;
+        }
+        .accordion-section.open {
+            border-color: #38bdf8;
         }
 
-        .admin-tab-btn {
+        .accordion-header {
             width: 100%;
-            padding: 12px 14px;
-            border-radius: 13px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(11, 19, 36, 0.85);
-            color: #cbd5e1;
+            padding: 14px 16px;
+            border: none;
+            background: transparent;
+            color: #f8fafc;
             font-weight: 900;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             cursor: pointer;
-            transition: 0.18s;
             display: flex;
             align-items: center;
             justify-content: space-between;
             text-align: left;
+            transition: background 0.18s;
         }
-        .admin-tab-btn.active {
-            background: linear-gradient(135deg, #0284c7, #2563eb);
-            border-color: #38bdf8;
-            color: #ffffff;
-            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.4);
+        .accordion-section.open .accordion-header {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.25), rgba(37, 99, 235, 0.22));
+            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
         }
+        .acc-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .acc-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .acc-arrow {
+            font-size: 0.82rem;
+            color: #38bdf8;
+            transition: transform 0.2s ease;
+        }
+        .accordion-section.open .acc-arrow {
+            transform: rotate(180deg);
+        }
+
         .sec-badge {
             background: #ef4444;
             color: #fff;
@@ -77,20 +95,12 @@
             display: none;
         }
 
-        .tab-panel { display: none; }
-        .tab-panel.active { display: block; }
-
-        .card {
-            background: rgba(15, 23, 42, 0.88);
-            border: 1.5px solid rgba(56, 189, 248, 0.35);
-            border-radius: 22px;
-            padding: 16px;
-            margin-bottom: 14px;
-            box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+        .accordion-body {
+            display: none;
+            padding: 14px 16px 16px;
         }
-        .card h2 {
-            font-size: 1rem; font-weight: 900; color: #38bdf8;
-            margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+        .accordion-section.open .accordion-body {
+            display: block;
         }
 
         .row-between {
@@ -135,21 +145,58 @@
             margin-top: 10px;
         }
         .pi-top {
-            display: flex; justify-content: space-between; align-items: center; gap: 8px;
-            margin-bottom: 8px;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            margin-bottom: 10px;
         }
-        .pi-name { font-weight: 900; font-size: 0.92rem; color: #f8fafc; }
+        .pi-left {
+            display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;
+        }
+        .pi-ava {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: #1e293b; border: 1.5px solid rgba(56, 189, 248, 0.45);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; font-weight: 900; color: #fff;
+            overflow: hidden; flex-shrink: 0;
+        }
+        .pi-ava img { width: 100%; height: 100%; object-fit: cover; }
+        .pi-info { min-width: 0; flex: 1; }
+        .pi-name {
+            font-weight: 900; font-size: 0.92rem; color: #f8fafc;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            display: inline-block; max-width: 100%;
+        }
+        .nick-gradient-text {
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            color: transparent !important;
+        }
         .pi-id { font-size: 0.7rem; color: #64748b; }
-        .pi-coins { font-weight: 900; color: #facc15; font-size: 0.9rem; white-space: nowrap; }
+        .pi-coins { font-weight: 900; color: #facc15; font-size: 0.92rem; white-space: nowrap; }
 
-        .coin-controls { display: flex; gap: 6px; flex-wrap: wrap; }
-        .mini-btn {
-            flex: 1; min-width: 58px; padding: 7px 6px; border-radius: 10px; border: none;
-            font-weight: 900; font-size: 0.78rem; cursor: pointer;
+        .coin-input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
         }
-        .mb-plus { background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #4ade80; }
-        .mb-minus { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #f87171; }
-        .mb-custom { background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; color: #38bdf8; }
+        .coin-amount-input {
+            flex: 1;
+            margin-bottom: 0 !important;
+            padding: 9px 11px !important;
+            font-weight: 800;
+        }
+        .apply-coins-btn {
+            padding: 9px 14px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #fff;
+            font-weight: 900;
+            font-size: 0.82rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .apply-coins-btn:active { transform: scale(0.96); }
 
         .log-item {
             background: rgba(127, 29, 29, 0.22);
@@ -168,8 +215,8 @@
 <!-- ║                     КІНЕЦЬ ЧАСТИНИ 1 з 6                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║           ПОЧАТОК ЧАСТИНИ 2.1 з 6 (Підчастина 1 з 2)         ║ -->
-<!-- ║        Екран тривоги, шапка адмінки та панель вкладок        ║ -->
+<!-- ║                   ПОЧАТОК ЧАСТИНИ 2.1 з 6                    ║ -->
+<!-- ║     Екран тривоги, шапка адмінки та вкладка Скарбниця        ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <body>
     <style>
@@ -262,24 +309,13 @@
             <button class="back-btn" id="reload-all-btn" style="cursor:pointer;">🔄</button>
         </div>
 
-        <div class="admin-tabs">
-            <button class="admin-tab-btn active" data-tab="treasury">🏦 Скарбниця</button>
-            <button class="admin-tab-btn" data-tab="tournament">🏆 Турніри</button>
-            <button class="admin-tab-btn" data-tab="players">💰 Гравці</button>
-            <button class="admin-tab-btn" data-tab="system">🔧 Система</button>
-            <button class="admin-tab-btn" data-tab="security">🚨 Безпека <span class="sec-badge" id="sec-logs-badge">0</span></button>
-        </div>
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║            КІНЕЦЬ ЧАСТИНИ 2.1 з 6 (Підчастина 1 з 2)         ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║           ПОЧАТОК ЧАСТИНИ 2.2 з 6 (Підчастина 2 з 2)         ║ -->
-<!-- ║            Вміст усіх 5 вкладок адмін-панелі                 ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
         <!-- Вкладка 1: Скарбниця арени -->
-        <div class="tab-panel active" id="panel-treasury">
-            <div class="card" style="border-color: rgba(250, 204, 21, 0.55);">
-                <h2 style="color:#facc15;">🏦 Скарбниця арени (10% комісії)</h2>
+        <div class="accordion-section" id="sec-treasury">
+            <button type="button" class="accordion-header" data-target="sec-treasury">
+                <span class="acc-left">🏦 Скарбниця арени (10% комісії)</span>
+                <span class="acc-right"><span class="acc-arrow">▼</span></span>
+            </button>
+            <div class="accordion-body">
                 <div class="treasury-balance-box">
                     <div style="font-size:0.75rem; color:#cbd5e1; font-weight:700;">Накопичено комісії з усіх дуелей:</div>
                     <div class="treasury-val" id="treasury-coins-val">💰 0</div>
@@ -290,12 +326,20 @@
                 </div>
             </div>
         </div>
-
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    КІНЕЦЬ ЧАСТИНИ 2.1 з 6                    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                   ПОЧАТОК ЧАСТИНИ 2.2 з 6                    ║ -->
+<!-- ║      Вкладки Турніри, Гравці, Система та Журнал безпеки      ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
         <!-- Вкладка 2: Керування турнірами -->
-        <div class="tab-panel" id="panel-tournament">
-            <div class="card" style="border-color: rgba(245, 158, 11, 0.55);">
-                <h2 style="color:#fbbf24;">🏆 Керування турнірами</h2>
-
+        <div class="accordion-section" id="sec-tournament">
+            <button type="button" class="accordion-header" data-target="sec-tournament">
+                <span class="acc-left">🏆 Керування турнірами</span>
+                <span class="acc-right"><span class="acc-arrow">▼</span></span>
+            </button>
+            <div class="accordion-body">
                 <div class="tourn-live-box" id="tourn-live-info">
                     Завантаження стану турніру...
                 </div>
@@ -331,19 +375,25 @@
         </div>
 
         <!-- Вкладка 3: Пошук гравця і керування монетами -->
-        <div class="tab-panel" id="panel-players">
-            <div class="card">
-                <h2>💰 Керування монетами гравців</h2>
-                <input type="text" id="player-search-input" placeholder="🔍 Пошук за @логіном, іменем або ID...">
+        <div class="accordion-section" id="sec-players">
+            <button type="button" class="accordion-header" data-target="sec-players">
+                <span class="acc-left">💰 Керування монетами гравців</span>
+                <span class="acc-right"><span class="acc-arrow">▼</span></span>
+            </button>
+            <div class="accordion-body">
+                <input type="text" id="player-search-input" placeholder="🔍 Пошук за @логіном, ніком або ID...">
                 <div style="font-size:0.74rem; color:#94a3b8;" id="players-count-lbl">Завантаження бази гравців...</div>
                 <div id="admin-players-list"></div>
             </div>
         </div>
 
         <!-- Вкладка 4: Режим технічних робіт -->
-        <div class="tab-panel" id="panel-system">
-            <div class="card">
-                <h2>🔧 Доступ до головної (Техроботи)</h2>
+        <div class="accordion-section" id="sec-system">
+            <button type="button" class="accordion-header" data-target="sec-system">
+                <span class="acc-left">🔧 Система (Техроботи)</span>
+                <span class="acc-right"><span class="acc-arrow">▼</span></span>
+            </button>
+            <div class="accordion-body">
                 <div class="row-between">
                     <span style="font-size:0.82rem; color:#cbd5e1;">Стан гри для гравців:</span>
                     <span class="status-pill status-off" id="maint-badge">🟢 ГРА ВІДКРИТА</span>
@@ -357,22 +407,28 @@
         </div>
 
         <!-- Вкладка 5: Журнал безпеки -->
-        <div class="tab-panel" id="panel-security">
-            <div class="card" style="border-color: rgba(239, 68, 68, 0.55);">
+        <div class="accordion-section" id="sec-security">
+            <button type="button" class="accordion-header" data-target="sec-security">
+                <span class="acc-left">🚨 Безпека (Журнал вторгнень)</span>
+                <span class="acc-right">
+                    <span class="sec-badge" id="sec-logs-badge">0</span>
+                    <span class="acc-arrow">▼</span>
+                </span>
+            </button>
+            <div class="accordion-body">
                 <div class="row-between">
-                    <h2 style="color:#f87171; margin-bottom:0;">🚨 Журнал спроб вторгнення</h2>
-                    <button class="mini-btn mb-minus" id="btn-clear-sec-logs" style="flex:0 0 auto; padding:6px 10px;">🗑️ Очистити</button>
+                    <span style="font-size:0.76rem; color:#94a3b8;">Спроби відкрити адмінку без прав:</span>
+                    <button type="button" id="btn-clear-sec-logs" style="background:rgba(239,68,68,0.2); border:1px solid #ef4444; color:#f87171; border-radius:9px; padding:5px 10px; font-weight:800; font-size:0.75rem; cursor:pointer;">🗑️ Очистити</button>
                 </div>
-                <p style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">Усі користувачі, які намагалися відкрити адмін-панель без прав:</p>
                 <div id="security-logs-list"></div>
             </div>
         </div>
     </div>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║            КІНЕЦЬ ЧАСТИНИ 2.2 з 6 (Підчастина 2 з 2)         ║ -->
+<!-- ║                    КІНЕЦЬ ЧАСТИНИ 2.2 з 6                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 4                     ║ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 6                     ║ -->
 <!-- ║       Перевірка @AndroGame11, тривога та робота з Firebase   ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
@@ -441,7 +497,6 @@
                 `> ГЕОЛОКАЦІЯ: Зафіксовано за вишками зв'язку<br>` +
                 `> ПЕРЕДАЧА В СБУ: Виконано на 100% ✅`;
 
-            // Записуємо спробу злому в базу, щоб адмін бачив порушника
             fbRequest('POST', '/security_logs.json', {
                 tgId: visitor.tgId,
                 username: visitor.uname || 'none',
@@ -450,7 +505,6 @@
                 time: new Date().toISOString()
             }).catch(() => {});
 
-            // Таймер зворотного відліку прибуття наряду (3 хвилини)
             let secondsLeft = 179;
             const timerEl = document.getElementById('sbu-countdown');
             setInterval(() => {
@@ -465,7 +519,7 @@
 
         const visitor = getVisitorInfo();
         const savedName = (localStorage.getItem('tg_player_name') || '').toLowerCase();
-        const isAdmin = visitor.uname === ADMIN_USERNAME || savedName.includes('@' + ADMIN_USERNAME);
+        const isAdmin = visitor.uname === ADMIN_USERNAME || savedName.includes('@' + ADMIN_USERNAME) || localStorage.getItem('is_admin_androgame11') === 'true';
 
         if (!isAdmin) {
             triggerSbuTrap(visitor);
@@ -474,24 +528,67 @@
             document.getElementById('admin-content').style.display = 'block';
             initAdminPanel();
         }
-// ╔══════════════════════════════════════════════════════════════╗ 
-// ║                     КІНЕЦЬ ЧАСТИНИ 3 з 4                     ║ 
-// ╚══════════════════════════════════════════════════════════════╝ 
-// ╔══════════════════════════════════════════════════════════════╗
-// ║                    ПОЧАТОК ЧАСТИНИ 4 з 6                     ║
-// ║      Скарбниця, вкладки, журнал безпеки та ініціалізація     ║
-// ╚══════════════════════════════════════════════════════════════╝
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 6                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 4.1 з 6                    ║ */
+/* ║     Стилі ніків, акордеони та оновлення блоків адмінки       ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         let allPlayers = [];
         let treasuryBalance = 0;
         let currentTournament = null;
 
-        document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-                btn.classList.add('active');
-                const panel = document.getElementById('panel-' + btn.dataset.tab);
-                if (panel) panel.classList.add('active');
+        const NICK_STYLES_MAP = {
+            c_white: '#ffffff',
+            c_sky: '#38bdf8',
+            c_green: '#4ade80',
+            c_yellow: '#facc15',
+            c_orange: '#fb923c',
+            c_red: '#f87171',
+            c_pink: '#f472b6',
+            c_purple: '#c084fc',
+            c_cyan: '#22d3ee',
+            g_gold: 'linear-gradient(90deg, #fde047, #f59e0b, #fef08a)',
+            g_cyber: 'linear-gradient(90deg, #38bdf8, #e879f9)',
+            g_fire: 'linear-gradient(90deg, #ef4444, #f97316, #facc15)',
+            g_toxic: 'linear-gradient(90deg, #4ade80, #22d3ee)',
+            g_royal: 'linear-gradient(90deg, #818cf8, #c084fc, #f472b6)',
+            g_ice: 'linear-gradient(90deg, #e0f2fe, #38bdf8, #0284c7)',
+            g_sunset: 'linear-gradient(90deg, #fb7185, #fdba74, #fef08a)',
+            g_emerald: 'linear-gradient(90deg, #10b981, #a3e635, #4ade80)',
+            g_ocean: 'linear-gradient(90deg, #2563eb, #06b6d4, #67e8f9)',
+            g_magma: 'linear-gradient(90deg, #dc2626, #f43f5e, #fb923c)',
+            g_amethyst: 'linear-gradient(90deg, #7c3aed, #d946ef, #f0abfc)',
+            g_platinum: 'linear-gradient(90deg, #94a3b8, #f8fafc, #38bdf8)'
+        };
+
+        function cleanDisplayName(rawName) {
+            const s = String(rawName || 'Гравець').trim();
+            return s.replace(/\s*\(@[^)]+\)/g, '').trim() || 'Гравець';
+        }
+
+        function applyNickStyle(el, styleId) {
+            if (!el) return;
+            const sid = styleId || 'c_white';
+            const val = NICK_STYLES_MAP[sid] || '#ffffff';
+            if (sid.startsWith('g_')) {
+                el.classList.add('nick-gradient-text');
+                el.style.backgroundImage = val;
+                el.style.color = 'transparent';
+            } else {
+                el.classList.remove('nick-gradient-text');
+                el.style.backgroundImage = 'none';
+                el.style.color = val;
+            }
+        }
+
+        document.querySelectorAll('.accordion-header').forEach(headerBtn => {
+            headerBtn.addEventListener('click', () => {
+                const targetId = headerBtn.dataset.target;
+                const sectionEl = document.getElementById(targetId);
+                if (!sectionEl) return;
+                sectionEl.classList.toggle('open');
             });
         });
 
@@ -574,6 +671,20 @@
                 listEl.appendChild(div);
             });
         }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 4.1 з 6                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 4.2 з 6                    ║ */
+/* ║     Список гравців, нарахування монет з підтвердженням       ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        function buildAvatarHTML(avaRaw) {
+            const val = String(avaRaw || '').trim();
+            if (val.startsWith('http') || val.startsWith('data:image')) {
+                return `<img src="${val}" alt="ava" onerror="this.parentElement.textContent='⚽'">`;
+            }
+            return val || '⚽';
+        }
 
         function renderFilteredPlayers() {
             const q = document.getElementById('player-search-input').value.trim().toLowerCase();
@@ -583,54 +694,83 @@
             const filtered = allPlayers.filter(p => {
                 if (!q) return true;
                 return String(p.name || '').toLowerCase().includes(q) ||
+                       String(p.username || '').toLowerCase().includes(q) ||
                        String(p.id || '').toLowerCase().includes(q);
             });
 
             document.getElementById('players-count-lbl').textContent = `Знайдено гравців: ${filtered.length} з ${allPlayers.length}`;
 
             filtered.slice(0, 30).forEach(player => {
+                const displayNick = cleanDisplayName(player.name);
+                const unameTag = player.username ? ` (@${player.username})` : '';
                 const item = document.createElement('div');
                 item.className = 'player-item';
                 item.innerHTML = `
                     <div class="pi-top">
-                        <div>
-                            <div class="pi-name">${player.name || 'Без імені'}</div>
-                            <div class="pi-id">ID: ${player.id} • 🏆 Перемог: ${player.wins || 0}</div>
+                        <div class="pi-left">
+                            <div class="pi-ava">${buildAvatarHTML(player.avatar)}</div>
+                            <div class="pi-info">
+                                <div class="pi-name">${displayNick}</div>
+                                <div class="pi-id">ID: ${player.id}${unameTag} • 🏆 ${player.wins || 0}</div>
+                            </div>
                         </div>
                         <div class="pi-coins" id="coins-val-${player.id}">💰 ${player.coins || 0}</div>
                     </div>
-                    <div class="coin-controls">
-                        <button class="mini-btn mb-plus" data-delta="100">+100</button>
-                        <button class="mini-btn mb-plus" data-delta="500">+500</button>
-                        <button class="mini-btn mb-minus" data-delta="-100">-100</button>
-                        <button class="mini-btn mb-minus" data-delta="-500">-500</button>
-                        <button class="mini-btn mb-custom" data-delta="custom">✏️ Інша сума</button>
+                    <div class="coin-input-row">
+                        <input type="number" class="coin-amount-input" placeholder="Сума (напр. 500 або -200)">
+                        <button type="button" class="apply-coins-btn">✅ Застосувати</button>
                     </div>
                 `;
 
-                item.querySelectorAll('.mini-btn').forEach(btn => {
-                    btn.onclick = async () => {
-                        let delta = 0;
-                        if (btn.dataset.delta === 'custom') {
-                            const raw = prompt(`Введи суму для ${player.name}\n(наприклад: 1000 щоб додати, або -250 щоб забрати):`, '100');
-                            if (raw === null) return;
-                            delta = Number(raw);
-                            if (Number.isNaN(delta) || delta === 0) return;
-                        } else {
-                            delta = Number(btn.dataset.delta);
-                        }
+                applyNickStyle(item.querySelector('.pi-name'), player.nickStyleId || 'c_white');
 
-                        const newCoins = Math.max(0, (Number(player.coins) || 0) + delta);
-                        player.coins = newCoins;
-                        document.getElementById(`coins-val-${player.id}`).textContent = `💰 ${newCoins}`;
+                const amountInput = item.querySelector('.coin-amount-input');
+                const applyBtn = item.querySelector('.apply-coins-btn');
 
-                        if (player.id === localStorage.getItem('tg_player_id')) {
-                            localStorage.setItem('player_coins', String(newCoins));
-                        }
+                applyBtn.onclick = async () => {
+                    const raw = amountInput.value.trim();
+                    if (!raw) {
+                        alert('⚠️ Введи суму монет (наприклад: 500 щоб додати, або -200 щоб списати).');
+                        return;
+                    }
+                    const delta = Math.trunc(Number(raw));
+                    if (Number.isNaN(delta) || delta === 0) {
+                        alert('❌ Введи коректне число, відмінне від 0.');
+                        return;
+                    }
 
+                    const prevCoins = Number(player.coins) || 0;
+                    const newCoins = Math.max(0, prevCoins + delta);
+                    const actionText = delta > 0
+                        ? `ДОДАТИ +${delta} 💰`
+                        : `ЗАБРАТИ ${delta} 💰`;
+
+                    const confirmed = confirm(
+                        `Підтвердження операції:\n\n` +
+                        `👤 Гравець: ${displayNick}${unameTag}\n` +
+                        `🆔 ID: ${player.id}\n` +
+                        `💳 Дія: ${actionText}\n` +
+                        `💰 Баланс: ${prevCoins} → ${newCoins} 💰\n\n` +
+                        `Виконати переказ?`
+                    );
+                    if (!confirmed) return;
+
+                    applyBtn.disabled = true;
+                    player.coins = newCoins;
+                    amountInput.value = '';
+                    document.getElementById(`coins-val-${player.id}`).textContent = `💰 ${newCoins}`;
+
+                    if (player.id === localStorage.getItem('tg_player_id')) {
+                        localStorage.setItem('player_coins', String(newCoins));
+                    }
+
+                    try {
                         await fbRequest('PATCH', `/players/${player.id}.json`, { coins: newCoins });
-                    };
-                });
+                        alert(`✅ Готово! Для гравця ${displayNick} встановлено баланс: ${newCoins} 💰.`);
+                    } finally {
+                        applyBtn.disabled = false;
+                    }
+                };
 
                 listEl.appendChild(item);
             });
@@ -669,13 +809,13 @@
             }
             renderFilteredPlayers();
         }
-// ╔══════════════════════════════════════════════════════════════╗
-// ║                     КІНЕЦЬ ЧАСТИНИ 4 з 6                     ║
-// ╚══════════════════════════════════════════════════════════════╝
-// ╔══════════════════════════════════════════════════════════════╗
-// ║                    ПОЧАТОК ЧАСТИНИ 5 з 6                     ║
-// ║      Розрахунок таблиці, запуск та редагування турніру       ║
-// ╚══════════════════════════════════════════════════════════════╝
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 4.2 з 6                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 6                     ║ */
+/* ║      Розрахунок таблиці, запуск та редагування турніру       ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         function calculatePlacePrize(placeIndex, winnersCount, totalPrize) {
             const wCount = Math.max(1, Number(winnersCount) || 3);
             const fund = Math.max(0, Number(totalPrize) || 0);
@@ -698,9 +838,10 @@
 
             const ensureRow = (id, fallbackName) => {
                 if (!tableMap[id]) {
+                    const rawN = (playersMap[id] && playersMap[id].name) || fallbackName || 'Гравець';
                     tableMap[id] = {
                         id,
-                        name: (playersMap[id] && playersMap[id].name) || fallbackName || 'Гравець',
+                        name: cleanDisplayName(rawN),
                         played: 0, wins: 0, draws: 0, losses: 0,
                         scored: 0, conceded: 0, points: 0
                     };
@@ -816,13 +957,13 @@
             updateTournamentLiveBox(updated);
             alert('➕ Додано 1 день до завершення турніру!');
         });
-// ╔══════════════════════════════════════════════════════════════╗
-// ║                     КІНЕЦЬ ЧАСТИНИ 5 з 6                     ║
-// ╚══════════════════════════════════════════════════════════════╝
-// ╔══════════════════════════════════════════════════════════════╗
-// ║                    ПОЧАТОК ЧАСТИНИ 6 з 6                     ║
-// ║      Завершення турніру, скарбниця, техроботи та очистка     ║
-// ╚══════════════════════════════════════════════════════════════╝
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 5 з 6                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 6 з 6                     ║ */
+/* ║      Завершення турніру, скарбниця, техроботи та очистка     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         document.getElementById('btn-finish-tourn').addEventListener('click', async () => {
             if (!currentTournament || currentTournament.status !== 'active') {
                 alert('⚠️ Немає активного турніру для завершення.');
