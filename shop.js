@@ -1,8 +1,6 @@
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 1 з 4                     ║ */
-/* ║     shop.js (1/4): Імпорти, Firebase та словник на 5 мов     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-import { CATALOG, NUMBER_COLORS, SKIN_TONES, HAIR_COLORS, HAIR_STYLES, BEARD_STYLES, NOSE_STYLES } from './shop-catalog.js';
+
+/* === ЧАСТИНА 2 з 4: shop.js (1/3) === */
+import { CATALOG, NUMBER_COLORS } from './shop-catalog.js';
 import { initShop3D } from './shop-3d.js';
 import { getLang } from './lang.js';
 
@@ -30,186 +28,60 @@ function shopFbRequest(method, path, bodyObj = null) {
 
 const SHOP_TEXTS = {
     uk: {
-        back: '← На головну',
-        swipe: '↔ Крути пальцем',
-        tJerseys: '👕 Футболки',
-        tShorts: '🩳 Шорти',
-        tBoots: '👟 Бутси',
-        tGloves: '🧤 Рукавиці',
-        tBalls: "⚽ М'ячі",
-        tNumber: '#️⃣ Номер',
-        tFace: '🧑 Зовнішність',
-        equipped: 'Одягнено ✓',
-        equip: 'Одягнути 👕',
-        saved: 'Збережено ✓',
-        buyFor: 'Купити за 💰',
-        notEnough: 'Не вистачає монет! Зіграй матч ⚽',
-        boughtMsg: 'Куплено та одягнено:',
-        equippedMsg: 'Одягнено:',
-        cardEquipped: '✓ Одягнено',
-        cardEquip: '👕 Одягти',
-        backNumTitle: 'Номер на спині: #',
-        numColorLbl: 'Колір номера на спині:',
-        numPickLbl: 'Обери номер (1 – 99):',
-        faceTitle: 'Налаштування зовнішності',
-        skinLbl: '🎨 Колір шкіри:',
-        hairColorLbl: '🖌️ Колір волосся та бороди:',
-        hairStyleLbl: '💇‍♂️ Зачіска:',
-        beardLbl: '🧔 Борода та вуса:',
-        noseLbl: '👃 Форма носа:',
-        hairNames: ['Класична', 'Наголо', 'Бокс', 'Ірокез', 'Хвостик', 'Афро'],
-        beardNames: ['Без бороди', 'Еспаньйолка', 'Коротка', 'Густа', 'Вуса'],
-        noseNames: ['Класичний', 'Прямий', 'Широкий']
+        back: '← На головну', swipe: '↔ Крути пальцем',
+        tJerseys: '👕 Футболки', tShorts: '🩳 Шорти', tBoots: '👟 Бутси',
+        tGloves: '🧤 Рукавиці', tBalls: "⚽ М'ячі", tNumber: '#️⃣ Номер',
+        equipped: 'Одягнено ✓', equip: 'Одягнути 👕', saved: 'Збережено ✓',
+        buyFor: 'Купити за 💰', notEnough: 'Не вистачає монет! Зіграй матч ⚽',
+        boughtMsg: 'Куплено та одягнено:', equippedMsg: 'Одягнено:',
+        cardEquipped: '✓ Одягнено', cardEquip: '👕 Одягти',
+        backNumTitle: 'Номер на спині: #', numColorLbl: 'Колір номера на спині:', numPickLbl: 'Обери номер (1 – 99):'
     },
     en: {
-        back: '← Main Menu',
-        swipe: '↔ Swipe to rotate',
-        tJerseys: '👕 Jerseys',
-        tShorts: '🩳 Shorts',
-        tBoots: '👟 Boots',
-        tGloves: '🧤 Gloves',
-        tBalls: '⚽ Balls',
-        tNumber: '#️⃣ Number',
-        tFace: '🧑 Appearance',
-        equipped: 'Equipped ✓',
-        equip: 'Equip 👕',
-        saved: 'Saved ✓',
-        buyFor: 'Buy for 💰',
-        notEnough: 'Not enough coins! Play a match ⚽',
-        boughtMsg: 'Purchased & equipped:',
-        equippedMsg: 'Equipped:',
-        cardEquipped: '✓ Equipped',
-        cardEquip: '👕 Equip',
-        backNumTitle: 'Back Number: #',
-        numColorLbl: 'Back number color:',
-        numPickLbl: 'Choose number (1 – 99):',
-        faceTitle: 'Player Appearance',
-        skinLbl: '🎨 Skin Tone:',
-        hairColorLbl: '🖌️ Hair & Beard Color:',
-        hairStyleLbl: '💇‍♂️ Hairstyle:',
-        beardLbl: '🧔 Beard & Mustache:',
-        noseLbl: '👃 Nose Shape:',
-        hairNames: ['Classic', 'Bald', 'Buzz Cut', 'Mohawk', 'Top Knot', 'Afro'],
-        beardNames: ['Clean Shaven', 'Goatee', 'Short Beard', 'Full Beard', 'Mustache'],
-        noseNames: ['Classic', 'Straight', 'Wide']
+        back: '← Main Menu', swipe: '↔ Swipe to rotate',
+        tJerseys: '👕 Jerseys', tShorts: '🩳 Shorts', tBoots: '👟 Boots',
+        tGloves: '🧤 Gloves', tBalls: '⚽ Balls', tNumber: '#️⃣ Number',
+        equipped: 'Equipped ✓', equip: 'Equip 👕', saved: 'Saved ✓',
+        buyFor: 'Buy for 💰', notEnough: 'Not enough coins! Play a match ⚽',
+        boughtMsg: 'Purchased & equipped:', equippedMsg: 'Equipped:',
+        cardEquipped: '✓ Equipped', cardEquip: '👕 Equip',
+        backNumTitle: 'Back Number: #', numColorLbl: 'Back number color:', numPickLbl: 'Choose number (1 – 99):'
     },
     es: {
-        back: '← Menú principal',
-        swipe: '↔ Desliza para girar',
-        tJerseys: '👕 Camisetas',
-        tShorts: '🩳 Pantalones',
-        tBoots: '👟 Botas',
-        tGloves: '🧤 Guantes',
-        tBalls: '⚽ Balones',
-        tNumber: '#️⃣ Dorsal',
-        tFace: '🧑 Apariencia',
-        equipped: 'Equipado ✓',
-        equip: 'Equipar 👕',
-        saved: 'Guardado ✓',
-        buyFor: 'Comprar por 💰',
-        notEnough: '¡Faltan monedas! Juega un partido ⚽',
-        boughtMsg: 'Comprado y equipado:',
-        equippedMsg: 'Equipado:',
-        cardEquipped: '✓ Equipado',
-        cardEquip: '👕 Equipar',
-        backNumTitle: 'Dorsal: #',
-        numColorLbl: 'Color del dorsal:',
-        numPickLbl: 'Elige número (1 – 99):',
-        faceTitle: 'Apariencia del jugador',
-        skinLbl: '🎨 Tono de piel:',
-        hairColorLbl: '🖌️ Color de pelo y barba:',
-        hairStyleLbl: '💇‍♂️ Peinado:',
-        beardLbl: '🧔 Barba y bigote:',
-        noseLbl: '👃 Forma de nariz:',
-        hairNames: ['Clásico', 'Rapado', 'Corte corto', 'Cresta', 'Moño', 'Afro'],
-        beardNames: ['Afeitado', 'Perilla', 'Barba corta', 'Barba completa', 'Bigote'],
-        noseNames: ['Clásica', 'Recta', 'Ancha']
+        back: '← Menú principal', swipe: '↔ Desliza para girar',
+        tJerseys: '👕 Camisetas', tShorts: '🩳 Pantalones', tBoots: '👟 Botas',
+        tGloves: '🧤 Guantes', tBalls: '⚽ Balones', tNumber: '#️⃣ Dorsal',
+        equipped: 'Equipado ✓', equip: 'Equipar 👕', saved: 'Guardado ✓',
+        buyFor: 'Comprar por 💰', notEnough: '¡Faltan monedas! Juega un partido ⚽',
+        boughtMsg: 'Comprado y equipado:', equippedMsg: 'Equipado:',
+        cardEquipped: '✓ Equipado', cardEquip: '👕 Equipar',
+        backNumTitle: 'Dorsal: #', numColorLbl: 'Color del dorsal:', numPickLbl: 'Elige número (1 – 99):'
     },
     ar: {
-        back: '← القائمة الرئيسية',
-        swipe: '↔ اسحب للتدوير',
-        tJerseys: '👕 قمصان',
-        tShorts: '🩳 شورتات',
-        tBoots: '👟 أحذية',
-        tGloves: '🧤 قفازات',
-        tBalls: '⚽ كرات',
-        tNumber: '#️⃣ الرقم',
-        tFace: '🧑 المظهر',
-        equipped: 'مُجهز ✓',
-        equip: 'تجهيز 👕',
-        saved: 'محفوظ ✓',
-        buyFor: 'شراء مقابل 💰',
-        notEnough: 'لا توجد عملات كافية! العب مباراة ⚽',
-        boughtMsg: 'تم الشراء والتجهيز:',
-        equippedMsg: 'تم التجهيز:',
-        cardEquipped: '✓ مُجهز',
-        cardEquip: '👕 تجهيز',
-        backNumTitle: 'رقم القميص: #',
-        numColorLbl: 'لون الرقم:',
-        numPickLbl: 'اختر الرقم (1 – 99):',
-        faceTitle: 'مظهر اللاعب',
-        skinLbl: '🎨 لون البشرة:',
-        hairColorLbl: '🖌️ لون الشعر واللحية:',
-        hairStyleLbl: '💇‍♂️ تسريحة الشعر:',
-        beardLbl: '🧔 اللحية والشارب:',
-        noseLbl: '👃 شكل الأنف:',
-        hairNames: ['كلاسيكي', 'أصلع', 'قصير', 'موهوك', 'كعكة', 'أفرو'],
-        beardNames: ['حليق', 'سكسوكة', 'لحية قصيرة', 'لحية كثيفة', 'شارب'],
-        noseNames: ['كلاسيكي', 'مستقيم', 'عريض']
+        back: '← القائمة الرئيسية', swipe: '↔ اسحب للتدوير',
+        tJerseys: '👕 قمصان', tShorts: '🩳 شورتات', tBoots: '👟 أحذية',
+        tGloves: '🧤 قفازات', tBalls: '⚽ كرات', tNumber: '#️⃣ الرقم',
+        equipped: 'مُجهز ✓', equip: 'تجهيز 👕', saved: 'محفوظ ✓',
+        buyFor: 'شراء مقابل 💰', notEnough: 'لا توجد عملات كافية! العب مباراة ⚽',
+        boughtMsg: 'تم الشراء والتجهيز:', equippedMsg: 'تم التجهيز:',
+        cardEquipped: '✓ مُجهز', cardEquip: '👕 تجهيز',
+        backNumTitle: 'رقم القميص: #', numColorLbl: 'لون الرقم:', numPickLbl: 'اختر الرقم (1 – 99):'
     },
     ru: {
-        back: '← На главную',
-        swipe: '↔ Крути пальцем',
-        tJerseys: '👕 Футболки',
-        tShorts: '🩳 Шорты',
-        tBoots: '👟 Бутсы',
-        tGloves: '🧤 Перчатки',
-        tBalls: '⚽ Мячи',
-        tNumber: '#️⃣ Номер',
-        tFace: '🧑 Внешность',
-        equipped: 'Надето ✓',
-        equip: 'Надеть 👕',
-        saved: 'Сохранено ✓',
-        buyFor: 'Купить за 💰',
-        notEnough: 'Не хватает монет! Сыграй матч ⚽',
-        boughtMsg: 'Куплено и надето:',
-        equippedMsg: 'Надето:',
-        cardEquipped: '✓ Надето',
-        cardEquip: '👕 Надеть',
-        backNumTitle: 'Номер на спине: #',
-        numColorLbl: 'Цвет номера на спине:',
-        numPickLbl: 'Выбери номер (1 – 99):',
-        faceTitle: 'Настройка внешности',
-        skinLbl: '🎨 Цвет кожи:',
-        hairColorLbl: '🖌️ Цвет волос и бороды:',
-        hairStyleLbl: '💇‍♂️ Причёска:',
-        beardLbl: '🧔 Борода и усы:',
-        noseLbl: '👃 Форма носа:',
-        hairNames: ['Классическая', 'Налысо', 'Бокс', 'Ирокез', 'Хвостик', 'Афро'],
-        beardNames: ['Без бороды', 'Эспаньолка', 'Короткая', 'Густая', 'Усы'],
-        noseNames: ['Классический', 'Прямой', 'Широкий']
+        back: '← На главную', swipe: '↔ Крути пальцем',
+        tJerseys: '👕 Футболки', tShorts: '🩳 Шорты', tBoots: '👟 Бутсы',
+        tGloves: '🧤 Перчатки', tBalls: '⚽ Мячи', tNumber: '#️⃣ Номер',
+        equipped: 'Надето ✓', equip: 'Надеть 👕', saved: 'Сохранено ✓',
+        buyFor: 'Купить за 💰', notEnough: 'Не хватает монет! Сыграй матч ⚽',
+        boughtMsg: 'Куплено и надето:', equippedMsg: 'Надето:',
+        cardEquipped: '✓ Надето', cardEquip: '👕 Надеть',
+        backNumTitle: 'Номер на спине: #', numColorLbl: 'Цвет номера на спине:', numPickLbl: 'Выбери номер (1 – 99):'
     }
 };
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 4                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 4                     ║ */
-/* ║     shop.js (2/4): Стан гравця, баланс з бази та купівля     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+/* === КІНЕЦЬ ЧАСТИНИ 2 з 4 === */
+/* === ЧАСТИНА 3 з 4: shop.js (2/3) === */
 const curLang = getLang();
 const SHT = SHOP_TEXTS[curLang] || SHOP_TEXTS.uk;
-
-const tabsBar = document.getElementById('tabs-bar');
-if (tabsBar && !document.getElementById('tab-face')) {
-    const faceBtn = document.createElement('button');
-    faceBtn.className = 'tab-btn';
-    faceBtn.dataset.tab = 'face';
-    faceBtn.id = 'tab-face';
-    faceBtn.style.gridColumn = 'span 2';
-    faceBtn.textContent = SHT.tFace;
-    tabsBar.appendChild(faceBtn);
-}
 
 document.getElementById('btn-back-home').textContent = SHT.back;
 document.getElementById('swipe-hint').textContent = SHT.swipe;
@@ -219,7 +91,6 @@ document.getElementById('tab-boots').textContent = SHT.tBoots;
 document.getElementById('tab-gloves').textContent = SHT.tGloves;
 document.getElementById('tab-balls').textContent = SHT.tBalls;
 document.getElementById('tab-number').textContent = SHT.tNumber;
-document.getElementById('tab-face').textContent = SHT.tFace;
 
 if (localStorage.getItem('player_coins') === null) {
     localStorage.setItem('player_coins', '500');
@@ -237,11 +108,6 @@ const state = {
     balls: localStorage.getItem('eq_balls') || 'ball1',
     number: localStorage.getItem('eq_number') || '10',
     numColor: localStorage.getItem('eq_numColor') || '#ffffff',
-    skinTone: localStorage.getItem('eq_skinTone') || '#f5cbb0',
-    hairColor: localStorage.getItem('eq_hairColor') || '#141414',
-    hairStyle: localStorage.getItem('eq_hairStyle') || 'hs_default',
-    beardStyle: localStorage.getItem('eq_beardStyle') || 'bs_none',
-    noseStyle: localStorage.getItem('eq_noseStyle') || 'ns_classic',
     activeTab: 'jerseys',
     preview: {
         jerseys: localStorage.getItem('eq_jerseys') || 'j1',
@@ -255,23 +121,12 @@ const state = {
 function syncKitToFirebase() {
     const pid = localStorage.getItem('tg_player_id');
     if (!pid) return;
-    const kitPayload = {
-        jersey: state.jerseys,
-        shorts: state.shorts,
-        boots: state.boots,
-        gloves: state.gloves,
-        ball: state.balls,
-        number: state.number,
-        numColor: state.numColor,
-        skinTone: state.skinTone,
-        hairColor: state.hairColor,
-        hairStyle: state.hairStyle,
-        beardStyle: state.beardStyle,
-        noseStyle: state.noseStyle
-    };
     shopFbRequest('PATCH', `/players/${pid}.json`, {
         coins: state.coins,
-        kit: kitPayload,
+        kit: {
+            jersey: state.jerseys, shorts: state.shorts, boots: state.boots,
+            gloves: state.gloves, ball: state.balls, number: state.number, numColor: state.numColor
+        },
         updatedAt: Date.now()
     }).catch(() => {});
 }
@@ -307,7 +162,6 @@ function showToast(text, isSuccess = false) {
 function updateTopPreviewPanel(tabName, item) {
     const titleEl = document.getElementById('preview-title');
     const actionBtn = document.getElementById('preview-action-btn');
-
     titleEl.innerText = item.name;
 
     const isEquipped = state[tabName] === item.id;
@@ -352,13 +206,8 @@ function updateTopPreviewPanel(tabName, item) {
         };
     }
 }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 2 з 4                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 3 з 4                     ║ */
-/* ║     shop.js (3/4): Вкладка Зовнішність (шкіра, зачіска...)   ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+/* === КІНЕЦЬ ЧАСТИНИ 3 з 4 === */
+/* === ЧАСТИНА 4 з 4: shop.js (3/3) === */
 function renderTab(tabName) {
     state.activeTab = tabName;
     const scrollContainer = document.getElementById('items-scroll');
@@ -367,113 +216,6 @@ function renderTab(tabName) {
         if (cat !== tabName) state.preview[cat] = state[cat];
     });
 
-    if (tabName === 'face') {
-        if (shop3D.faceFront) shop3D.faceFront();
-        document.getElementById('preview-title').innerText = SHT.faceTitle;
-        const actionBtn = document.getElementById('preview-action-btn');
-        actionBtn.innerText = SHT.saved;
-        actionBtn.className = 'action-btn equipped';
-        actionBtn.onclick = null;
-
-        scrollContainer.innerHTML = `<div class="number-panel">
-            <h4>${SHT.skinLbl}</h4>
-            <div class="num-colors">
-                ${SKIN_TONES.map(s => `<div class="num-color-dot" style="background:${s.color}; outline:${state.skinTone === s.color ? '3px solid #22c55e' : 'none'}" data-skin="${s.color}"></div>`).join('')}
-            </div>
-
-            <h4>${SHT.hairColorLbl}</h4>
-            <div class="num-colors">
-                ${HAIR_COLORS.map(h => `<div class="num-color-dot" style="background:${h.color}; outline:${state.hairColor === h.color ? '3px solid #22c55e' : 'none'}" data-hcol="${h.color}"></div>`).join('')}
-            </div>
-
-            <h4>${SHT.hairStyleLbl}</h4>
-            <div class="num-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 12px;">
-                ${HAIR_STYLES.map((hs, i) => `
-                    <button class="num-cell ${hs.id === state.hairStyle ? 'selected' : ''}" data-hstyle="${hs.id}" style="font-size:0.75rem; padding:8px 4px;">
-                        ${hs.icon} ${SHT.hairNames[i] || hs.id}
-                    </button>
-                `).join('')}
-            </div>
-
-            <h4>${SHT.beardLbl}</h4>
-            <div class="num-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 12px;">
-                ${BEARD_STYLES.map((bs, i) => `
-                    <button class="num-cell ${bs.id === state.beardStyle ? 'selected' : ''}" data-bstyle="${bs.id}" style="font-size:0.75rem; padding:8px 4px;">
-                        ${bs.icon} ${SHT.beardNames[i] || bs.id}
-                    </button>
-                `).join('')}
-            </div>
-
-            <h4>${SHT.noseLbl}</h4>
-            <div class="num-grid" style="grid-template-columns: repeat(3, 1fr);">
-                ${NOSE_STYLES.map((ns, i) => `
-                    <button class="num-cell ${ns.id === state.noseStyle ? 'selected' : ''}" data-nstyle="${ns.id}" style="font-size:0.75rem; padding:8px 4px;">
-                        ${ns.icon} ${SHT.noseNames[i] || ns.id}
-                    </button>
-                `).join('')}
-            </div>
-        </div>`;
-
-        scrollContainer.querySelectorAll('[data-skin]').forEach(el => {
-            el.addEventListener('click', () => {
-                state.skinTone = el.dataset.skin;
-                localStorage.setItem('eq_skinTone', state.skinTone);
-                shop3D.updateAppearance();
-                syncKitToFirebase();
-                renderTab('face');
-            });
-        });
-
-        scrollContainer.querySelectorAll('[data-hcol]').forEach(el => {
-            el.addEventListener('click', () => {
-                state.hairColor = el.dataset.hcol;
-                localStorage.setItem('eq_hairColor', state.hairColor);
-                shop3D.updateAppearance();
-                syncKitToFirebase();
-                renderTab('face');
-            });
-        });
-
-        scrollContainer.querySelectorAll('[data-hstyle]').forEach(el => {
-            el.addEventListener('click', () => {
-                state.hairStyle = el.dataset.hstyle;
-                localStorage.setItem('eq_hairStyle', state.hairStyle);
-                shop3D.updateAppearance();
-                syncKitToFirebase();
-                renderTab('face');
-            });
-        });
-
-        scrollContainer.querySelectorAll('[data-bstyle]').forEach(el => {
-            el.addEventListener('click', () => {
-                state.beardStyle = el.dataset.bstyle;
-                localStorage.setItem('eq_beardStyle', state.beardStyle);
-                shop3D.updateAppearance();
-                syncKitToFirebase();
-                renderTab('face');
-            });
-        });
-
-        scrollContainer.querySelectorAll('[data-nstyle]').forEach(el => {
-            el.addEventListener('click', () => {
-                state.noseStyle = el.dataset.nstyle;
-                localStorage.setItem('eq_noseStyle', state.noseStyle);
-                shop3D.updateAppearance();
-                syncKitToFirebase();
-                renderTab('face');
-            });
-        });
-
-        shop3D.updateAppearance();
-        return;
-    }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 4                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 4                     ║ */
-/* ║      shop.js (4/4): Вкладки Номер, Каталог та запуск         ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
     if (tabName === 'number') {
         shop3D.faceBack();
         document.getElementById('preview-title').innerText = `${SHT.backNumTitle}${state.number}`;
@@ -584,6 +326,4 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 });
 
 renderTab('jerseys');
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 4                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+/* === КІНЕЦЬ ЧАСТИНИ 4 з 4 === */
