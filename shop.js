@@ -6,7 +6,8 @@ import { CATALOG, NUMBER_COLORS, SKIN_TONES, HAIR_COLORS, HAIR_STYLES, BEARD_STY
 import { initShop3D } from './shop-3d.js';
 import { getLang } from './lang.js';
 
-const FIREBASE_DB_URL = 'https://firebasedatabase.app';
+const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
+const FIREBASE_DB_URL = 'https://' + DB_HOST;
 
 function shopFbRequest(method, path, bodyObj = null) {
     return new Promise((resolve, reject) => {
