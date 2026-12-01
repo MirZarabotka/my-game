@@ -316,7 +316,7 @@ export function initShop3D(state) {
         ctx.fillStyle = baseHex;
         ctx.fillRect(0, 0, 128, 128);
         for (let x = 0; x < 128; x += 3) {
-            ctx.fillStyle = (x % 6 === 0) ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.12)';
+            ctx.fillStyle = (x % 6 === 0) ? 'rgba(0,0,0,0.32)' : 'rgba(255,255,255,0.14)';
             ctx.fillRect(x, 0, 1.5, 128);
         }
         const tex = new THREE.CanvasTexture(c);
@@ -339,7 +339,7 @@ export function initShop3D(state) {
         const eyeCol = new THREE.Color(state.eyeColor || '#4a2e16');
 
         const strandTex = createHairStrandsTexture(hairHex);
-        const hairMat = new THREE.MeshStandardMaterial({ map: strandTex, roughness: 0.88 });
+        const hairMat = new THREE.MeshStandardMaterial({ map: strandTex, roughness: 0.85 });
         const skinMat = new THREE.MeshStandardMaterial({ color: skinCol, roughness: 0.65 });
 
         const hStyle = state.hairStyle || 'hs_default';
@@ -351,48 +351,52 @@ export function initShop3D(state) {
             }
         });
 
+        // Центруємо пасма точно по черепу (y: 12..19.5, z: +0.8)
         if (hStyle === 'hs_buzz') {
-            const cap = new THREE.Mesh(new THREE.SphereGeometry(7.9, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat);
-            cap.scale.set(0.95, 1.05, 1.08);
-            cap.position.set(0, 13.8, -0.6);
-            hairGroup.add(cap);
-            for (let i = -3; i <= 3; i++) {
-                const lock = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 8.2), hairMat);
-                lock.position.set(i * 1.35, 21.1, -0.5);
-                lock.rotation.z = -i * 0.08;
+            for (let i = -4; i <= 4; i++) {
+                const lock = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.25, 11.2), hairMat);
+                const xOff = i * 1.55;
+                const drop = Math.abs(i) * 0.42;
+                lock.position.set(xOff, 18.8 - drop, 0.4);
+                lock.rotation.x = 0.08;
+                lock.rotation.z = -i * 0.14;
                 hairGroup.add(lock);
             }
+            const backHair = new THREE.Mesh(new THREE.BoxGeometry(11.5, 6.2, 2.2), hairMat);
+            backHair.position.set(0, 14.5, -5.8);
+            hairGroup.add(backHair);
         } else if (hStyle === 'hs_mohawk') {
             for (let i = 0; i < 8; i++) {
-                const spike = new THREE.Mesh(new THREE.ConeGeometry(1.35, 4.4, 6), hairMat);
+                const spike = new THREE.Mesh(new THREE.ConeGeometry(1.5, 4.6, 6), hairMat);
                 const t = i / 7;
-                const ang = -0.55 + t * 1.45;
-                spike.position.set(0, 16.5 + Math.cos(ang) * 6.2, 1.8 - Math.sin(ang) * 8.5);
-                spike.rotation.x = ang;
+                const ang = -0.45 + t * 1.55;
+                spike.position.set(0, 13.8 + Math.cos(ang) * 7.2, 1.2 + Math.sin(ang) * -7.8 + 3.2);
+                spike.rotation.x = -ang * 0.85;
                 hairGroup.add(spike);
             }
         } else if (hStyle === 'hs_topknot') {
-            for (let i = -3; i <= 3; i++) {
-                const strand = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 9.5), hairMat);
-                strand.position.set(i * 1.4, 19.6 - Math.abs(i) * 0.35, -1.2);
-                strand.rotation.x = -0.18;
-                strand.rotation.z = -i * 0.12;
+            for (let i = -4; i <= 4; i++) {
+                const strand = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.3, 11.5), hairMat);
+                const drop = Math.abs(i) * 0.42;
+                strand.position.set(i * 1.55, 18.6 - drop, 0.2);
+                strand.rotation.x = -0.14;
+                strand.rotation.z = -i * 0.14;
                 hairGroup.add(strand);
             }
-            const bun = new THREE.Mesh(new THREE.SphereGeometry(2.6, 14, 12), hairMat);
-            bun.scale.set(0.9, 1.1, 1.35);
-            bun.position.set(0, 20.8, -7.2);
+            const bun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 14, 12), hairMat);
+            bun.scale.set(0.95, 1.1, 1.35);
+            bun.position.set(0, 19.6, -6.4);
             hairGroup.add(bun);
         } else if (hStyle === 'hs_afro') {
             for (let ring = 0; ring < 3; ring++) {
-                const count = 10 - ring * 2;
-                const r = 7.6 - ring * 2.1;
-                const y = 16.2 + ring * 2.4;
+                const count = 12 - ring * 2;
+                const r = 8.4 - ring * 2.1;
+                const y = 14.8 + ring * 2.3;
                 for (let j = 0; j < count; j++) {
                     const a = (j / count) * Math.PI * 2;
-                    if (ring === 0 && Math.sin(a) > 0.55) continue;
-                    const curl = new THREE.Mesh(new THREE.DodecahedronGeometry(2.35, 0), hairMat);
-                    curl.position.set(Math.cos(a) * r, y, Math.sin(a) * r - 0.8);
+                    if (ring === 0 && Math.sin(a) > 0.35) continue;
+                    const curl = new THREE.Mesh(new THREE.DodecahedronGeometry(2.5, 0), hairMat);
+                    curl.position.set(Math.cos(a) * r, y, Math.sin(a) * r + 0.4);
                     hairGroup.add(curl);
                 }
             }
@@ -410,19 +414,19 @@ export function initShop3D(state) {
 
         [-2.75, 2.75].forEach((ex) => {
             const eyeWrap = new THREE.Group();
-            eyeWrap.position.set(ex, 13.6, 7.6);
+            eyeWrap.position.set(ex, 12.6, 8.8);
 
-            const sclera = new THREE.Mesh(new THREE.SphereGeometry(1.05, 14, 12), scleraMat);
+            const sclera = new THREE.Mesh(new THREE.SphereGeometry(1.1, 14, 12), scleraMat);
             sclera.scale.set(1.15, 0.78, 0.55);
 
-            const iris = new THREE.Mesh(new THREE.CircleGeometry(0.55, 16), irisMat);
-            iris.position.set(0, 0, 0.59);
+            const iris = new THREE.Mesh(new THREE.CircleGeometry(0.58, 16), irisMat);
+            iris.position.set(0, 0, 0.62);
 
-            const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.26, 14), pupilMat);
-            pupil.position.set(0, 0, 0.61);
+            const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.28, 14), pupilMat);
+            pupil.position.set(0, 0, 0.64);
 
-            const brow = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.55, 0.6), hairMat);
-            brow.position.set(ex > 0 ? -0.1 : 0.1, 1.25, 0.45);
+            const brow = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.58, 0.65), hairMat);
+            brow.position.set(ex > 0 ? -0.1 : 0.1, 1.3, 0.45);
             brow.rotation.z = ex > 0 ? -0.08 : 0.08;
 
             eyeWrap.add(sclera, iris, pupil, brow);
@@ -431,56 +435,56 @@ export function initShop3D(state) {
 
         const bStyle = state.beardStyle || 'bs_none';
         if (bStyle === 'bs_goatee') {
-            const stache = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.85, 1.2), hairMat);
-            stache.position.set(0, 9.5, 8.2);
-            const chin = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.3, 1.6), hairMat);
-            chin.position.set(0, 7.1, 7.8);
+            const stache = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.9, 1.4), hairMat);
+            stache.position.set(0, 8.3, 9.2);
+            const chin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.5, 1.8), hairMat);
+            chin.position.set(0, 5.8, 8.8);
             beardGroup.add(stache, chin);
         } else if (bStyle === 'bs_short') {
-            const chin = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.4, 2.2), hairMat);
-            chin.position.set(0, 7.3, 7.1);
-            const leftJaw = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.6, 4.8), hairMat);
-            leftJaw.position.set(-5.6, 9.2, 4.4);
+            const chin = new THREE.Mesh(new THREE.BoxGeometry(6.2, 2.5, 2.5), hairMat);
+            chin.position.set(0, 6.0, 8.1);
+            const leftJaw = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.8, 5.2), hairMat);
+            leftJaw.position.set(-6.1, 8.1, 5.2);
             leftJaw.rotation.y = 0.25;
-            const rightJaw = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.6, 4.8), hairMat);
-            rightJaw.position.set(5.6, 9.2, 4.4);
+            const rightJaw = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.8, 5.2), hairMat);
+            rightJaw.position.set(6.1, 8.1, 5.2);
             rightJaw.rotation.y = -0.25;
-            const stache = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.85, 1.2), hairMat);
-            stache.position.set(0, 9.5, 8.2);
+            const stache = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.9, 1.4), hairMat);
+            stache.position.set(0, 8.3, 9.2);
             beardGroup.add(chin, leftJaw, rightJaw, stache);
         } else if (bStyle === 'bs_full') {
-            const chin = new THREE.Mesh(new THREE.DodecahedronGeometry(3.5, 0), hairMat);
-            chin.scale.set(1.25, 1.05, 0.85);
-            chin.position.set(0, 6.9, 6.8);
-            const leftJaw = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.4, 5.4), hairMat);
-            leftJaw.position.set(-5.7, 9.1, 4.3);
+            const chin = new THREE.Mesh(new THREE.DodecahedronGeometry(3.7, 0), hairMat);
+            chin.scale.set(1.25, 1.05, 0.88);
+            chin.position.set(0, 5.7, 7.9);
+            const leftJaw = new THREE.Mesh(new THREE.BoxGeometry(1.5, 4.6, 5.6), hairMat);
+            leftJaw.position.set(-6.2, 8.0, 5.1);
             leftJaw.rotation.y = 0.25;
-            const rightJaw = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.4, 5.4), hairMat);
-            rightJaw.position.set(5.7, 9.1, 4.3);
+            const rightJaw = new THREE.Mesh(new THREE.BoxGeometry(1.5, 4.6, 5.6), hairMat);
+            rightJaw.position.set(6.2, 8.0, 5.1);
             rightJaw.rotation.y = -0.25;
-            const stache = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.05, 1.4), hairMat);
-            stache.position.set(0, 9.5, 8.3);
+            const stache = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.1, 1.5), hairMat);
+            stache.position.set(0, 8.3, 9.3);
             beardGroup.add(chin, leftJaw, rightJaw, stache);
         } else if (bStyle === 'bs_mustache') {
-            const stache = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.0, 1.3), hairMat);
-            stache.position.set(0, 9.5, 8.3);
+            const stache = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.05, 1.4), hairMat);
+            stache.position.set(0, 8.3, 9.3);
             beardGroup.add(stache);
         }
 
         const nStyle = state.noseStyle || 'ns_classic';
         if (nStyle === 'ns_sharp') {
-            const nose = new THREE.Mesh(new THREE.ConeGeometry(1.05, 3.1, 5), skinMat);
-            nose.position.set(0, 11.8, 8.7);
+            const nose = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.3, 5), skinMat);
+            nose.position.set(0, 10.6, 9.8);
             nose.rotation.x = 0.35;
             noseGroup.add(nose);
         } else if (nStyle === 'ns_wide') {
-            const nose = new THREE.Mesh(new THREE.SphereGeometry(1.35, 12, 10), skinMat);
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 10), skinMat);
             nose.scale.set(1.25, 0.9, 1.05);
-            nose.position.set(0, 11.4, 8.5);
+            nose.position.set(0, 10.2, 9.6);
             noseGroup.add(nose);
         } else {
-            const nose = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.7, 8), skinMat);
-            nose.position.set(0, 11.6, 8.5);
+            const nose = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.9, 8), skinMat);
+            nose.position.set(0, 10.4, 9.6);
             nose.rotation.x = 0.25;
             noseGroup.add(nose);
         }
