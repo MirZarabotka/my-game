@@ -378,45 +378,53 @@ export function initShop3D(state) {
         }
     }
 /* === КІНЕЦЬ ЧАСТИНИ 5 з 6 === */
-/* === ЧАСТИНА 6.1 з 6: Текстури форми, м'яча та оновлення === */
-    function createJerseyTexture(jersey) {
-        const size = isIOS ? 256 : 512;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        if (isIOS) ctx.scale(0.5, 0.5);
+/* === ЧАСТИНА 6.1 з 6: Текстури форми по 3D-геометрії футболки === */
+    function buildGeometryJerseyColors(geo, jersey) {
+        const pos = geo.attributes.position;
+        if (!pos) return;
+        const box = new THREE.Box3().setFromBufferAttribute(pos);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
 
-        ctx.fillStyle = jersey.c1;
-        ctx.fillRect(0, 0, 512, 512);
+        const c1 = new THREE.Color(jersey.c1);
+        const c2 = new THREE.Color(jersey.c2);
+        const colors = new Float32Array(pos.count * 3);
 
-        ctx.fillStyle = jersey.c2;
-        if (jersey.pattern === 'stripes') {
-            for (let x = 0; x < 512; x += 44) ctx.fillRect(x, 0, 22, 512);
-        } else if (jersey.pattern === 'hoops') {
-            for (let y = 0; y < 512; y += 44) ctx.fillRect(0, y, 512, 22);
-        } else if (jersey.pattern === 'half') {
-            ctx.fillRect(105, 0, 60, 512);
-            ctx.fillRect(265, 0, 85, 512);
-        } else if (jersey.pattern === 'centerBand') {
-            ctx.fillRect(85, 0, 45, 512);
-            ctx.fillRect(245, 0, 45, 512);
-        } else if (jersey.pattern === 'chestBand') {
-            ctx.fillRect(0, 160, 512, 130);
-        } else if (jersey.pattern === 'sash') {
-            ctx.beginPath();
-            ctx.moveTo(0, 0); ctx.lineTo(120, 0); ctx.lineTo(512, 512); ctx.lineTo(392, 512);
-            ctx.closePath(); ctx.fill();
-        } else if (jersey.pattern === 'sleeves') {
-            ctx.fillRect(203, 0, 22, 512);
-            ctx.fillRect(398, 0, 114, 512);
+        for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const y = pos.getY(i);
+            const nx = (x - center.x) / (size.x * 0.5 || 1); // -1 (лівий рукав) .. 0 (центр) .. +1 (правий рукав)
+            const ny = (y - box.min.y) / (size.y || 1);       // 0 (низ) .. 1 (плечі/комір)
+
+            let useC2 = false;
+            const p = jersey.pattern;
+
+            if (p === 'stripes') {
+                useC2 = Math.floor((nx + 1.2) * 7.5) % 2 === 1;
+            } else if (p === 'hoops') {
+                useC2 = Math.floor(ny * 10) % 2 === 1;
+            } else if (p === 'sleeves') {
+                useC2 = Math.abs(nx) > 0.46;
+            } else if (p === 'centerBand') {
+                useC2 = Math.abs(nx) < 0.16;
+            } else if (p === 'chestBand') {
+                useC2 = ny > 0.42 && ny < 0.68;
+            } else if (p === 'sash') {
+                const diag = (ny - 0.52) - nx * 0.65;
+                useC2 = Math.abs(diag) < 0.13;
+            } else if (p === 'half') {
+                useC2 = jersey.id === 'j14' ? (ny - 0.5 > nx * 0.45) : (nx >= 0);
+            }
+
+            const col = useC2 ? c2 : c1;
+            colors[i * 3] = col.r;
+            colors[i * 3 + 1] = col.g;
+            colors[i * 3 + 2] = col.b;
         }
 
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.flipY = false;
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.needsUpdate = true;
-        return tex;
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     }
 
     function createBallTexture(c1, c2) {
@@ -455,14 +463,14 @@ export function initShop3D(state) {
         ballMesh.material.needsUpdate = true;
 
         if (!playerModel) return;
-        const jerseyTex = createJerseyTexture(jersey);
 
         walkModel(playerModel, (child) => {
             if (!child.isMesh || !child.material) return;
             const name = (child.name || '').toLowerCase();
 
             if (name.includes('shirt') || name.includes('top') || name.includes('jersey') || name.includes('torso')) {
-                child.material = new THREE.MeshStandardMaterial({ map: jerseyTex, roughness: 0.7 });
+                buildGeometryJerseyColors(child.geometry, jersey);
+                child.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
                 shirtMeshRef = child;
             } else if (name.includes('short') || name.includes('pant')) {
                 child.material = new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
@@ -472,8 +480,9 @@ export function initShop3D(state) {
                 child.material = child.material.map((m, idx) => {
                     const mName = (m.name || '').toLowerCase();
                     if (mName.includes('shirt') || mName.includes('top') || idx === 1) {
+                        buildGeometryJerseyColors(child.geometry, jersey);
                         shirtMeshRef = child;
-                        return new THREE.MeshStandardMaterial({ map: jerseyTex, roughness: 0.7 });
+                        return new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
                     }
                     if (mName.includes('short') || idx === 2) return new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
                     if (mName.includes('shoe') || mName.includes('boot') || idx === 3) return new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
