@@ -51,12 +51,32 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 2 з 5                     ║ */
-/* ║        shop.js (1/4): Імпорти та словник на 5 мов            ║ */
+/* ║     shop.js (1/4): Імпорти, Firebase та словник на 5 мов     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 import { CATALOG, NUMBER_COLORS, SKIN_TONES, HAIR_COLORS, HAIR_STYLES, BEARD_STYLES, NOSE_STYLES } from './shop-catalog.js';
 import { initShop3D } from './shop-3d.js';
-import { fbRequest } from './duel-api.js';
 import { getLang } from './lang.js';
+
+const FIREBASE_DB_URL = 'https://firebasedatabase.app';
+
+function shopFbRequest(method, path, bodyObj = null) {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open(method, `${FIREBASE_DB_URL}${path}`, true);
+        xhr.timeout = 8000;
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try { resolve(xhr.responseText ? JSON.parse(xhr.responseText) : null); }
+                catch (e) { resolve(null); }
+            } else {
+                reject(new Error(`HTTP ${xhr.status}`));
+            }
+        };
+        xhr.onerror = () => reject(new Error('Network error'));
+        xhr.ontimeout = () => reject(new Error('Timeout'));
+        xhr.send(bodyObj ? JSON.stringify(bodyObj) : null);
+    });
+}
 
 const SHOP_TEXTS = {
     uk: {
@@ -225,10 +245,21 @@ const SHOP_TEXTS = {
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 3 з 5                     ║ */
-/* ║      shop.js (2/4): Стан гравця, Firebase та купівля         ║ */
+/* ║   shop.js (2/4): Вкладка Зовнішність, баланс і купівля       ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 const curLang = getLang();
 const SHT = SHOP_TEXTS[curLang] || SHOP_TEXTS.uk;
+
+const tabsBar = document.getElementById('tabs-bar');
+if (tabsBar && !document.getElementById('tab-face')) {
+    const faceBtn = document.createElement('button');
+    faceBtn.className = 'tab-btn';
+    faceBtn.dataset.tab = 'face';
+    faceBtn.id = 'tab-face';
+    faceBtn.style.gridColumn = 'span 2';
+    faceBtn.textContent = SHT.tFace;
+    tabsBar.appendChild(faceBtn);
+}
 
 document.getElementById('btn-back-home').textContent = SHT.back;
 document.getElementById('swipe-hint').textContent = SHT.swipe;
@@ -288,7 +319,7 @@ function syncKitToFirebase() {
         beardStyle: state.beardStyle,
         noseStyle: state.noseStyle
     };
-    fbRequest('PATCH', `/players/${pid}.json`, {
+    shopFbRequest('PATCH', `/players/${pid}.json`, {
         coins: state.coins,
         kit: kitPayload,
         updatedAt: Date.now()
@@ -301,6 +332,19 @@ function updateCoinsUI() {
     document.getElementById('coins-display').innerText = `💰 ${state.coins}`;
 }
 updateCoinsUI();
+
+(async function loadFreshCoins() {
+    const pid = localStorage.getItem('tg_player_id');
+    if (!pid) return;
+    try {
+        const pData = await shopFbRequest('GET', `/players/${pid}.json`);
+        if (pData && typeof pData.coins === 'number') {
+            state.coins = pData.coins;
+            localStorage.setItem('player_coins', String(pData.coins));
+            updateCoinsUI();
+        }
+    } catch (e) {}
+})();
 
 function showToast(text, isSuccess = false) {
     const toast = document.getElementById('toast');
