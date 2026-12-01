@@ -1,7 +1,4 @@
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 1 з 5                     ║ */
-/* ║        shop-3d.js (1/5): Стилі та ініціалізація 3D-сцени     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+/* === ЧАСТИНА 1 з 6: Стилі === */
 import * as THREE from 'three';
 import { GLTFLoader } from './libs/GLTFLoader.js';
 import { DRACOLoader } from './libs/DRACOLoader.js';
@@ -18,24 +15,22 @@ export function initShop3D(state) {
         body { width: 100vw; height: 100vh; background: #0b1120; color: #f8fafc; display: flex; flex-direction: column; overflow: hidden; }
         .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #0f172a; border-bottom: 1px solid rgba(255,255,255,0.08); height: 48px; width: 100%; }
         .back-btn { text-decoration: none; background: #1e293b; color: #f8fafc; padding: 5px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.12); }
-        .header-stats { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; }
         .coins-badge { background: rgba(234,179,8,0.15); color: #facc15; padding: 5px 12px; border-radius: 20px; border: 1px solid rgba(234,179,8,0.4); font-weight: 800; font-size: 0.88rem; }
-        .preview-card { display: flex; gap: 8px; padding: 8px 10px; background: #111827; border-bottom: 1px solid rgba(255,255,255,0.08); height: 245px; width: 100%; overflow: hidden; }
+        .preview-card { display: flex; gap: 8px; padding: 8px 10px; background: #111827; border-bottom: 1px solid rgba(255,255,255,0.08); height: 225px; width: 100%; overflow: hidden; }
         .viewport-box { position: relative; width: 145px; height: 100%; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #1d4ed8 0%, #0f172a 75%); border: 1px solid rgba(56,189,248,0.25); flex-shrink: 0; }
         #canvas-container { width: 100%; height: 100%; cursor: grab; touch-action: none; }
         .swipe-hint { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.75); color: #cbd5e1; padding: 2px 6px; border-radius: 6px; font-size: 0.62rem; pointer-events: none; white-space: nowrap; }
         .right-controls { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; overflow: hidden; }
-        .tabs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; flex: 1; }
-        .tab-btn { background: #1e293b; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-size: 0.71rem; font-weight: 700; cursor: pointer; padding: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tabs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; flex: 1; }
+        .tab-btn { background: #1e293b; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; padding: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .tab-btn.active { background: #22c55e; color: #052e16; border-color: #4ade80; }
-        .selected-bar { display: flex; flex-direction: column; gap: 4px; }
         .selected-name { font-size: 0.74rem; font-weight: 700; color: #94a3b8; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .action-btn { width: 100%; padding: 7px; border-radius: 8px; border: none; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
+        .action-btn { width: 100%; padding: 8px; border-radius: 8px; border: none; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
         .action-btn.equipped { background: #1e293b; color: #4ade80; border: 1px solid rgba(74,222,128,0.35); }
         .action-btn.equip { background: #22c55e; color: #052e16; }
         .action-btn.buy { background: #facc15; color: #422006; }
         .action-btn.no-coins { background: #334155; color: #94a3b8; }
-        .items-scroll { flex: 1; width: 100%; overflow-y: auto; padding: 10px 12px 24px 12px; }
+        .items-scroll { flex: 1; width: 100%; overflow-y: auto; padding: 10px 12px 20px 12px; }
         .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
         .card { background: #131c31; border: 2px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
         .card.equipped { border-color: #22c55e; background: rgba(34,197,94,0.08); }
@@ -48,9 +43,8 @@ export function initShop3D(state) {
         .card-btn.owned-btn { background: #334155; color: #f8fafc; }
         .card-btn.buy-btn { background: #facc15; color: #422006; }
         .number-panel { background: #131c31; padding: 12px; border-radius: 12px; }
-        .number-panel h4 { font-size: 0.82rem; margin: 10px 0 8px; color: #cbd5e1; }
-        .number-panel h4:first-child { margin-top: 0; }
-        .num-colors { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .number-panel h4 { font-size: 0.82rem; margin-bottom: 8px; color: #cbd5e1; }
+        .num-colors { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
         .num-color-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
         .num-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
         .num-cell { background: #1e293b; color: #fff; border: 1px solid rgba(255,255,255,0.1); padding: 8px 0; border-radius: 8px; font-weight: 800; cursor: pointer; }
@@ -59,7 +53,8 @@ export function initShop3D(state) {
         #toast.show { transform: translateX(-50%) translateY(0); }
     `;
     document.head.appendChild(fixStyle);
-
+/* === КІНЕЦЬ ЧАСТИНИ 1 з 6 === */
+/* === ЧАСТИНА 2 з 6: Сцена, камера та світло === */
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
 
@@ -97,7 +92,7 @@ export function initShop3D(state) {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.enablePan = false;
-    controls.minDistance = 1.1;
+    controls.minDistance = 1.6;
     controls.maxDistance = 4.2;
     controls.maxPolarAngle = Math.PI / 2 + 0.05;
     controls.target.set(0, 0.95, 0);
@@ -110,13 +105,8 @@ export function initShop3D(state) {
             for (const child of [...obj.children]) walkModel(child, callback);
         }
     }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 5                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 5                     ║ */
-/* ║       shop-3d.js (2/5): Воротарські рукавиці та кріплення    ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+/* === КІНЕЦЬ ЧАСТИНИ 2 з 6 === */
+/* === ЧАСТИНА 3 з 6: Текстури та геометрія рукавиць === */
     const leftGloveHolder = new THREE.Group();
     const rightGloveHolder = new THREE.Group();
     leftGloveHolder.visible = true;
@@ -126,7 +116,6 @@ export function initShop3D(state) {
     let rightHandBone = null;
     let leftForeArmBone = null;
     let rightForeArmBone = null;
-    let headBone = null;
     let glovesLoaded = false;
     const gloveMaterials = [];
 
@@ -168,7 +157,6 @@ export function initShop3D(state) {
         const fullBox = new THREE.Box3().setFromObject(gloveScene);
         const midX = (fullBox.min.x + fullBox.max.x) * 0.5;
         const isSingle = (fullBox.max.x - fullBox.min.x) < (fullBox.max.y - fullBox.min.y) * 1.1;
-
         const meshGroup = new THREE.Group();
 
         gloveScene.traverse((node) => {
@@ -182,9 +170,7 @@ export function initShop3D(state) {
                 const filtered = [];
                 for (let i = 0; i < idx.length; i += 3) {
                     const cx = (pos.getX(idx[i]) + pos.getX(idx[i + 1]) + pos.getX(idx[i + 2])) / 3;
-                    if (pickLeft ? cx < midX : cx >= midX) {
-                        filtered.push(idx[i], idx[i + 1], idx[i + 2]);
-                    }
+                    if (pickLeft ? cx < midX : cx >= midX) filtered.push(idx[i], idx[i + 1], idx[i + 2]);
                 }
                 if (filtered.length === 0) return;
                 geo.setIndex(filtered);
@@ -195,11 +181,8 @@ export function initShop3D(state) {
             const clonedMats = mats.map((m) => {
                 const detailMap = makeBrightDetailTexture(m.map);
                 const c = new THREE.MeshStandardMaterial({
-                    map: detailMap,
-                    normalMap: m.normalMap || null,
-                    roughness: 0.55,
-                    metalness: 0.05,
-                    side: THREE.DoubleSide
+                    map: detailMap, normalMap: m.normalMap || null,
+                    roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide
                 });
                 gloveMaterials.push(c);
                 return c;
@@ -209,7 +192,8 @@ export function initShop3D(state) {
             mesh.frustumCulled = false;
             meshGroup.add(mesh);
         });
-
+/* === КІНЕЦЬ ЧАСТИНИ 3 з 6 === */
+/* === ЧАСТИНА 4 з 6: Кріплення рукавиць на руки === */
         const box = new THREE.Box3().setFromObject(meshGroup);
         const size = new THREE.Vector3();
         box.getSize(size);
@@ -289,206 +273,12 @@ export function initShop3D(state) {
         glovesLoaded = true;
         updateAppearance();
     }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 2 з 5                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                   ПОЧАТОК ЧАСТИНИ 3.1 з 5                    ║ */
-/* ║     shop-3d.js (3.1/5): Пасма волосся та побудова зачісок    ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+/* === КІНЕЦЬ ЧАСТИНИ 4 з 6 === */
+/* === ЧАСТИНА 5 з 6: Номер на спині +35% та текстури форми === */
     let playerModel = null;
     let mixer = null;
     let shirtMeshRef = null;
     let backNumberOverlay = null;
-    const defaultHairMeshes = [];
-
-    const headCustomHolder = new THREE.Group();
-    const hairGroup = new THREE.Group();
-    const eyesGroup = new THREE.Group();
-    const beardGroup = new THREE.Group();
-    const noseGroup = new THREE.Group();
-    headCustomHolder.add(hairGroup, eyesGroup, beardGroup, noseGroup);
-
-    function createHairStrandsTexture(baseHex) {
-        const c = document.createElement('canvas');
-        c.width = 128; c.height = 128;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = baseHex;
-        ctx.fillRect(0, 0, 128, 128);
-        for (let x = 0; x < 128; x += 3) {
-            ctx.fillStyle = (x % 6 === 0) ? 'rgba(0,0,0,0.32)' : 'rgba(255,255,255,0.14)';
-            ctx.fillRect(x, 0, 1.5, 128);
-        }
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(3, 2);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        return tex;
-    }
-
-    function rebuildHeadCustomizations() {
-        hairGroup.clear();
-        eyesGroup.clear();
-        beardGroup.clear();
-        noseGroup.clear();
-
-        const hairHex = state.hairColor || '#141414';
-        const hairCol = new THREE.Color(hairHex);
-        const skinCol = new THREE.Color(state.skinTone || '#f5cbb0');
-        const eyeCol = new THREE.Color(state.eyeColor || '#4a2e16');
-
-        const strandTex = createHairStrandsTexture(hairHex);
-        const hairMat = new THREE.MeshStandardMaterial({ map: strandTex, roughness: 0.85 });
-        const skinMat = new THREE.MeshStandardMaterial({ color: skinCol, roughness: 0.65 });
-
-        const hStyle = state.hairStyle || 'hs_default';
-        defaultHairMeshes.forEach(m => {
-            m.visible = (hStyle === 'hs_default');
-            if (hStyle === 'hs_default' && m.material) {
-                if (Array.isArray(m.material)) m.material.forEach(mat => { if (mat.color) mat.color.copy(hairCol); });
-                else if (m.material.color) m.material.color.copy(hairCol);
-            }
-        });
-
-        // Центруємо пасма точно по черепу (y: 12..19.5, z: +0.8)
-        if (hStyle === 'hs_buzz') {
-            for (let i = -4; i <= 4; i++) {
-                const lock = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.25, 11.2), hairMat);
-                const xOff = i * 1.55;
-                const drop = Math.abs(i) * 0.42;
-                lock.position.set(xOff, 18.8 - drop, 0.4);
-                lock.rotation.x = 0.08;
-                lock.rotation.z = -i * 0.14;
-                hairGroup.add(lock);
-            }
-            const backHair = new THREE.Mesh(new THREE.BoxGeometry(11.5, 6.2, 2.2), hairMat);
-            backHair.position.set(0, 14.5, -5.8);
-            hairGroup.add(backHair);
-        } else if (hStyle === 'hs_mohawk') {
-            for (let i = 0; i < 8; i++) {
-                const spike = new THREE.Mesh(new THREE.ConeGeometry(1.5, 4.6, 6), hairMat);
-                const t = i / 7;
-                const ang = -0.45 + t * 1.55;
-                spike.position.set(0, 13.8 + Math.cos(ang) * 7.2, 1.2 + Math.sin(ang) * -7.8 + 3.2);
-                spike.rotation.x = -ang * 0.85;
-                hairGroup.add(spike);
-            }
-        } else if (hStyle === 'hs_topknot') {
-            for (let i = -4; i <= 4; i++) {
-                const strand = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.3, 11.5), hairMat);
-                const drop = Math.abs(i) * 0.42;
-                strand.position.set(i * 1.55, 18.6 - drop, 0.2);
-                strand.rotation.x = -0.14;
-                strand.rotation.z = -i * 0.14;
-                hairGroup.add(strand);
-            }
-            const bun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 14, 12), hairMat);
-            bun.scale.set(0.95, 1.1, 1.35);
-            bun.position.set(0, 19.6, -6.4);
-            hairGroup.add(bun);
-        } else if (hStyle === 'hs_afro') {
-            for (let ring = 0; ring < 3; ring++) {
-                const count = 12 - ring * 2;
-                const r = 8.4 - ring * 2.1;
-                const y = 14.8 + ring * 2.3;
-                for (let j = 0; j < count; j++) {
-                    const a = (j / count) * Math.PI * 2;
-                    if (ring === 0 && Math.sin(a) > 0.35) continue;
-                    const curl = new THREE.Mesh(new THREE.DodecahedronGeometry(2.5, 0), hairMat);
-                    curl.position.set(Math.cos(a) * r, y, Math.sin(a) * r + 0.4);
-                    hairGroup.add(curl);
-                }
-            }
-        }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    КІНЕЦЬ ЧАСТИНИ 3.1 з 5                    ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                   ПОЧАТОК ЧАСТИНИ 3.2 з 5                    ║ */
-/* ║   shop-3d.js (3.2/5): Очі, борода, ніс та номер на спині     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-        const scleraMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 });
-        const irisMat = new THREE.MeshStandardMaterial({ color: eyeCol, roughness: 0.3 });
-        const pupilMat = new THREE.MeshBasicMaterial({ color: 0x050505 });
-
-        [-2.75, 2.75].forEach((ex) => {
-            const eyeWrap = new THREE.Group();
-            eyeWrap.position.set(ex, 12.6, 8.8);
-
-            const sclera = new THREE.Mesh(new THREE.SphereGeometry(1.1, 14, 12), scleraMat);
-            sclera.scale.set(1.15, 0.78, 0.55);
-
-            const iris = new THREE.Mesh(new THREE.CircleGeometry(0.58, 16), irisMat);
-            iris.position.set(0, 0, 0.62);
-
-            const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.28, 14), pupilMat);
-            pupil.position.set(0, 0, 0.64);
-
-            const brow = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.58, 0.65), hairMat);
-            brow.position.set(ex > 0 ? -0.1 : 0.1, 1.3, 0.45);
-            brow.rotation.z = ex > 0 ? -0.08 : 0.08;
-
-            eyeWrap.add(sclera, iris, pupil, brow);
-            eyesGroup.add(eyeWrap);
-        });
-
-        const bStyle = state.beardStyle || 'bs_none';
-        if (bStyle === 'bs_goatee') {
-            const stache = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.9, 1.4), hairMat);
-            stache.position.set(0, 8.3, 9.2);
-            const chin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.5, 1.8), hairMat);
-            chin.position.set(0, 5.8, 8.8);
-            beardGroup.add(stache, chin);
-        } else if (bStyle === 'bs_short') {
-            const chin = new THREE.Mesh(new THREE.BoxGeometry(6.2, 2.5, 2.5), hairMat);
-            chin.position.set(0, 6.0, 8.1);
-            const leftJaw = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.8, 5.2), hairMat);
-            leftJaw.position.set(-6.1, 8.1, 5.2);
-            leftJaw.rotation.y = 0.25;
-            const rightJaw = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.8, 5.2), hairMat);
-            rightJaw.position.set(6.1, 8.1, 5.2);
-            rightJaw.rotation.y = -0.25;
-            const stache = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.9, 1.4), hairMat);
-            stache.position.set(0, 8.3, 9.2);
-            beardGroup.add(chin, leftJaw, rightJaw, stache);
-        } else if (bStyle === 'bs_full') {
-            const chin = new THREE.Mesh(new THREE.DodecahedronGeometry(3.7, 0), hairMat);
-            chin.scale.set(1.25, 1.05, 0.88);
-            chin.position.set(0, 5.7, 7.9);
-            const leftJaw = new THREE.Mesh(new THREE.BoxGeometry(1.5, 4.6, 5.6), hairMat);
-            leftJaw.position.set(-6.2, 8.0, 5.1);
-            leftJaw.rotation.y = 0.25;
-            const rightJaw = new THREE.Mesh(new THREE.BoxGeometry(1.5, 4.6, 5.6), hairMat);
-            rightJaw.position.set(6.2, 8.0, 5.1);
-            rightJaw.rotation.y = -0.25;
-            const stache = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.1, 1.5), hairMat);
-            stache.position.set(0, 8.3, 9.3);
-            beardGroup.add(chin, leftJaw, rightJaw, stache);
-        } else if (bStyle === 'bs_mustache') {
-            const stache = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.05, 1.4), hairMat);
-            stache.position.set(0, 8.3, 9.3);
-            beardGroup.add(stache);
-        }
-
-        const nStyle = state.noseStyle || 'ns_classic';
-        if (nStyle === 'ns_sharp') {
-            const nose = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.3, 5), skinMat);
-            nose.position.set(0, 10.6, 9.8);
-            nose.rotation.x = 0.35;
-            noseGroup.add(nose);
-        } else if (nStyle === 'ns_wide') {
-            const nose = new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 10), skinMat);
-            nose.scale.set(1.25, 0.9, 1.05);
-            nose.position.set(0, 10.2, 9.6);
-            noseGroup.add(nose);
-        } else {
-            const nose = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.9, 8), skinMat);
-            nose.position.set(0, 10.4, 9.6);
-            nose.rotation.x = 0.25;
-            noseGroup.add(nose);
-        }
-    }
 
     function createBackNumberTexture() {
         const canvas = document.createElement('canvas');
@@ -574,12 +364,8 @@ export function initShop3D(state) {
         if (backIndices.length > 0) {
             backGeo.setIndex(backIndices);
             const decalMat = new THREE.MeshStandardMaterial({
-                map: numTex,
-                transparent: true,
-                roughness: 0.7,
-                depthWrite: false,
-                polygonOffset: true,
-                polygonOffsetFactor: -4
+                map: numTex, transparent: true, roughness: 0.7,
+                depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4
             });
 
             if (shirtMeshRef.isSkinnedMesh && shirtMeshRef.skeleton) {
@@ -591,13 +377,8 @@ export function initShop3D(state) {
             shirtMeshRef.parent.add(backNumberOverlay);
         }
     }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    КІНЕЦЬ ЧАСТИНИ 3.2 з 5                    ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 5                     ║ */
-/* ║   shop-3d.js (4/5): Текстури форми та оновлення моделі       ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+/* === КІНЕЦЬ ЧАСТИНИ 5 з 6 === */
+/* === ЧАСТИНА 6.1 з 6: Текстури форми, м'яча та оновлення === */
     function createJerseyTexture(jersey) {
         const size = isIOS ? 256 : 512;
         const canvas = document.createElement('canvas');
@@ -668,18 +449,13 @@ export function initShop3D(state) {
         rightGloveHolder.visible = glovesLoaded;
 
         const cleanColor = new THREE.Color(gloveItem.c1);
-        gloveMaterials.forEach((m) => {
-            m.color.copy(cleanColor);
-            m.needsUpdate = true;
-        });
+        gloveMaterials.forEach((m) => { m.color.copy(cleanColor); m.needsUpdate = true; });
 
         ballMesh.material.map = createBallTexture(ballItem.c1, ballItem.c2);
         ballMesh.material.needsUpdate = true;
 
         if (!playerModel) return;
-
         const jerseyTex = createJerseyTexture(jersey);
-        const skinColorObj = new THREE.Color(state.skinTone || '#f5cbb0');
 
         walkModel(playerModel, (child) => {
             if (!child.isMesh || !child.material) return;
@@ -692,8 +468,6 @@ export function initShop3D(state) {
                 child.material = new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
             } else if (name.includes('shoe') || name.includes('boot')) {
                 child.material = new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
-            } else if (name.includes('head') || name.includes('skin') || name.includes('face') || name.includes('body') || name.includes('arm') || name.includes('leg')) {
-                child.material = new THREE.MeshStandardMaterial({ color: skinColorObj, roughness: 0.65 });
             } else if (Array.isArray(child.material)) {
                 child.material = child.material.map((m, idx) => {
                     const mName = (m.name || '').toLowerCase();
@@ -701,30 +475,17 @@ export function initShop3D(state) {
                         shirtMeshRef = child;
                         return new THREE.MeshStandardMaterial({ map: jerseyTex, roughness: 0.7 });
                     }
-                    if (mName.includes('short') || idx === 2) {
-                        return new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
-                    }
-                    if (mName.includes('shoe') || mName.includes('boot') || idx === 3) {
-                        return new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
-                    }
-                    if (mName.includes('skin') || mName.includes('head') || mName.includes('body') || idx === 0) {
-                        return new THREE.MeshStandardMaterial({ color: skinColorObj, roughness: 0.65 });
-                    }
+                    if (mName.includes('short') || idx === 2) return new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
+                    if (mName.includes('shoe') || mName.includes('boot') || idx === 3) return new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
                     return m;
                 });
             }
         });
 
         updateShirtBackNumberOverlay();
-        rebuildHeadCustomizations();
     }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 5                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 5                     ║ */
-/* ║    shop-3d.js (5/5): Завантаження моделі, анімація і камери  ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+/* === КІНЕЦЬ ЧАСТИНИ 6.1 з 6 === */
+/* === ЧАСТИНА 6.2 з 6: Завантаження моделей та цикл анімації === */
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('./libs/');
     const loader = new GLTFLoader();
@@ -733,8 +494,6 @@ export function initShop3D(state) {
     loader.load('player.glb?v=shop', (gltf) => {
         playerModel = gltf.scene || (gltf.scenes && gltf.scenes.at(0));
         if (!playerModel) return;
-
-        defaultHairMeshes.length = 0;
 
         walkModel(playerModel, (child) => {
             if (child.isBone && child.name) {
@@ -748,21 +507,8 @@ export function initShop3D(state) {
                 if (n.includes('hand') && n.includes('right') && !n.includes('middle') && !n.includes('index') && !n.includes('ring') && !n.includes('pinky') && !n.includes('thumb')) {
                     rightHandBone = child;
                 }
-                if (n.includes('head') && !n.includes('top') && !n.includes('end')) {
-                    headBone = child;
-                }
-            }
-            if (child.isMesh && child.name) {
-                const mName = child.name.toLowerCase();
-                if (mName.includes('hair')) {
-                    defaultHairMeshes.push(child);
-                }
             }
         });
-
-        if (headBone) {
-            headBone.add(headCustomHolder);
-        }
 
         scene.add(playerModel);
 
@@ -814,17 +560,9 @@ export function initShop3D(state) {
     return {
         updateAppearance,
         faceBack: () => {
-            controls.target.set(0, 1.05, 0);
-            camera.position.set(0, 1.25, -2.7);
-            controls.update();
-        },
-        faceFront: () => {
-            controls.target.set(0, 1.48, 0);
-            camera.position.set(0, 1.55, 1.45);
+            camera.position.set(0, 1.25, -3.0);
             controls.update();
         }
     };
 }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 5 з 5                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+/* === КІНЕЦЬ ЧАСТИНИ 6.2 з 6 === */
