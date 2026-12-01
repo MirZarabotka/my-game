@@ -1,3 +1,7 @@
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 1 з 5                     ║ */
+/* ║        shop-3d.js (1/5): Стилі та ініціалізація 3D-сцени     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
 import * as THREE from 'three';
 import { GLTFLoader } from './libs/GLTFLoader.js';
 import { DRACOLoader } from './libs/DRACOLoader.js';
@@ -5,6 +9,7 @@ import { OrbitControls } from './libs/OrbitControls.js';
 import { CATALOG } from './shop-catalog.js';
 
 export function initShop3D(state) {
+    const isIOS = Boolean(window.IS_IOS);
     document.querySelectorAll('link[rel="stylesheet"]').forEach(link => link.remove());
 
     const fixStyle = document.createElement('style');
@@ -15,22 +20,22 @@ export function initShop3D(state) {
         .back-btn { text-decoration: none; background: #1e293b; color: #f8fafc; padding: 5px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.12); }
         .header-stats { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; }
         .coins-badge { background: rgba(234,179,8,0.15); color: #facc15; padding: 5px 12px; border-radius: 20px; border: 1px solid rgba(234,179,8,0.4); font-weight: 800; font-size: 0.88rem; }
-        .preview-card { display: flex; gap: 8px; padding: 8px 10px; background: #111827; border-bottom: 1px solid rgba(255,255,255,0.08); height: 225px; width: 100%; overflow: hidden; }
+        .preview-card { display: flex; gap: 8px; padding: 8px 10px; background: #111827; border-bottom: 1px solid rgba(255,255,255,0.08); height: 245px; width: 100%; overflow: hidden; }
         .viewport-box { position: relative; width: 145px; height: 100%; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #1d4ed8 0%, #0f172a 75%); border: 1px solid rgba(56,189,248,0.25); flex-shrink: 0; }
         #canvas-container { width: 100%; height: 100%; cursor: grab; touch-action: none; }
         .swipe-hint { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.75); color: #cbd5e1; padding: 2px 6px; border-radius: 6px; font-size: 0.62rem; pointer-events: none; white-space: nowrap; }
         .right-controls { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; overflow: hidden; }
-        .tabs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; flex: 1; }
-        .tab-btn { background: #1e293b; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; padding: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tabs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; flex: 1; }
+        .tab-btn { background: #1e293b; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-size: 0.71rem; font-weight: 700; cursor: pointer; padding: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .tab-btn.active { background: #22c55e; color: #052e16; border-color: #4ade80; }
         .selected-bar { display: flex; flex-direction: column; gap: 4px; }
         .selected-name { font-size: 0.74rem; font-weight: 700; color: #94a3b8; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .action-btn { width: 100%; padding: 8px; border-radius: 8px; border: none; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
+        .action-btn { width: 100%; padding: 7px; border-radius: 8px; border: none; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
         .action-btn.equipped { background: #1e293b; color: #4ade80; border: 1px solid rgba(74,222,128,0.35); }
         .action-btn.equip { background: #22c55e; color: #052e16; }
         .action-btn.buy { background: #facc15; color: #422006; }
         .action-btn.no-coins { background: #334155; color: #94a3b8; }
-        .items-scroll { flex: 1; width: 100%; overflow-y: auto; padding: 10px 12px 20px 12px; }
+        .items-scroll { flex: 1; width: 100%; overflow-y: auto; padding: 10px 12px 24px 12px; }
         .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
         .card { background: #131c31; border: 2px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
         .card.equipped { border-color: #22c55e; background: rgba(34,197,94,0.08); }
@@ -43,8 +48,9 @@ export function initShop3D(state) {
         .card-btn.owned-btn { background: #334155; color: #f8fafc; }
         .card-btn.buy-btn { background: #facc15; color: #422006; }
         .number-panel { background: #131c31; padding: 12px; border-radius: 12px; }
-        .number-panel h4 { font-size: 0.82rem; margin-bottom: 8px; color: #cbd5e1; }
-        .num-colors { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .number-panel h4 { font-size: 0.82rem; margin: 10px 0 8px; color: #cbd5e1; }
+        .number-panel h4:first-child { margin-top: 0; }
+        .num-colors { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
         .num-color-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
         .num-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
         .num-cell { background: #1e293b; color: #fff; border: 1px solid rgba(255,255,255,0.1); padding: 8px 0; border-radius: 8px; font-weight: 800; cursor: pointer; }
@@ -53,16 +59,17 @@ export function initShop3D(state) {
         #toast.show { transform: translateX(-50%) translateY(0); }
     `;
     document.head.appendChild(fixStyle);
+
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.1, 50);
     camera.position.set(0, 1.15, 3.0);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: !isIOS, alpha: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.setPixelRatio(isIOS ? 1 : Math.min(window.devicePixelRatio, 2));
+    if (!isIOS) renderer.toneMapping = THREE.ACESFilmicToneMapping;
     container.appendChild(renderer.domElement);
 
     scene.add(new THREE.AmbientLight(0xffffff, 1.4));
@@ -74,13 +81,14 @@ export function initShop3D(state) {
     scene.add(backLight);
 
     const turf = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.05, 1.1, 0.1, 32),
+        new THREE.CylinderGeometry(1.05, 1.1, 0.1, isIOS ? 20 : 32),
         new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 })
     );
     turf.position.y = -0.05;
     scene.add(turf);
+
     const ballMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.14, 24, 24),
+        new THREE.SphereGeometry(0.14, isIOS ? 16 : 24, isIOS ? 16 : 24),
         new THREE.MeshStandardMaterial({ roughness: 0.4 })
     );
     ballMesh.position.set(0.36, 0.14, 0.25);
@@ -89,7 +97,7 @@ export function initShop3D(state) {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.enablePan = false;
-    controls.minDistance = 1.6;
+    controls.minDistance = 1.1;
     controls.maxDistance = 4.2;
     controls.maxPolarAngle = Math.PI / 2 + 0.05;
     controls.target.set(0, 0.95, 0);
@@ -102,7 +110,13 @@ export function initShop3D(state) {
             for (const child of [...obj.children]) walkModel(child, callback);
         }
     }
-
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 5                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 5                     ║ */
+/* ║       shop-3d.js (2/5): Воротарські рукавиці та кріплення    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
     const leftGloveHolder = new THREE.Group();
     const rightGloveHolder = new THREE.Group();
     leftGloveHolder.visible = true;
@@ -112,11 +126,10 @@ export function initShop3D(state) {
     let rightHandBone = null;
     let leftForeArmBone = null;
     let rightForeArmBone = null;
+    let headBone = null;
     let glovesLoaded = false;
     const gloveMaterials = [];
 
-    // Перетворює кольорову текстуру рукавиць у світлий рельєфний шаблон, 
-    // щоб будь-який колір із каталогу лягав яскраво і чисто, зберігаючи шви та деталі
     function makeBrightDetailTexture(sourceTex) {
         if (!sourceTex || !sourceTex.image) return null;
         try {
@@ -132,7 +145,6 @@ export function initShop3D(state) {
             const imgData = ctx.getImageData(0, 0, w, h);
             const data = imgData.data;
             for (let i = 0; i < data.length; i += 4) {
-                // Вираховуємо яскравість пікселя і підтягуємо її в діапазон 0.55..1.0
                 const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
                 const boosted = Math.min(255, Math.round((0.55 + lum * 0.45) * 255));
                 data[i] = boosted;
@@ -245,22 +257,6 @@ export function initShop3D(state) {
         return unit;
     }
 
-    function mountGloveModel(gloveScene) {
-        gloveMaterials.length = 0;
-        const rightUnit = extractSingleGlove(gloveScene, false);
-        const leftUnit = extractSingleGlove(gloveScene, true);
-
-        rightGloveHolder.clear();
-        leftGloveHolder.clear();
-        rightGloveHolder.add(rightUnit);
-        leftGloveHolder.add(leftUnit);
-
-        attachToSleeveEnd(rightGloveHolder, rightForeArmBone, rightHandBone);
-        attachToSleeveEnd(leftGloveHolder, leftForeArmBone, leftHandBone);
-        glovesLoaded = true;
-        updateAppearance();
-    }
-
     function attachToSleeveEnd(holder, foreArmBone, handBone) {
         const armBone = foreArmBone || (handBone && handBone.parent);
         if (!armBone) return;
@@ -278,45 +274,243 @@ export function initShop3D(state) {
         armBone.add(holder);
     }
 
-    const backNumberMat = new THREE.MeshBasicMaterial({
-        transparent: true,
-        side: THREE.DoubleSide,
-        polygonOffset: true,
-        polygonOffsetFactor: -4
-    });
-    const backNumberMesh = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), backNumberMat);
+    function mountGloveModel(gloveScene) {
+        gloveMaterials.length = 0;
+        const rightUnit = extractSingleGlove(gloveScene, false);
+        const leftUnit = extractSingleGlove(gloveScene, true);
 
+        rightGloveHolder.clear();
+        leftGloveHolder.clear();
+        rightGloveHolder.add(rightUnit);
+        leftGloveHolder.add(leftUnit);
+
+        attachToSleeveEnd(rightGloveHolder, rightForeArmBone, rightHandBone);
+        attachToSleeveEnd(leftGloveHolder, leftForeArmBone, leftHandBone);
+        glovesLoaded = true;
+        updateAppearance();
+    }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 2 з 5                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 3 з 5                     ║ */
+/* ║   shop-3d.js (3/5): Текстури номера (+35%) і 3D-зовнішність  ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
     let playerModel = null;
     let mixer = null;
+    let shirtMeshRef = null;
+    let backNumberOverlay = null;
+    const defaultHairMeshes = [];
 
-    function updateBackNumber() {
+    const headCustomHolder = new THREE.Group();
+    const hairGroup = new THREE.Group();
+    const beardGroup = new THREE.Group();
+    const noseGroup = new THREE.Group();
+    headCustomHolder.add(hairGroup, beardGroup, noseGroup);
+
+    function rebuildHeadCustomizations() {
+        hairGroup.clear();
+        beardGroup.clear();
+        noseGroup.clear();
+
+        const hairCol = new THREE.Color(state.hairColor || '#141414');
+        const skinCol = new THREE.Color(state.skinTone || '#f5cbb0');
+        const hairMat = new THREE.MeshStandardMaterial({ color: hairCol, roughness: 0.85 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: skinCol, roughness: 0.65 });
+
+        const hStyle = state.hairStyle || 'hs_default';
+        defaultHairMeshes.forEach(m => {
+            m.visible = (hStyle === 'hs_default');
+            if (hStyle === 'hs_default' && m.material) {
+                if (Array.isArray(m.material)) m.material.forEach(mat => { if (mat.color) mat.color.copy(hairCol); });
+                else if (m.material.color) m.material.color.copy(hairCol);
+            }
+        });
+
+        if (hStyle === 'hs_buzz') {
+            const cap = new THREE.Mesh(new THREE.SphereGeometry(10.6, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+            cap.position.set(0, 9.2, -0.5);
+            hairGroup.add(cap);
+        } else if (hStyle === 'hs_mohawk') {
+            for (let i = 0; i < 6; i++) {
+                const spike = new THREE.Mesh(new THREE.BoxGeometry(2.4, 4.8, 3.2), hairMat);
+                const ang = -0.35 + i * 0.24;
+                spike.position.set(0, 14.5 + Math.cos(ang) * 5.2, 2.5 - Math.sin(ang) * 9.5);
+                spike.rotation.x = -ang;
+                hairGroup.add(spike);
+            }
+        } else if (hStyle === 'hs_topknot') {
+            const base = new THREE.Mesh(new THREE.SphereGeometry(10.5, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), hairMat);
+            base.position.set(0, 9.5, -0.5);
+            const bun = new THREE.Mesh(new THREE.SphereGeometry(3.4, 14, 14), hairMat);
+            bun.position.set(0, 19.5, -4.5);
+            hairGroup.add(base, bun);
+        } else if (hStyle === 'hs_afro') {
+            const afro = new THREE.Mesh(new THREE.SphereGeometry(13.2, 18, 16), hairMat);
+            afro.position.set(0, 12.2, -1.2);
+            hairGroup.add(afro);
+        }
+
+        const bStyle = state.beardStyle || 'bs_none';
+        if (bStyle === 'bs_goatee') {
+            const stache = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.3, 2.2), hairMat);
+            stache.position.set(0, 4.1, 9.8);
+            const chin = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.4, 2.6), hairMat);
+            chin.position.set(0, 1.2, 9.4);
+            beardGroup.add(stache, chin);
+        } else if (bStyle === 'bs_short') {
+            const jaw = new THREE.Mesh(new THREE.CylinderGeometry(8.8, 7.6, 5.2, 16, 1, false, -Math.PI * 0.42, Math.PI * 0.84), hairMat);
+            jaw.position.set(0, 3.2, 1.8);
+            const stache = new THREE.Mesh(new THREE.BoxGeometry(6.0, 1.3, 2.2), hairMat);
+            stache.position.set(0, 4.1, 9.9);
+            beardGroup.add(jaw, stache);
+        } else if (bStyle === 'bs_full') {
+            const fullB = new THREE.Mesh(new THREE.SphereGeometry(9.4, 16, 14, -Math.PI * 0.45, Math.PI * 0.9, Math.PI * 0.45, Math.PI * 0.55), hairMat);
+            fullB.position.set(0, 3.8, 1.6);
+            const stache = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.6, 2.5), hairMat);
+            stache.position.set(0, 4.2, 10.1);
+            beardGroup.add(fullB, stache);
+        } else if (bStyle === 'bs_mustache') {
+            const stache = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.6, 2.4), hairMat);
+            stache.position.set(0, 4.2, 10.0);
+            beardGroup.add(stache);
+        }
+
+        const nStyle = state.noseStyle || 'ns_classic';
+        if (nStyle === 'ns_sharp') {
+            const nose = new THREE.Mesh(new THREE.ConeGeometry(1.4, 4.2, 6), skinMat);
+            nose.position.set(0, 6.6, 10.8);
+            nose.rotation.x = 0.35;
+            noseGroup.add(nose);
+        } else if (nStyle === 'ns_wide') {
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(1.85, 12, 10), skinMat);
+            nose.scale.set(1.25, 0.95, 1.1);
+            nose.position.set(0, 6.2, 10.5);
+            noseGroup.add(nose);
+        } else {
+            const nose = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.6, 8), skinMat);
+            nose.position.set(0, 6.4, 10.5);
+            nose.rotation.x = 0.25;
+            noseGroup.add(nose);
+        }
+    }
+
+    function createBackNumberTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 256;
         canvas.height = 256;
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, 256, 256);
 
-        ctx.fillStyle = state.numColor;
+        ctx.save();
+        ctx.translate(128, 128);
+        ctx.scale(0.72, 1.0);
+
+        ctx.fillStyle = state.numColor || '#ffffff';
         ctx.strokeStyle = state.numColor === '#000000' ? '#ffffff' : '#000000';
         ctx.lineWidth = 10;
-        ctx.font = '900 165px "Segoe UI", sans-serif';
+        ctx.font = '800 170px "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.strokeText(state.number, 128, 128);
-        ctx.fillText(state.number, 128, 128);
+        ctx.strokeText(String(state.number || '10'), 0, 0);
+        ctx.fillText(String(state.number || '10'), 0, 0);
+        ctx.restore();
 
         const tex = new THREE.CanvasTexture(canvas);
         tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.ClampToEdgeWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
         tex.needsUpdate = true;
-        backNumberMat.map = tex;
-        backNumberMat.needsUpdate = true;
+        return tex;
     }
 
+    function updateShirtBackNumberOverlay() {
+        if (!shirtMeshRef || !shirtMeshRef.geometry) return;
+        const numTex = createBackNumberTexture();
+
+        if (backNumberOverlay && backNumberOverlay.material) {
+            backNumberOverlay.material.map = numTex;
+            backNumberOverlay.material.needsUpdate = true;
+            return;
+        }
+
+        const srcGeo = shirtMeshRef.geometry;
+        const backGeo = srcGeo.clone();
+        const pos = backGeo.attributes.position;
+        const norm = backGeo.attributes.normal;
+        const index = backGeo.index;
+        if (!pos || !norm || !index) return;
+
+        const box = new THREE.Box3().setFromBufferAttribute(pos);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+
+        // Збільшено на +35% порівняно з базовим розміром
+        const polyMinX = center.x - size.x * 0.215;
+        const polyMaxX = center.x + size.x * 0.215;
+        const minX = center.x - size.x * 0.155;
+        const maxX = center.x + size.x * 0.155;
+        const minY = box.min.y + size.y * 0.395;
+        const maxY = box.min.y + size.y * 0.825;
+
+        const backIndices = [];
+        const uvAttr = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
+
+        for (let i = 0; i < pos.count; i++) {
+            const u = 1.0 - (pos.getX(i) - minX) / (maxX - minX);
+            const v = (pos.getY(i) - minY) / (maxY - minY);
+            uvAttr.setXY(i, u, v);
+        }
+        backGeo.setAttribute('uv', uvAttr);
+
+        for (let i = 0; i < index.count; i += 3) {
+            const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+            const nz = (norm.getZ(a) + norm.getZ(b) + norm.getZ(c)) / 3;
+            const cx = (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3;
+            const cy = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3;
+            const cz = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3;
+
+            if (nz < -0.35 && cz < center.z && cx >= polyMinX && cx <= polyMaxX && cy >= minY && cy <= maxY) {
+                backIndices.push(a, b, c);
+            }
+        }
+
+        if (backIndices.length > 0) {
+            backGeo.setIndex(backIndices);
+            const decalMat = new THREE.MeshStandardMaterial({
+                map: numTex,
+                transparent: true,
+                roughness: 0.7,
+                depthWrite: false,
+                polygonOffset: true,
+                polygonOffsetFactor: -4
+            });
+
+            if (shirtMeshRef.isSkinnedMesh && shirtMeshRef.skeleton) {
+                backNumberOverlay = new THREE.SkinnedMesh(backGeo, decalMat);
+                backNumberOverlay.bind(shirtMeshRef.skeleton, shirtMeshRef.bindMatrix);
+            } else {
+                backNumberOverlay = new THREE.Mesh(backGeo, decalMat);
+            }
+            shirtMeshRef.parent.add(backNumberOverlay);
+        }
+    }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 5                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 5                     ║ */
+/* ║   shop-3d.js (4/5): Текстури форми та оновлення моделі       ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
     function createJerseyTexture(jersey) {
+        const size = isIOS ? 256 : 512;
         const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 512;
+        canvas.width = size;
+        canvas.height = size;
         const ctx = canvas.getContext('2d');
+        if (isIOS) ctx.scale(0.5, 0.5);
 
         ctx.fillStyle = jersey.c1;
         ctx.fillRect(0, 0, 512, 512);
@@ -376,23 +570,22 @@ export function initShop3D(state) {
         const gloveItem = CATALOG.gloves.find(x => x.id === state.preview.gloves) || CATALOG.gloves.at(0);
         const ballItem = CATALOG.balls.find(x => x.id === state.preview.balls) || CATALOG.balls.at(0);
 
-        updateBackNumber();
-
         leftGloveHolder.visible = glovesLoaded;
         rightGloveHolder.visible = glovesLoaded;
 
-        // Чистий насичений колір без розбавлення білим
         const cleanColor = new THREE.Color(gloveItem.c1);
         gloveMaterials.forEach((m) => {
             m.color.copy(cleanColor);
             m.needsUpdate = true;
         });
+
         ballMesh.material.map = createBallTexture(ballItem.c1, ballItem.c2);
         ballMesh.material.needsUpdate = true;
 
         if (!playerModel) return;
 
         const jerseyTex = createJerseyTexture(jersey);
+        const skinColorObj = new THREE.Color(state.skinTone || '#f5cbb0');
 
         walkModel(playerModel, (child) => {
             if (!child.isMesh || !child.material) return;
@@ -400,14 +593,18 @@ export function initShop3D(state) {
 
             if (name.includes('shirt') || name.includes('top') || name.includes('jersey') || name.includes('torso')) {
                 child.material = new THREE.MeshStandardMaterial({ map: jerseyTex, roughness: 0.7 });
+                shirtMeshRef = child;
             } else if (name.includes('short') || name.includes('pant')) {
                 child.material = new THREE.MeshStandardMaterial({ color: shortItem.c1, roughness: 0.75 });
             } else if (name.includes('shoe') || name.includes('boot')) {
                 child.material = new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
+            } else if (name.includes('head') || name.includes('skin') || name.includes('face') || name.includes('body') || name.includes('arm') || name.includes('leg')) {
+                child.material = new THREE.MeshStandardMaterial({ color: skinColorObj, roughness: 0.65 });
             } else if (Array.isArray(child.material)) {
                 child.material = child.material.map((m, idx) => {
                     const mName = (m.name || '').toLowerCase();
                     if (mName.includes('shirt') || mName.includes('top') || idx === 1) {
+                        shirtMeshRef = child;
                         return new THREE.MeshStandardMaterial({ map: jerseyTex, roughness: 0.7 });
                     }
                     if (mName.includes('short') || idx === 2) {
@@ -416,22 +613,34 @@ export function initShop3D(state) {
                     if (mName.includes('shoe') || mName.includes('boot') || idx === 3) {
                         return new THREE.MeshStandardMaterial({ color: bootItem.c1, roughness: 0.4 });
                     }
+                    if (mName.includes('skin') || mName.includes('head') || mName.includes('body') || idx === 0) {
+                        return new THREE.MeshStandardMaterial({ color: skinColorObj, roughness: 0.65 });
+                    }
                     return m;
                 });
             }
         });
-    }
 
+        updateShirtBackNumberOverlay();
+        rebuildHeadCustomizations();
+    }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 5                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 5                     ║ */
+/* ║    shop-3d.js (5/5): Завантаження моделі, анімація і камери  ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('./libs/');
     const loader = new GLTFLoader();
     loader.setDRACOLoader(dracoLoader);
 
-    loader.load('player.glb', (gltf) => {
+    loader.load('player.glb?v=shop', (gltf) => {
         playerModel = gltf.scene || (gltf.scenes && gltf.scenes.at(0));
         if (!playerModel) return;
 
-        let spineBone = null;
+        defaultHairMeshes.length = 0;
 
         walkModel(playerModel, (child) => {
             if (child.isBone && child.name) {
@@ -445,22 +654,20 @@ export function initShop3D(state) {
                 if (n.includes('hand') && n.includes('right') && !n.includes('middle') && !n.includes('index') && !n.includes('ring') && !n.includes('pinky') && !n.includes('thumb')) {
                     rightHandBone = child;
                 }
-
-                if (n.includes('spine2') || (!spineBone && n.includes('spine1'))) {
-                    spineBone = child;
+                if (n.includes('head') && !n.includes('top') && !n.includes('end')) {
+                    headBone = child;
+                }
+            }
+            if (child.isMesh && child.name) {
+                const mName = child.name.toLowerCase();
+                if (mName.includes('hair')) {
+                    defaultHairMeshes.push(child);
                 }
             }
         });
 
-        if (spineBone) {
-            backNumberMesh.position.set(0, 1.5, -11.3);
-            backNumberMesh.rotation.set(0, Math.PI, 0);
-            spineBone.add(backNumberMesh);
-        } else {
-            backNumberMesh.scale.set(0.01, 0.01, 0.01);
-            backNumberMesh.position.set(0, 1.21, -0.113);
-            backNumberMesh.rotation.y = Math.PI;
-            playerModel.add(backNumberMesh);
+        if (headBone) {
+            headBone.add(headCustomHolder);
         }
 
         scene.add(playerModel);
@@ -473,15 +680,7 @@ export function initShop3D(state) {
                     if (gScene) mountGloveModel(gScene);
                 } catch (e) {
                     console.error('Помилка обробки мешу рукавиць:', e);
-                    const hint = document.querySelector('.swipe-hint');
-                    if (hint) hint.textContent = 'Помилка мешу: ' + e.message;
                 }
-            },
-            undefined,
-            (err) => {
-                console.error('Помилка завантаження glove.glb:', err);
-                const hint = document.querySelector('.swipe-hint');
-                if (hint) hint.textContent = 'Помилка: ' + (err.message || 'load');
             }
         );
 
@@ -521,8 +720,17 @@ export function initShop3D(state) {
     return {
         updateAppearance,
         faceBack: () => {
-            camera.position.set(0, 1.25, -3.0);
+            controls.target.set(0, 1.05, 0);
+            camera.position.set(0, 1.25, -2.7);
+            controls.update();
+        },
+        faceFront: () => {
+            controls.target.set(0, 1.48, 0);
+            camera.position.set(0, 1.55, 1.45);
             controls.update();
         }
     };
 }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 5 з 5                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
