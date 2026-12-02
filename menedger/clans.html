@@ -53,8 +53,12 @@
         .role-badge { font-size: 0.65rem; font-weight: 900; padding: 2px 7px; border-radius: 7px; }
         .role-owner { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #facc15; }
         .role-vice { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
+
+        
 /* === КІНЕЦЬ ЧАСТИНИ 1 з 7 === */
-<!-- === ЧАСТИНА 2 з 7: Стилі розстановки та HTML-розмітка === -->
+/* === ЧАСТИНА 2 з 7: Стилі сітки іконок та HTML-розмітка === */
+
+        
         .status-pill { font-size: 0.68rem; font-weight: 900; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
         .st-prep { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #eab308; }
         .st-live { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
@@ -65,6 +69,37 @@
             padding: 8px 10px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
         }
         .pos-tag { background: #1e293b; color: #38bdf8; font-weight: 900; font-size: 0.72rem; padding: 4px 8px; border-radius: 8px; min-width: 44px; text-align: center; }
+
+        .emblem-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 6px;
+            max-height: 175px;
+            overflow-y: auto;
+            background: #0b1324;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 9px;
+        }
+        .emblem-opt {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            background: #1e293b;
+            border: 1.5px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.12s, border-color 0.15s;
+        }
+        .emblem-opt:active { transform: scale(0.9); }
+        .emblem-opt.selected {
+            border-color: #38bdf8;
+            background: rgba(2, 132, 199, 0.35);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+        }
 
         .bottom-dock {
             position: fixed; bottom: 10px; left: 10px; right: 10px; max-width: 620px; margin: 0 auto;
@@ -100,18 +135,11 @@
 
             <div id="create-clan-box" class="card-box" style="display:none;">
                 <div class="sec-title"><span>👑 Заснувати новий клан</span></div>
-                <input type="text" id="new-clan-name" maxlength="22" placeholder="Назва клубу (напр. FC Dynamo)">
-                <select id="new-clan-emblem">
-                    <option value="🛡️">🛡️ Щит Чемпіонів</option>
-                    <option value="🦁">🦁 Леви Арени</option>
-                    <option value="🐉">🐉 Дракони</option>
-                    <option value="⚡">⚡ Блискавка</option>
-                    <option value="🔥">🔥 Вогняний М'яч</option>
-                    <option value="👑">👑 Королівський Клуб</option>
-                </select>
-                <input type="number" id="new-clan-min-ovr" value="40" min="1" max="99" placeholder="Мінімальний OVR для вступу">
-                <input type="number" id="new-clan-fee" value="25" min="0" max="5000" placeholder="Вступний внесок у кристалах (💎)">
-                <button type="button" class="btn btn-green" id="btn-submit-create-clan">👑 Створити клан (💎 1000)</button>
+                <input type="text" id="new-clan-name" maxlength="22" placeholder="Назва клубу">
+                <div class="emblem-picker-grid" id="emblem-picker-grid"></div>
+                <input type="number" id="new-clan-min-ovr" min="1" max="99" placeholder="Мінімальний OVR для вступу (напр. 40)">
+                <input type="number" id="new-clan-fee" min="0" max="5000" placeholder="Вступний внесок у кристалах (💎)">
+                <button type="button" class="btn btn-green" id="btn-submit-create-clan">👑 Створити клан (💎 100)</button>
             </div>
         </div>
 
@@ -133,8 +161,10 @@
         <a href="clans.html" class="dock-btn active">🛡️ Клани</a>
         <a href="match.html" class="dock-btn">⚽ Матч</a>
     </div>
-<!-- === КІНЕЦЬ ЧАСТИНИ 2 з 7 === */
+    
+<!-- === КІНЕЦЬ ЧАСТИНИ 2 з 7 === -->
 <!-- === ЧАСТИНА 3 з 7: Firebase, скарбничка адміна та формули === -->
+    
     <script type="module">
         const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
         const FIREBASE_DB_URL = 'https://' + DB_HOST;
@@ -156,7 +186,6 @@
             });
         }
 
-        // Відправка витрачених кристалів у скарбничку адміна (/treasury/crystals)
         async function sendCrystalsToAdminTreasury(amount) {
             const add = Math.max(0, Math.floor(Number(amount) || 0));
             if (add <= 0) return;
@@ -195,7 +224,7 @@
             '3-1-2': ['GK', 'LB', 'CB', 'RB', 'CDM', 'LW', 'RW']
         };
 
-        const CREATE_CLAN_COST = 1000;
+        const CREATE_CLAN_COST = 100;
         const PREP_DURATION_MS = 12 * 60 * 60 * 1000;
         const HALF_DURATION_MS = 10 * 60 * 1000;
         const BREAK_DURATION_MS = 2 * 60 * 1000;
@@ -232,8 +261,37 @@
             const raw = allPlayers[pid]?.name || 'Гравець';
             return String(raw).replace(/\s*\(@[^)]+\)/g, '').trim() || 'Гравець';
         }
-/* === КІНЕЦЬ ЧАСТИНИ 3 з 7 === */
-/* === ЧАСТИНА 4 з 7: Список кланів та створення за 1000 💎 === */
+        
+/* === КІНЕЦЬ ЧАСТИНИ 3 з 7 === -->
+/* === ЧАСТИНА 4 з 7: 100 іконок кланів та створення за 100 💎 === */
+        
+        const CLAN_ICONS_100 = [
+            '⚽','🏆','🥇','🥈','🥉','🏅','🎖️','🏟️','🥅','👟',
+            '🧤','🎽','📣','📯','⏱️','🚩','🎯','⚡','🔥','💥',
+            '💫','⭐','🌟','✨','💎','👑','🛡️','⚔️','🗡️','🏹',
+            '🔱','⚜️','🔰','💠','🔷','🔶','🔴','🔵','🟢','🟡',
+            '🟠','🟣','⚫','⚪','🦁','🐯','🐆','🐺','🦊','🐻',
+            '🐼','🐨','🐗','🐴','🦄','🦅','🦉','🦇','🦈','🐊',
+            '🐍','🐉','🦖','🦂','🕷️','🦍','🦏','🐘','🦬','🐂',
+            '🐃','🐏','🦌','🐕','🐈‍⬛','🐓','🦚','🦜','🦢','🐬',
+            '🐳','🐙','🐝','🚀','☄️','🌪️','🌊','🌋','🏔️','☀️',
+            '🌙','❄️','🍀','🍁','💀','🤖','👾','🎭','♠️','⚓'
+        ];
+
+        let selectedClanEmblem = CLAN_ICONS_100[0];
+        const emblemGridEl = document.getElementById('emblem-picker-grid');
+        CLAN_ICONS_100.forEach((ico, idx) => {
+            const cell = document.createElement('div');
+            cell.className = 'emblem-opt' + (idx === 0 ? ' selected' : '');
+            cell.textContent = ico;
+            cell.onclick = () => {
+                selectedClanEmblem = ico;
+                emblemGridEl.querySelectorAll('.emblem-opt').forEach(el => el.classList.remove('selected'));
+                cell.classList.add('selected');
+            };
+            emblemGridEl.appendChild(cell);
+        });
+
         async function saveAllState() {
             document.getElementById('ui-crystals').textContent = String(mePlayer?.crystals ?? 0);
             if (myClan) {
@@ -314,14 +372,16 @@
 
         document.getElementById('btn-submit-create-clan').onclick = async () => {
             const name = document.getElementById('new-clan-name').value.trim();
-            const emblem = document.getElementById('new-clan-emblem').value;
-            const minOvr = Math.max(1, Math.min(99, Number(document.getElementById('new-clan-min-ovr').value) || 40));
-            const entryFee = Math.max(0, Math.min(5000, Number(document.getElementById('new-clan-fee').value) || 0));
+            const emblem = selectedClanEmblem || '⚽';
+            const minOvrRaw = document.getElementById('new-clan-min-ovr').value.trim();
+            const feeRaw = document.getElementById('new-clan-fee').value.trim();
+            const minOvr = minOvrRaw ? Math.max(1, Math.min(99, Number(minOvrRaw) || 1)) : 1;
+            const entryFee = feeRaw ? Math.max(0, Math.min(5000, Number(feeRaw) || 0)) : 0;
 
             if (name.length < 3) return alert('⚠️ Введи назву клану (мінімум 3 символи).');
             const myCrystals = Number(mePlayer?.crystals) || 0;
             if (myCrystals < CREATE_CLAN_COST) return alert(`💎 Для створення клану потрібно ${CREATE_CLAN_COST} кристалів!`);
-            if (!confirm(`Створити клан «${name}» за ${CREATE_CLAN_COST} 💎?\nВступний внесок для новачків: ${entryFee} 💎.`)) return;
+            if (!confirm(`Створити клан ${emblem} «${name}» за ${CREATE_CLAN_COST} 💎?\nВступний внесок для новачків: ${entryFee} 💎.`)) return;
 
             const clanId = 'clan_' + Date.now();
             const newClan = {
@@ -337,8 +397,10 @@
             ]);
             await loadClansPage();
         };
+        
 /* === КІНЕЦЬ ЧАСТИНИ 4 з 7 === */
 /* === ЧАСТИНА 5 з 7: Матч клану, розстановка та підтвердження === */
+        
         function renderMyClanMatchTab() {
             const box = document.getElementById('cview-match');
             const lvl = Number(myClan.level) || 1;
