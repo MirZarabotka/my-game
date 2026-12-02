@@ -658,8 +658,56 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║ */
-/* ║   menedger/index.html (6/7): Будівництво та покращення       ║ */
+/* ║   menedger/index.html (6/7): HUD, Raycaster та будівництво   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+        function renderHUD() {
+            const nick = localStorage.getItem('player_nick') || localStorage.getItem('tg_player_name') || 'Гравець';
+            const ava = localStorage.getItem('player_avatar') || localStorage.getItem('tg_photo_url') || '⚽';
+            document.getElementById('ui-nick').textContent = nick;
+            const avaEl = document.getElementById('ui-ava');
+            if (ava.startsWith('http') || ava.startsWith('data:image')) {
+                avaEl.innerHTML = `<img src="${ava}" alt="ava" onerror="this.parentElement.textContent='⚽'">`;
+            } else {
+                avaEl.textContent = ava;
+            }
+
+            const lvl = getPlayerLevel(mgrState.xp);
+            const nextXp = getNextLevelXp(lvl);
+            document.getElementById('ui-crystals').textContent = String(mgrState.crystals);
+            document.getElementById('ui-lvl').textContent = String(lvl);
+            document.getElementById('ui-xp').textContent = `${mgrState.xp}/${nextXp}`;
+            document.getElementById('ui-ovr').textContent = String(calcOVR(mgrState.skills));
+
+            const en = Math.min(100, Math.max(0, Number(mgrState.energy) || 0));
+            const mo = Math.min(100, Math.max(0, Number(mgrState.morale) || 0));
+            document.getElementById('ui-energy-txt').textContent = `${en}%`;
+            document.getElementById('ui-energy-bar').style.width = `${en}%`;
+            document.getElementById('ui-morale-txt').textContent = `${mo}%`;
+            document.getElementById('ui-morale-bar').style.width = `${mo}%`;
+        }
+
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let downPos = { x: 0, y: 0 };
+
+        vpEl.addEventListener('pointerdown', (e) => {
+            downPos = { x: e.clientX, y: e.clientY };
+        });
+
+        vpEl.addEventListener('pointerup', (e) => {
+            const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+            if (dist > 10) return; // Це був поворот камери, а не клік
+            const rect = vpEl.getBoundingClientRect();
+            pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObjects(interactiveMeshes, false);
+            if (hits.length > 0) {
+                const plotIdx = hits[0].object.userData.plotIdx;
+                if (typeof plotIdx === 'number') openPlotModal(plotIdx);
+            }
+        });
+
         const modalEl = document.getElementById('base-modal');
         const modalTitle = document.getElementById('modal-title');
         const modalBody = document.getElementById('modal-body');
@@ -678,33 +726,56 @@
                 return;
             }
             const durSec = getUpgradeDurationSec(meta, targetLvl);
+            const actionName = targetLvl === 1 ? `збудувати «${meta.name}»` : `покращити «${meta.name}» до Ур.${targetLvl}`;
+            if (!confirm(`Підтвердження:\n\nБажаєш ${actionName}?\n💎 Вартість: ${cost} кристалів\n⏱️ Час будівництва: ${formatDuration(durSec)}`)) {
+                return;
+            }
+
             mgrState.crystals -= cost;
-            mgrState.activeTimer = {
-                plotIdx,
-                buildId,
-                targetLvl,
-                finishAt: Date.now() + durSec * 1000
-            };
+            mgrState.activeTimer = { plotIdx, buildId, targetLvl, finishAt: Date.now() + durSec * 1000 };
             saveManagerState();
             renderHUD();
-            renderPlots();
+            render3DPlots();
             modalEl.classList.remove('show');
         }
 
         function openPlotModal(plotIdx) {
             const slot = mgrState.plots[plotIdx];
+            const t = mgrState.activeTimer;
             const myLvl = getPlayerLevel(mgrState.xp);
             modalBody.innerHTML = '';
 
+            if (t && t.plotIdx === plotIdx) {
+                const meta = BUILDINGS_META[t.buildId];
+                const leftSec = Math.max(0, (Number(t.finishAt) - Date.now()) / 1000);
+                modalTitle.textContent = `⏳ Будівництво триває`;
+                modalBody.innerHTML = `
+                    <div class="b-info-card">
+                        <div style="font-weight:900; font-size:0.95rem; color:#facc15; margin-bottom:6px;">${meta.icon} ${meta.name} → Рівень ${t.targetLvl}</div>
+                        <div style="font-size:0.8rem; color:#cbd5e1; margin-bottom:8px;">${meta.desc}</div>
+                        <div style="font-size:0.85rem; font-weight:900; color:#38bdf8;">⏱️ Залишилось: ${formatDuration(leftSec)}</div>
+                    </div>
+                `;
+                modalEl.classList.add('show');
+                return;
+            }
+
+            // Якщо ділянка вільна — показуємо тільки ТІ будівлі, яких ще немає на базі
             if (!slot) {
                 modalTitle.textContent = `🏗️ Будівництво (Ділянка #${plotIdx + 1})`;
-                const builtIds = mgrState.plots.filter(Boolean).map(p => p.id);
+                const excludedIds = mgrState.plots.filter(Boolean).map(p => p.id);
+                if (t && t.buildId) excludedIds.push(t.buildId);
 
-                Object.values(BUILDINGS_META).forEach(meta => {
-                    if (builtIds.includes(meta.id)) return;
+                const available = Object.values(BUILDINGS_META).filter(m => !excludedIds.includes(m.id));
+                if (!available.length) {
+                    modalBody.innerHTML = `<div style="text-align:center; color:#4ade80; padding:20px; font-weight:800;">✅ Усі доступні будівлі вже збудовані на твоїй базі!</div>`;
+                    modalEl.classList.add('show');
+                    return;
+                }
+
+                available.forEach(meta => {
                     const cost = getUpgradeCost(meta, 1);
                     const dur = formatDuration(getUpgradeDurationSec(meta, 1));
-
                     let lockReason = '';
                     if (myLvl < meta.reqLvl) lockReason = `Потрібен LVL ${meta.reqLvl}`;
                     else if (meta.reqBuild) {
@@ -722,44 +793,52 @@
                             <div style="font-size:0.7rem; color:#94a3b8; margin-top:2px;">${meta.desc}</div>
                             <div style="font-size:0.68rem; color:#38bdf8; margin-top:3px;">⏱️ Час: ${dur}</div>
                         </div>
-                        <button type="button" class="act-btn ${lockReason ? 'locked' : 'green'}">
-                            ${lockReason || `💎 ${cost}`}
-                        </button>
+                        <button type="button" class="act-btn ${lockReason ? 'locked' : 'green'}">${lockReason || `💎 ${cost}`}</button>
                     `;
-                    if (!lockReason) {
-                        row.querySelector('button').onclick = () => startConstruction(plotIdx, meta.id, 1);
-                    }
+                    if (!lockReason) row.querySelector('button').onclick = () => startConstruction(plotIdx, meta.id, 1);
                     modalBody.appendChild(row);
                 });
                 modalEl.classList.add('show');
                 return;
             }
-
-            const meta = BUILDINGS_META[slot.id];
-            const nextLvl = slot.lvl + 1;
-            const upgCost = getUpgradeCost(meta, nextLvl);
-            const upgDur = formatDuration(getUpgradeDurationSec(meta, nextLvl));
-            modalTitle.textContent = `${meta.icon} ${meta.name} (Рівень ${slot.lvl})`;
-
-            const upgBox = document.createElement('div');
-            upgBox.className = 'action-row';
-            upgBox.style.borderColor = '#38bdf8';
-            upgBox.innerHTML = `
-                <div>
-                    <div style="font-weight:900; font-size:0.84rem; color:#7dd3fc;">⬆️ Покращити до Ур. ${nextLvl}</div>
-                    <div style="font-size:0.68rem; color:#94a3b8;">Макс. скіли до ${Math.min(99, 25 + nextLvl * 12)} • ⏱️ ${upgDur}</div>
-                </div>
-                <button type="button" class="act-btn blue">💎 ${upgCost}</button>
-            `;
-            upgBox.querySelector('button').onclick = () => startConstruction(plotIdx, slot.id, nextLvl);
-            modalBody.appendChild(upgBox);
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 6 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 7                     ║ */
-/* ║   menedger/index.html (7/7): Дії в будівлях, реклама, старт  ║ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 8                     ║ */
+/* ║   menedger/index.html (7/8): Картка будівлі, Їдальня, Клуб   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+            const meta = BUILDINGS_META[slot.id];
+            const nextLvl = slot.lvl + 1;
+            const upgCost = getUpgradeCost(meta, nextLvl);
+            const upgDur = formatDuration(getUpgradeDurationSec(meta, nextLvl));
+            const reqPlayerLvlForUpg = meta.reqLvl + (nextLvl - 1) * (meta.upgReqStep || 1);
+            const upgLockReason = myLvl < reqPlayerLvlForUpg ? `Потрібен LVL гравця ${reqPlayerLvlForUpg}` : '';
+
+            modalTitle.textContent = `${meta.icon} ${meta.name} • Рівень ${slot.lvl}`;
+
+            const infoCard = document.createElement('div');
+            infoCard.className = 'b-info-card';
+            infoCard.innerHTML = `
+                <div style="font-size:0.8rem; color:#e2e8f0; line-height:1.45; margin-bottom:6px;">${meta.desc}</div>
+                <div style="font-size:0.75rem; color:#4ade80; font-weight:800; margin-bottom:10px;">
+                    📊 Поточний ефект (Ур.${slot.lvl}): ${meta.effectFn(slot.lvl)}
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.12);">
+                    <div>
+                        <div style="font-size:0.78rem; font-weight:900; color:#7dd3fc;">⬆️ Покращення до Ур.${nextLvl}</div>
+                        <div style="font-size:0.68rem; color:#94a3b8;">⏱️ Час: ${upgDur} • Ефект: ${meta.effectFn(nextLvl)}</div>
+                    </div>
+                    <button type="button" id="btn-upg-building" class="act-btn ${upgLockReason ? 'locked' : 'blue'}">
+                        ${upgLockReason || `💎 ${upgCost}`}
+                    </button>
+                </div>
+            `;
+            if (!upgLockReason) {
+                infoCard.querySelector('#btn-upg-building').onclick = () => startConstruction(plotIdx, slot.id, nextLvl);
+            }
+            modalBody.appendChild(infoCard);
+
             if (meta.type === 'food') {
                 FOOD_MENU.forEach(item => {
                     const locked = slot.lvl < item.minLvl;
@@ -768,13 +847,14 @@
                     r.innerHTML = `
                         <div>
                             <div style="font-weight:900; font-size:0.84rem;">${item.name}</div>
-                            <div style="font-size:0.7rem; color:#4ade80;">+${item.energy}% ⚡ Енергії</div>
+                            <div style="font-size:0.7rem; color:#4ade80;">+${item.energy}% ⚡ Енергії та +10 XP</div>
                         </div>
                         <button type="button" class="act-btn ${locked ? 'locked' : 'green'}">${locked ? `Потрібна Їдальня Ур.${item.minLvl}` : `💎 ${item.costCrystals}`}</button>
                     `;
                     if (!locked) {
                         r.querySelector('button').onclick = () => {
-                            if (mgrState.crystals < item.costCrystals) return alert('Не вистачає 💎!');
+                            if (mgrState.crystals < item.costCrystals) return alert('💎 Не вистачає кристалів!');
+                            if (!confirm(`Погодувати гравця стравою «${item.name}» за ${item.costCrystals} 💎 (+${item.energy}% ⚡)?`)) return;
                             mgrState.crystals -= item.costCrystals;
                             mgrState.energy = Math.min(100, (mgrState.energy || 0) + item.energy);
                             mgrState.xp += 10;
@@ -791,13 +871,14 @@
                     r.innerHTML = `
                         <div>
                             <div style="font-weight:900; font-size:0.84rem;">${item.name}</div>
-                            <div style="font-size:0.7rem; color:#facc15;">+${item.morale}% 😎 Моралі</div>
+                            <div style="font-size:0.7rem; color:#facc15;">+${item.morale}% 😎 Моралі та +10 XP</div>
                         </div>
                         <button type="button" class="act-btn ${locked ? 'locked' : 'amber'}">${locked ? `Потрібен Клуб Ур.${item.minLvl}` : `💎 ${item.costCrystals}`}</button>
                     `;
                     if (!locked) {
                         r.querySelector('button').onclick = () => {
-                            if (mgrState.crystals < item.costCrystals) return alert('Не вистачає 💎!');
+                            if (mgrState.crystals < item.costCrystals) return alert('💎 Не вистачає кристалів!');
+                            if (!confirm(`Відправити гравця на відпочинок «${item.name}» за ${item.costCrystals} 💎 (+${item.morale}% 😎)?`)) return;
                             mgrState.crystals -= item.costCrystals;
                             mgrState.morale = Math.min(100, (mgrState.morale || 0) + item.morale);
                             mgrState.xp += 10;
@@ -806,7 +887,15 @@
                     }
                     modalBody.appendChild(r);
                 });
-            } else if (meta.type === 'skills') {
+            }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 7 з 8                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 8 з 8                     ║ */
+/* ║   menedger/index.html (8/8): Навики, реклама та запуск 3D    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+            else if (meta.type === 'skills') {
                 const cap = Math.min(99, 25 + slot.lvl * 12);
                 meta.skills.forEach(sk => {
                     const curVal = Number(mgrState.skills[sk]) || 40;
@@ -825,6 +914,7 @@
                         r.querySelector('button').onclick = () => {
                             if (mgrState.energy < 10) return alert('⚡ Гравець голодний! Погодуй його в Їдальні.');
                             if (mgrState.crystals < skCost) return alert('💎 Не вистачає кристалів!');
+                            if (!confirm(`Покращити навичку «${SKILLS_LABELS[sk]}» (${curVal} → ${curVal + 1}) за ${skCost} 💎?`)) return;
                             mgrState.crystals -= skCost;
                             mgrState.energy -= 10;
                             mgrState.skills[sk] = curVal + 1;
@@ -847,6 +937,7 @@
                 r.querySelector('button').onclick = () => {
                     if (mgrState.energy < 20) return alert('⚡ Мало енергії! Зайди в Їдальню.');
                     if (mgrState.crystals < 5) return alert('💎 Потрібно 5 кристалів!');
+                    if (!confirm(`Провести індивідуальне тренування за 5 💎 (+${40 * slot.lvl} XP)?`)) return;
                     mgrState.crystals -= 5;
                     mgrState.energy -= 20;
                     mgrState.xp += 40 * slot.lvl;
@@ -872,6 +963,19 @@
             }, 1200);
         };
 
+        window.addEventListener('resize', () => {
+            camera.aspect = vpEl.clientWidth / vpEl.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(vpEl.clientWidth, vpEl.clientHeight);
+        });
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate3D();
+
         async function initManagerBase() {
             try {
                 const cached = JSON.parse(localStorage.getItem('mgr_state_cache') || 'null');
@@ -886,13 +990,15 @@
 
             checkCompletedTimer();
             renderHUD();
-            renderPlots();
+            render3DPlots();
 
             setInterval(() => {
                 if (mgrState.activeTimer) {
                     const done = checkCompletedTimer();
-                    renderPlots();
-                    if (done) renderHUD();
+                    if (done) {
+                        render3DPlots();
+                        renderHUD();
+                    }
                 }
             }, 1000);
         }
@@ -902,5 +1008,5 @@
 </body>
 </html>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 7 з 7                     ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 8 з 8                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
