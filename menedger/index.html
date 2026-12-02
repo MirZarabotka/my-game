@@ -1,7 +1,4 @@
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 7                     ║ -->
-<!-- ║   menedger/index.html (1/7): Стилі HUD та 3D-сцени бази      ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- === ЧАСТИНА 1 з 6: Стилі HUD та картки гравця === -->
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -15,174 +12,81 @@
     </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-        body {
-            min-height: 100vh;
-            background: #06111e;
-            color: #f8fafc;
-            padding: 10px 10px 78px;
-            overflow-x: hidden;
-        }
+        body { min-height: 100vh; background: #06111e; color: #f8fafc; padding: 10px 10px 78px; overflow-x: hidden; }
         .wrap { max-width: 640px; margin: 0 auto; }
 
         .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
         .nav-pill {
-            text-decoration: none;
-            background: rgba(15, 23, 42, 0.92);
-            color: #f8fafc; padding: 7px 12px; border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            font-weight: 800; font-size: 0.8rem;
-            display: inline-flex; align-items: center; gap: 5px;
+            text-decoration: none; background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+            padding: 7px 12px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.16);
+            font-weight: 800; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 5px;
         }
         .crystals-pill {
             background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(59, 130, 246, 0.25));
-            border: 1.5px solid #38bdf8;
-            color: #7dd3fc;
-            padding: 6px 13px; border-radius: 18px;
-            font-weight: 900; font-size: 0.88rem;
-            display: flex; align-items: center; gap: 6px;
+            border: 1.5px solid #38bdf8; color: #7dd3fc; padding: 6px 13px; border-radius: 18px;
+            font-weight: 900; font-size: 0.88rem; display: flex; align-items: center; gap: 6px;
         }
 
         .player-card {
-            background: rgba(15, 23, 42, 0.94);
-            border: 1.5px solid rgba(56, 189, 248, 0.35);
-            border-radius: 18px;
-            padding: 10px 12px;
-            margin-bottom: 10px;
-            box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+            background: rgba(15, 23, 42, 0.94); border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 18px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.45);
         }
         .pc-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
         .pc-user { display: flex; align-items: center; gap: 9px; min-width: 0; }
         .pc-ava {
-            width: 38px; height: 38px; border-radius: 50%;
-            background: #1e293b; border: 2px solid #38bdf8;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.1rem; font-weight: 900; overflow: hidden; flex-shrink: 0;
+            width: 38px; height: 38px; border-radius: 50%; background: #1e293b; border: 2px solid #38bdf8;
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 900; overflow: hidden; flex-shrink: 0;
         }
         .pc-ava img { width: 100%; height: 100%; object-fit: cover; }
         .pc-nick { font-size: 0.9rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .pc-lvl-row { font-size: 0.7rem; color: #94a3b8; font-weight: 700; margin-top: 1px; }
-        .ovr-badge {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
-            color: #fff; padding: 5px 10px; border-radius: 12px;
-            text-align: center; flex-shrink: 0;
-        }
+        .ovr-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; padding: 5px 10px; border-radius: 12px; text-align: center; flex-shrink: 0; }
         .ovr-num { font-size: 1.05rem; font-weight: 900; line-height: 1; }
         .ovr-lbl { font-size: 0.58rem; font-weight: 800; }
 
         .bars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .stat-bar-box {
-            background: rgba(7, 19, 38, 0.88);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 11px; padding: 6px 8px;
-        }
+        .stat-bar-box { background: rgba(7, 19, 38, 0.88); border: 1px solid rgba(255,255,255,0.1); border-radius: 11px; padding: 6px 8px; }
         .sb-top { display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 800; margin-bottom: 3px; }
         .sb-track { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; }
         .sb-fill { height: 100%; border-radius: 99px; transition: width 0.35s; }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 7                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 7                     ║ */
-/* ║   menedger/index.html (2/7): 3D-viewport, модалки і розмітка ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+/* === КІНЕЦЬ ЧАСТИНИ 1 з 6 === */
+/* === ЧАСТИНА 2 з 6: Стилі 3D-вікна та HTML-розмітка === */
         .viewport-wrap {
-            position: relative;
-            width: 100%;
-            height: 430px;
-            border-radius: 22px;
-            border: 2px solid rgba(56, 189, 248, 0.45);
-            overflow: hidden;
-            background: radial-gradient(circle at top, #0c4a6e, #041322);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+            position: relative; width: 100%; height: 430px; border-radius: 22px;
+            border: 2px solid rgba(56, 189, 248, 0.45); overflow: hidden;
+            background: radial-gradient(circle at top, #0c4a6e, #041322); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
         }
         #base-3d-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
-        .vp-top-bar {
-            position: absolute; top: 10px; left: 10px; right: 10px;
-            display: flex; justify-content: space-between; align-items: center;
-            pointer-events: none; z-index: 10;
-        }
-        .vp-title-pill {
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(255,255,255,0.16);
-            padding: 5px 10px; border-radius: 11px;
-            font-size: 0.74rem; font-weight: 900; color: #e2e8f0;
-        }
+        .vp-top-bar { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10; }
+        .vp-title-pill { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.16); padding: 5px 10px; border-radius: 11px; font-size: 0.74rem; font-weight: 900; color: #e2e8f0; }
         .ad-crystals-btn {
-            pointer-events: auto;
-            background: linear-gradient(135deg, #0284c7, #2563eb);
-            border: 1.5px solid #7dd3fc;
-            color: #fff; font-weight: 900; font-size: 0.74rem;
-            padding: 6px 11px; border-radius: 12px;
+            pointer-events: auto; background: linear-gradient(135deg, #0284c7, #2563eb); border: 1.5px solid #7dd3fc;
+            color: #fff; font-weight: 900; font-size: 0.74rem; padding: 6px 11px; border-radius: 12px;
             cursor: pointer; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.55);
         }
         .ad-crystals-btn:active { transform: scale(0.95); }
-
         .vp-hint {
             position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid rgba(255,255,255,0.14);
-            padding: 4px 11px; border-radius: 10px;
-            font-size: 0.68rem; color: #cbd5e1; font-weight: 700;
-            pointer-events: none; white-space: nowrap;
+            background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.14);
+            padding: 4px 11px; border-radius: 10px; font-size: 0.68rem; color: #cbd5e1; font-weight: 700; pointer-events: none; white-space: nowrap;
         }
 
-        .modal-overlay {
-            display: none; position: fixed; inset: 0;
-            background: rgba(3, 7, 18, 0.85);
-            z-index: 100; align-items: flex-end; justify-content: center;
-            padding: 12px;
-        }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(3, 7, 18, 0.85); z-index: 100; align-items: flex-end; justify-content: center; padding: 12px; }
         .modal-overlay.show { display: flex; }
-        .modal-sheet {
-            width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto;
-            background: #0f172a; border: 1.5px solid #38bdf8;
-            border-radius: 22px; padding: 16px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.85);
-        }
-        .ms-head {
-            display: flex; justify-content: space-between; align-items: center;
-            padding-bottom: 10px; margin-bottom: 12px;
-            border-bottom: 1px solid rgba(255,255,255,0.12);
-        }
-        .ms-close {
-            background: #1e293b; border: none; color: #fff;
-            width: 32px; height: 32px; border-radius: 10px;
-            font-weight: 900; cursor: pointer;
-        }
-        .b-info-card {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 15px; padding: 12px; margin-bottom: 11px;
-        }
-        .action-row {
-            background: #0b1324; border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 14px; padding: 11px; margin-bottom: 9px;
-            display: flex; justify-content: space-between; align-items: center; gap: 10px;
-        }
-        .act-btn {
-            padding: 8px 12px; border-radius: 11px; border: none;
-            font-weight: 900; font-size: 0.76rem; cursor: pointer; white-space: nowrap;
-        }
+        .modal-sheet { width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; background: #0f172a; border: 1.5px solid #38bdf8; border-radius: 22px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.85); }
+        .ms-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+        .ms-close { background: #1e293b; border: none; color: #fff; width: 32px; height: 32px; border-radius: 10px; font-weight: 900; cursor: pointer; }
+        .b-info-card { background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95)); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 15px; padding: 12px; margin-bottom: 11px; }
+        .action-row { background: #0b1324; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 11px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .act-btn { padding: 8px 12px; border-radius: 11px; border: none; font-weight: 900; font-size: 0.76rem; cursor: pointer; white-space: nowrap; }
         .act-btn.blue { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
         .act-btn.green { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
         .act-btn.amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
         .act-btn.locked { background: #1e293b; color: #94a3b8; cursor: not-allowed; font-size: 0.7rem; }
 
-        .bottom-dock {
-            position: fixed; bottom: 10px; left: 10px; right: 10px;
-            max-width: 620px; margin: 0 auto;
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-            z-index: 50;
-        }
-        .dock-btn {
-            text-decoration: none;
-            background: rgba(15, 23, 42, 0.95);
-            border: 1.5px solid rgba(56, 189, 248, 0.45);
-            color: #f8fafc; padding: 10px 6px; border-radius: 16px;
-            text-align: center; font-weight: 900; font-size: 0.78rem;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
-        }
+        .bottom-dock { position: fixed; bottom: 10px; left: 10px; right: 10px; max-width: 620px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; z-index: 50; }
+        .dock-btn { text-decoration: none; background: rgba(15, 23, 42, 0.95); border: 1.5px solid rgba(56, 189, 248, 0.45); color: #f8fafc; padding: 10px 6px; border-radius: 16px; text-align: center; font-weight: 900; font-size: 0.78rem; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
         .dock-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; }
     </style>
 </head>
@@ -207,25 +111,14 @@
                     <div class="ovr-lbl">OVR</div>
                 </div>
             </div>
-
             <div class="bars-grid">
                 <div class="stat-bar-box">
-                    <div class="sb-top">
-                        <span>⚡ Енергія / Ситість</span>
-                        <span id="ui-energy-txt" style="color:#4ade80;">100%</span>
-                    </div>
-                    <div class="sb-track">
-                        <div class="sb-fill" id="ui-energy-bar" style="width:100%; background:linear-gradient(90deg, #16a34a, #4ade80);"></div>
-                    </div>
+                    <div class="sb-top"><span>⚡ Енергія / Ситість</span><span id="ui-energy-txt" style="color:#4ade80;">100%</span></div>
+                    <div class="sb-track"><div class="sb-fill" id="ui-energy-bar" style="width:100%; background:linear-gradient(90deg, #16a34a, #4ade80);"></div></div>
                 </div>
                 <div class="stat-bar-box">
-                    <div class="sb-top">
-                        <span>😎 Настрій / Мораль</span>
-                        <span id="ui-morale-txt" style="color:#facc15;">80%</span>
-                    </div>
-                    <div class="sb-track">
-                        <div class="sb-fill" id="ui-morale-bar" style="width:80%; background:linear-gradient(90deg, #eab308, #facc15);"></div>
-                    </div>
+                    <div class="sb-top"><span>😎 Настрій / Мораль</span><span id="ui-morale-txt" style="color:#facc15;">80%</span></div>
+                    <div class="sb-track"><div class="sb-fill" id="ui-morale-bar" style="width:80%; background:linear-gradient(90deg, #eab308, #facc15);"></div></div>
                 </div>
             </div>
         </div>
@@ -256,20 +149,9 @@
         <a href="match.html" class="dock-btn">⚽ Матч</a>
     </div>
 
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "../libs/three.module.js"
-            }
-        }
-    </script>
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 7                     ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ -->
-<!-- ║   menedger/index.html (3/7): Характеристики будівель і БД    ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+    <script type="importmap">{ "imports": { "three": "../libs/three.module.js" } }</script>
+<!-- === КІНЕЦЬ ЧАСТИНИ 2 з 6 === -->
+<!-- === ЧАСТИНА 3 з 6: Конфігурація будівель та Firebase === -->
     <script type="module">
         import * as THREE from 'three';
         import { OrbitControls } from '../libs/OrbitControls.js';
@@ -287,9 +169,7 @@
                     if (xhr.status >= 200 && xhr.status < 300) {
                         try { resolve(xhr.responseText ? JSON.parse(xhr.responseText) : null); }
                         catch (e) { resolve(null); }
-                    } else {
-                        reject(new Error(`HTTP ${xhr.status}`));
-                    }
+                    } else { reject(new Error(`HTTP ${xhr.status}`)); }
                 };
                 xhr.onerror = () => reject(new Error('Помилка мережі'));
                 xhr.ontimeout = () => reject(new Error('Таймаут Firebase'));
@@ -366,13 +246,8 @@
             { id: 'r2', name: '🧖‍♂️ SPA та сауна', morale: 45, costCrystals: 4, minLvl: 2 },
             { id: 'r3', name: '🥂 VIP-вечірка в клубі', morale: 85, costCrystals: 7, minLvl: 3 }
         ];
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 8                     ║ */
-/* ║   menedger/index.html (4/8): Ізометричне місто, асфальт, фонтан ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+/* === КІНЕЦЬ ЧАСТИНИ 3 з 6 === */
+/* === ЧАСТИНА 4 з 6: Стан гравця, 3D-місто, асфальт і фонтан === */
         function resolveMyId() {
             const tgObj = window.Telegram && window.Telegram.WebApp;
             if (tgObj) {
@@ -391,10 +266,7 @@
         const myId = resolveMyId();
 
         let mgrState = {
-            crystals: 30,
-            xp: 0,
-            energy: 100,
-            morale: 80,
+            crystals: 30, xp: 0, energy: 100, morale: 80,
             skills: { pac: 40, sta: 40, pas: 40, dri: 40, sho: 40, phy: 40, def: 40, gk: 40 },
             plots: [null, null, null, null, null, null, null, null],
             activeTimer: null
@@ -532,28 +404,26 @@
         fountainWater.position.y = 0.23;
         plaza.add(plazaGrass, fountainRim, fountainWater);
         scene.add(plaza);
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 8                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                   ПОЧАТОК ЧАСТИНИ 5.1 з 8                    ║ */
-/* ║   menedger/index.html (5.1): Ізометричні будівлі з вікнами   ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-        // Декоративні міські сквери з кубічними деревами
+/* === КІНЕЦЬ ЧАСТИНИ 4 з 6 === */
+/* === ЧАСТИНА 5 з 6: Дерева, будівлі з вікнами та ділянки === */
         const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
         const leavesMat = new THREE.MeshStandardMaterial({ color: 0x16a34a });
-        [[-10.5, -10.5], [10.5, -10.5], [-10.5, 10.5], [10.5, 10.5], [-3.2, -3.2], [3.2, 3.2]].forEach(([tx, tz]) => {
+        const treeCoords = [
+            { x: -10.5, z: -10.5 }, { x: 10.5, z: -10.5 },
+            { x: -10.5, z: 10.5 },  { x: 10.5, z: 10.5 },
+            { x: -3.2, z: -3.2 },   { x: 3.2, z: 3.2 }
+        ];
+        treeCoords.forEach((tc) => {
             const tree = new THREE.Group();
             const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.7, 0.26), trunkMat);
             trunk.position.y = 0.35;
             const crown = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, 0.95), leavesMat);
             crown.position.y = 1.15;
             tree.add(trunk, crown);
-            tree.position.set(tx, 0, tz);
+            tree.position.set(tc.x, 0, tc.z);
             scene.add(tree);
         });
 
-        // 8 міських ділянок у 4 кварталах
         const PLOT_3D_COORDS = [
             { x: -7.8, z: -7.8 }, { x: 7.8, z: -7.8 },
             { x: -7.8, z: -3.5 }, { x: 7.8, z: -3.5 },
@@ -586,18 +456,15 @@
             return spr;
         }
 
-        // Текстура фасаду з рядами вікон як на ізометричному референсі
         function makeIsoFacadeTexture(wallHex, stripeHex) {
             const c = document.createElement('canvas');
             c.width = 128; c.height = 128;
             const ctx = c.getContext('2d');
             ctx.fillStyle = wallHex;
             ctx.fillRect(0, 0, 128, 128);
-
             ctx.fillStyle = stripeHex;
             ctx.fillRect(0, 0, 128, 14);
             ctx.fillRect(0, 114, 128, 14);
-
             for (let y = 24; y <= 88; y += 28) {
                 for (let x = 16; x <= 96; x += 26) {
                     ctx.fillStyle = '#1e293b';
@@ -615,7 +482,6 @@
             const wallHex = '#' + wallColor.toString(16).padStart(6, '0');
             const roofHex = '#' + roofColor.toString(16).padStart(6, '0');
             const facadeTex = makeIsoFacadeTexture(wallHex, roofHex);
-
             const body = new THREE.Mesh(
                 new THREE.BoxGeometry(w, h, d),
                 [
@@ -630,7 +496,6 @@
             body.position.y = 0.2 + h / 2;
             group.add(body);
 
-            // Парапет на даху та вентиляційний блок (ізометричний стиль)
             const parapet = new THREE.Mesh(
                 new THREE.BoxGeometry(w + 0.16, 0.18, d + 0.16),
                 new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
@@ -644,94 +509,51 @@
             roofUnit.position.set(0, 0.2 + h + 0.25, 0);
             group.add(parapet, roofUnit);
         }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    КІНЕЦЬ ЧАСТИНИ 5.1 з 8                    ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                   ПОЧАТОК ЧАСТИНИ 5.2 з 8                    ║ */
-/* ║   menedger/index.html (5.2): 8 типів споруд та render3DPlots ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+
         function create3DBuildingMesh(buildId, lvl, isConstructing, leftSec = 0) {
             const g = new THREE.Group();
             const sc = 1 + Math.min(0.28, (lvl - 1) * 0.05);
 
             const foundation = new THREE.Mesh(
-                new THREE.BoxGeometry(4.0, 0.22, 4.0),
+                new THREE.BoxGeometry(3.8, 0.2, 3.8),
                 new THREE.MeshStandardMaterial({ color: isConstructing ? 0xd97706 : 0x334155, roughness: 0.8 })
             );
-            foundation.position.y = 0.11;
+            foundation.position.y = 0.1;
             g.add(foundation);
 
-            if (buildId === 'canteen') {
-                addWindowsAndDoor(g, 2.7 * sc, 1.35 * sc, 2.1 * sc, 0xea580c, 0x7c2d12);
-                const awning = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.08, 0.9), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
-                awning.position.set(0, 1.15, 1.35);
-                g.add(awning);
-            } else if (buildId === 'track') {
+            if (buildId === 'canteen') addWindowsAndDoor(g, 2.7 * sc, 1.5 * sc, 2.2 * sc, 0xf59e0b, 0x7c2d12);
+            else if (buildId === 'track') {
                 const trackRing = new THREE.Mesh(
-                    new THREE.RingGeometry(1.05, 1.65, 28),
+                    new THREE.RingGeometry(1.0, 1.55, 28),
                     new THREE.MeshStandardMaterial({ color: 0xdc2626, side: THREE.DoubleSide })
                 );
                 trackRing.rotation.x = -Math.PI / 2;
-                trackRing.position.y = 0.24;
-                const laneLine = new THREE.Mesh(
-                    new THREE.RingGeometry(1.33, 1.37, 28),
-                    new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
-                );
-                laneLine.rotation.x = -Math.PI / 2;
-                laneLine.position.y = 0.25;
-                g.add(trackRing, laneLine);
-                addWindowsAndDoor(g, 1.5, 1.0, 1.2, 0x0284c7, 0xe0f2fe);
+                trackRing.position.y = 0.22;
+                g.add(trackRing);
+                addWindowsAndDoor(g, 1.5, 1.2, 1.2, 0x0284c7, 0xe0f2fe);
             } else if (buildId === 'pitch') {
-                const miniField = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.12, 2.6), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
-                miniField.position.y = 0.26;
-                const midLine = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.13, 2.5), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-                midLine.position.y = 0.27;
-                g.add(miniField, midLine);
-                [-1.65, 1.65].forEach(gx => {
-                    const goal = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.65, 1.15), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true }));
-                    goal.position.set(gx, 0.62, 0);
-                    g.add(goal);
-                });
-            } else if (buildId === 'gym') {
-                addWindowsAndDoor(g, 2.8 * sc, 1.5 * sc, 2.3 * sc, 0xb91c1c, 0x1e293b);
-                const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-                bar.rotation.z = Math.PI / 2;
-                bar.position.set(0, 0.22 + 1.5 * sc + 1.05, 0);
-                g.add(bar);
-            } else if (buildId === 'club') {
-                addWindowsAndDoor(g, 2.7 * sc, 1.45 * sc, 2.2 * sc, 0x7e22ce, 0x3b0764);
-                const neon = new THREE.Mesh(new THREE.BoxGeometry(2.8 * sc, 0.14, 2.3 * sc), new THREE.MeshBasicMaterial({ color: 0xe879f9 }));
-                neon.position.y = 0.22 + 1.45 * sc;
-                g.add(neon);
-            } else if (buildId === 'tactics') {
-                addWindowsAndDoor(g, 2.6 * sc, 1.55 * sc, 2.2 * sc, 0x1d4ed8, 0x0f172a);
-            } else if (buildId === 'personal') {
-                addWindowsAndDoor(g, 2.4 * sc, 1.45 * sc, 2.1 * sc, 0xd97706, 0x78350f);
-            } else {
-                addWindowsAndDoor(g, 2.7 * sc, 1.5 * sc, 2.2 * sc, 0xf8fafc, 0xdc2626);
-                const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, 0.1), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-                const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.1), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-                crossH.position.set(0, 1.25, 1.15 * sc);
-                crossV.position.set(0, 1.25, 1.15 * sc);
-                g.add(crossH, crossV);
-            }
+                const miniField = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.12, 2.5), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
+                miniField.position.y = 0.24;
+                g.add(miniField);
+            } else if (buildId === 'gym') addWindowsAndDoor(g, 2.7 * sc, 1.8 * sc, 2.3 * sc, 0xdc2626, 0x1e293b);
+            else if (buildId === 'club') addWindowsAndDoor(g, 2.7 * sc, 1.7 * sc, 2.2 * sc, 0x9333ea, 0x3b0764);
+            else if (buildId === 'tactics') addWindowsAndDoor(g, 2.6 * sc, 1.9 * sc, 2.2 * sc, 0x1d4ed8, 0x0f172a);
+            else if (buildId === 'personal') addWindowsAndDoor(g, 2.4 * sc, 1.65 * sc, 2.1 * sc, 0xd97706, 0x78350f);
+            else addWindowsAndDoor(g, 2.7 * sc, 1.75 * sc, 2.2 * sc, 0xf8fafc, 0xdc2626);
 
             if (isConstructing) {
                 const scaffold = new THREE.Mesh(
-                    new THREE.BoxGeometry(3.3, 2.2, 3.0),
+                    new THREE.BoxGeometry(3.2, 2.4, 2.9),
                     new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true })
                 );
-                scaffold.position.y = 1.25;
+                scaffold.position.y = 1.3;
                 g.add(scaffold);
             }
 
             const meta = BUILDINGS_META[buildId];
-            const tag = isConstructing
-                ? `⏳ ${meta.name} (${formatDuration(leftSec)})`
-                : `${meta.icon} ${meta.name} • Ур.${lvl}`;
+            const tag = isConstructing ? `⏳ ${meta.name} (${formatDuration(leftSec)})` : `${meta.icon} ${meta.name} • Ур.${lvl}`;
             const spr = makeLabelSprite(tag, isConstructing ? '#713f12' : '#0f172a', isConstructing ? '#facc15' : '#38bdf8');
-            spr.position.y = 3.15;
+            spr.position.y = 3.2;
             if (isConstructing) spr.userData.isTimerSprite = true;
             g.add(spr);
             return g;
@@ -762,19 +584,13 @@
                     obj = create3DBuildingMesh(slot.id, slot.lvl, false, 0);
                 } else {
                     obj = new THREE.Group();
-                    const pad = new THREE.Mesh(
-                        new THREE.BoxGeometry(3.4, 0.18, 3.4),
-                        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 })
-                    );
-                    pad.position.y = 0.09;
-                    const border = new THREE.Mesh(
-                        new THREE.RingGeometry(1.1, 1.35, 24),
-                        new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
-                    );
+                    const pad = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.16, 3.3), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 }));
+                    pad.position.y = 0.08;
+                    const border = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.3, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
                     border.rotation.x = -Math.PI / 2;
-                    border.position.y = 0.2;
+                    border.position.y = 0.18;
                     const spr = makeLabelSprite(`+ Ділянка #${i + 1}`, '#0f172a', '#facc15');
-                    spr.position.y = 1.35;
+                    spr.position.y = 1.3;
                     obj.add(pad, border, spr);
                 }
 
@@ -788,13 +604,8 @@
                 plotsGroup.add(obj);
             }
         }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    КІНЕЦЬ ЧАСТИНИ 5.2 з 8                    ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║ */
-/* ║   menedger/index.html (6/7): HUD, Raycaster та будівництво   ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+/* === КІНЕЦЬ ЧАСТИНИ 5 з 6 === */
+/* === ЧАСТИНА 6 з 8: HUD, Raycaster та запуск будівництва === */
         function renderHUD() {
             const nick = localStorage.getItem('player_nick') || localStorage.getItem('tg_player_name') || 'Гравець';
             const ava = localStorage.getItem('player_avatar') || localStorage.getItem('tg_photo_url') || '⚽';
@@ -802,9 +613,7 @@
             const avaEl = document.getElementById('ui-ava');
             if (ava.startsWith('http') || ava.startsWith('data:image')) {
                 avaEl.innerHTML = `<img src="${ava}" alt="ava" onerror="this.parentElement.textContent='⚽'">`;
-            } else {
-                avaEl.textContent = ava;
-            }
+            } else { avaEl.textContent = ava; }
 
             const lvl = getPlayerLevel(mgrState.xp);
             const nextXp = getNextLevelXp(lvl);
@@ -825,21 +634,16 @@
         const pointer = new THREE.Vector2();
         let downPos = { x: 0, y: 0 };
 
-        vpEl.addEventListener('pointerdown', (e) => {
-            downPos = { x: e.clientX, y: e.clientY };
-        });
-
+        vpEl.addEventListener('pointerdown', (e) => { downPos = { x: e.clientX, y: e.clientY }; });
         vpEl.addEventListener('pointerup', (e) => {
-            const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-            if (dist > 10) return; // Це був поворот камери, а не клік
+            if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 10) return;
             const rect = vpEl.getBoundingClientRect();
             pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
             pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
             raycaster.setFromCamera(pointer, camera);
             const hits = raycaster.intersectObjects(interactiveMeshes, false);
-            if (hits.length > 0) {
-                const plotIdx = hits[0].object.userData.plotIdx;
-                if (typeof plotIdx === 'number') openPlotModal(plotIdx);
+            if (hits.length > 0 && typeof hits[0].object.userData.plotIdx === 'number') {
+                openPlotModal(hits[0].object.userData.plotIdx);
             }
         });
 
@@ -850,30 +654,20 @@
         modalEl.onclick = (e) => { if (e.target === modalEl) modalEl.classList.remove('show'); };
 
         function startConstruction(plotIdx, buildId, targetLvl) {
-            if (mgrState.activeTimer) {
-                alert('⏳ Зараз вже триває будівництво іншої споруди! Дочекайся завершення.');
-                return;
-            }
+            if (mgrState.activeTimer) return alert('⏳ Зараз вже триває будівництво іншої споруди!');
             const meta = BUILDINGS_META[buildId];
             const cost = getUpgradeCost(meta, targetLvl);
-            if (mgrState.crystals < cost) {
-                alert(`💎 Не вистачає кристалів! Потрібно ${cost} 💎. Натисни «📺 +15 💎 Реклама».`);
-                return;
-            }
+            if (mgrState.crystals < cost) return alert(`💎 Не вистачає кристалів! Потрібно ${cost} 💎.`);
             const durSec = getUpgradeDurationSec(meta, targetLvl);
-            const actionName = targetLvl === 1 ? `збудувати «${meta.name}»` : `покращити «${meta.name}» до Ур.${targetLvl}`;
-            if (!confirm(`Підтвердження:\n\nБажаєш ${actionName}?\n💎 Вартість: ${cost} кристалів\n⏱️ Час будівництва: ${formatDuration(durSec)}`)) {
-                return;
-            }
-
+            const act = targetLvl === 1 ? `збудувати «${meta.name}»` : `покращити «${meta.name}» до Ур.${targetLvl}`;
+            if (!confirm(`Підтвердження:\n\nБажаєш ${act}?\n💎 Вартість: ${cost} • ⏱️ Час: ${formatDuration(durSec)}`)) return;
             mgrState.crystals -= cost;
             mgrState.activeTimer = { plotIdx, buildId, targetLvl, finishAt: Date.now() + durSec * 1000 };
-            saveManagerState();
-            renderHUD();
-            render3DPlots();
+            saveManagerState(); renderHUD(); render3DPlots();
             modalEl.classList.remove('show');
         }
-
+/* === КІНЕЦЬ ЧАСТИНИ 6 з 8 === */
+/* === ЧАСТИНА 7 з 8: Модальні вікна будівель та прокачка === */
         function openPlotModal(plotIdx) {
             const slot = mgrState.plots[plotIdx];
             const t = mgrState.activeTimer;
@@ -884,163 +678,131 @@
                 const meta = BUILDINGS_META[t.buildId];
                 const leftSec = Math.max(0, (Number(t.finishAt) - Date.now()) / 1000);
                 modalTitle.textContent = `⏳ Будівництво триває`;
-                modalBody.innerHTML = `
-                    <div class="b-info-card">
-                        <div style="font-weight:900; font-size:0.95rem; color:#facc15; margin-bottom:6px;">${meta.icon} ${meta.name} → Рівень ${t.targetLvl}</div>
-                        <div style="font-size:0.8rem; color:#cbd5e1; margin-bottom:8px;">${meta.desc}</div>
-                        <div style="font-size:0.85rem; font-weight:900; color:#38bdf8;">⏱️ Залишилось: ${formatDuration(leftSec)}</div>
-                    </div>
-                `;
+                modalBody.innerHTML = `<div class="b-info-card"><div style="font-weight:900;color:#facc15;margin-bottom:6px;">${meta.icon} ${meta.name} → Ур.${t.targetLvl}</div><div style="font-size:0.8rem;color:#cbd5e1;margin-bottom:8px;">${meta.desc}</div><div style="font-weight:900;color:#38bdf8;">⏱️ Залишилось: ${formatDuration(leftSec)}</div></div>`;
                 modalEl.classList.add('show');
                 return;
             }
 
-            // Якщо ділянка вільна — показуємо тільки ТІ будівлі, яких ще немає на базі
             if (!slot) {
                 modalTitle.textContent = `🏗️ Будівництво (Ділянка #${plotIdx + 1})`;
                 const excludedIds = mgrState.plots.filter(Boolean).map(p => p.id);
                 if (t && t.buildId) excludedIds.push(t.buildId);
-
                 const available = Object.values(BUILDINGS_META).filter(m => !excludedIds.includes(m.id));
-                if (!available.length) {
-                    modalBody.innerHTML = `<div style="text-align:center; color:#4ade80; padding:20px; font-weight:800;">✅ Усі доступні будівлі вже збудовані на твоїй базі!</div>`;
-                    modalEl.classList.add('show');
-                    return;
-                }
-
                 available.forEach(meta => {
                     const cost = getUpgradeCost(meta, 1);
                     const dur = formatDuration(getUpgradeDurationSec(meta, 1));
-                    let lockReason = '';
-                    if (myLvl < meta.reqLvl) lockReason = `Потрібен LVL ${meta.reqLvl}`;
-                    else if (meta.reqBuild) {
-                        const reqSlot = mgrState.plots.find(p => p && p.id === meta.reqBuild.id);
-                        if (!reqSlot || reqSlot.lvl < meta.reqBuild.lvl) {
-                            lockReason = `Потрібно: ${BUILDINGS_META[meta.reqBuild.id].name} Ур.${meta.reqBuild.lvl}`;
-                        }
+                    let lock = myLvl < meta.reqLvl ? `Потрібен LVL ${meta.reqLvl}` : '';
+                    if (!lock && meta.reqBuild) {
+                        const req = mgrState.plots.find(p => p && p.id === meta.reqBuild.id);
+                        if (!req || req.lvl < meta.reqBuild.lvl) lock = `Потрібно: ${BUILDINGS_META[meta.reqBuild.id].name} Ур.${meta.reqBuild.lvl}`;
                     }
-
                     const row = document.createElement('div');
                     row.className = 'action-row';
-                    row.innerHTML = `
-                        <div>
-                            <div style="font-weight:900; font-size:0.86rem;">${meta.icon} ${meta.name}</div>
-                            <div style="font-size:0.7rem; color:#94a3b8; margin-top:2px;">${meta.desc}</div>
-                            <div style="font-size:0.68rem; color:#38bdf8; margin-top:3px;">⏱️ Час: ${dur}</div>
-                        </div>
-                        <button type="button" class="act-btn ${lockReason ? 'locked' : 'green'}">${lockReason || `💎 ${cost}`}</button>
-                    `;
-                    if (!lockReason) row.querySelector('button').onclick = () => startConstruction(plotIdx, meta.id, 1);
+                    row.innerHTML = `<div><div style="font-weight:900;font-size:0.86rem;">${meta.icon} ${meta.name}</div><div style="font-size:0.7rem;color:#94a3b8;">${meta.desc}</div><div style="font-size:0.68rem;color:#38bdf8;">⏱️ Час: ${dur}</div></div><button type="button" class="act-btn ${lock ? 'locked' : 'green'}">${lock || `💎 ${cost}`}</button>`;
+                    if (!lock) row.querySelector('button').onclick = () => startConstruction(plotIdx, meta.id, 1);
                     modalBody.appendChild(row);
                 });
                 modalEl.classList.add('show');
                 return;
             }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 6 з 7                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 8                     ║ */
-/* ║   menedger/index.html (7/8): Картка будівлі, Їдальня, Клуб   ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+
             const meta = BUILDINGS_META[slot.id];
             const nextLvl = slot.lvl + 1;
             const upgCost = getUpgradeCost(meta, nextLvl);
             const upgDur = formatDuration(getUpgradeDurationSec(meta, nextLvl));
-            const reqPlayerLvlForUpg = meta.reqLvl + (nextLvl - 1) * (meta.upgReqStep || 1);
-            const upgLockReason = myLvl < reqPlayerLvlForUpg ? `Потрібен LVL гравця ${reqPlayerLvlForUpg}` : '';
+            const reqLvl = meta.reqLvl + (nextLvl - 1) * (meta.upgReqStep || 1);
+            const upgLock = myLvl < reqLvl ? `Потрібен LVL ${reqLvl}` : '';
 
             modalTitle.textContent = `${meta.icon} ${meta.name} • Рівень ${slot.lvl}`;
-
             const infoCard = document.createElement('div');
             infoCard.className = 'b-info-card';
-            infoCard.innerHTML = `
-                <div style="font-size:0.8rem; color:#e2e8f0; line-height:1.45; margin-bottom:6px;">${meta.desc}</div>
-                <div style="font-size:0.75rem; color:#4ade80; font-weight:800; margin-bottom:10px;">
-                    📊 Поточний ефект (Ур.${slot.lvl}): ${meta.effectFn(slot.lvl)}
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.12);">
-                    <div>
-                        <div style="font-size:0.78rem; font-weight:900; color:#7dd3fc;">⬆️ Покращення до Ур.${nextLvl}</div>
-                        <div style="font-size:0.68rem; color:#94a3b8;">⏱️ Час: ${upgDur} • Ефект: ${meta.effectFn(nextLvl)}</div>
-                    </div>
-                    <button type="button" id="btn-upg-building" class="act-btn ${upgLockReason ? 'locked' : 'blue'}">
-                        ${upgLockReason || `💎 ${upgCost}`}
-                    </button>
-                </div>
-            `;
-            if (!upgLockReason) {
-                infoCard.querySelector('#btn-upg-building').onclick = () => startConstruction(plotIdx, slot.id, nextLvl);
-            }
+            infoCard.innerHTML = `<div style="font-size:0.8rem;color:#e2e8f0;margin-bottom:6px;">${meta.desc}</div><div style="font-size:0.75rem;color:#4ade80;font-weight:800;margin-bottom:10px;">📊 Ефект (Ур.${slot.lvl}): ${meta.effectFn(slot.lvl)}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);"><div><div style="font-size:0.78rem;font-weight:900;color:#7dd3fc;">⬆️ Покращити до Ур.${nextLvl}</div><div style="font-size:0.68rem;color:#94a3b8;">⏱️ ${upgDur} • ${meta.effectFn(nextLvl)}</div></div><button type="button" id="btn-upg-b" class="act-btn ${upgLock ? 'locked' : 'blue'}">${upgLock || `💎 ${upgCost}`}</button></div>`;
+            if (!upgLock) infoCard.querySelector('#btn-upg-b').onclick = () => startConstruction(plotIdx, slot.id, nextLvl);
             modalBody.appendChild(infoCard);
 
             if (meta.type === 'food') {
                 FOOD_MENU.forEach(item => {
-                    const locked = slot.lvl < item.minLvl;
+                    const lock = slot.lvl < item.minLvl;
                     const r = document.createElement('div');
                     r.className = 'action-row';
-                    r.innerHTML = `
-                        <div>
-                            <div style="font-weight:900; font-size:0.84rem;">${item.name}</div>
-                            <div style="font-size:0.7rem; color:#4ade80;">+${item.energy}% ⚡ Енергії та +10 XP</div>
-                        </div>
-                        <button type="button" class="act-btn ${locked ? 'locked' : 'green'}">${locked ? `Потрібна Їдальня Ур.${item.minLvl}` : `💎 ${item.costCrystals}`}</button>
-                    `;
-                    if (!locked) {
-                        r.querySelector('button').onclick = () => {
-                            if (mgrState.crystals < item.costCrystals) return alert('💎 Не вистачає кристалів!');
-                            if (!confirm(`Погодувати гравця стравою «${item.name}» за ${item.costCrystals} 💎 (+${item.energy}% ⚡)?`)) return;
-                            mgrState.crystals -= item.costCrystals;
-                            mgrState.energy = Math.min(100, (mgrState.energy || 0) + item.energy);
-                            mgrState.xp += 10;
-                            saveManagerState(); renderHUD(); openPlotModal(plotIdx);
-                        };
-                    }
+                    r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">${item.name}</div><div style="font-size:0.7rem;color:#4ade80;">+${item.energy}% ⚡ Енергії</div></div><button type="button" class="act-btn ${lock ? 'locked' : 'green'}">${lock ? `Ур.${item.minLvl}` : `💎 ${item.costCrystals}`}</button>`;
+                    if (!lock) r.querySelector('button').onclick = () => {
+                        if (mgrState.crystals < item.costCrystals) return alert('💎 Не вистачає кристалів!');
+                        if (!confirm(`Погодувати «${item.name}» за ${item.costCrystals} 💎?`)) return;
+                        mgrState.crystals -= item.costCrystals; mgrState.energy = Math.min(100, (mgrState.energy || 0) + item.energy); mgrState.xp += 10;
+                        saveManagerState(); renderHUD(); openPlotModal(plotIdx);
+                    };
                     modalBody.appendChild(r);
                 });
             } else if (meta.type === 'relax') {
                 RELAX_MENU.forEach(item => {
-                    const locked = slot.lvl < item.minLvl;
+                    const lock = slot.lvl < item.minLvl;
                     const r = document.createElement('div');
                     r.className = 'action-row';
-                    r.innerHTML = `
-                        <div>
-                            <div style="font-weight:900; font-size:0.84rem;">${item.name}</div>
-                            <div style="font-size:0.7rem; color:#facc15;">+${item.morale}% 😎 Моралі та +10 XP</div>
-                        </div>
-                        <button type="button" class="act-btn ${locked ? 'locked' : 'amber'}">${locked ? `Потрібен Клуб Ур.${item.minLvl}` : `💎 ${item.costCrystals}`}</button>
-                    `;
-                    if (!locked) {
-                        r.querySelector('button').onclick = () => {
-                            if (mgrState.crystals < item.costCrystals) return alert('💎 Не вистачає кристалів!');
-                            if (!confirm(`Відправити гравця на відпочинок «${item.name}» за ${item.costCrystals} 💎 (+${item.morale}% 😎)?`)) return;
-                            mgrState.crystals -= item.costCrystals;
-                            mgrState.morale = Math.min(100, (mgrState.morale || 0) + item.morale);
-                            mgrState.xp += 10;
-                            saveManagerState(); renderHUD(); openPlotModal(plotIdx);
-                        };
-                    }
+                    r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">${item.name}</div><div style="font-size:0.7rem;color:#facc15;">+${item.morale}% 😎 Моралі</div></div><button type="button" class="act-btn ${lock ? 'locked' : 'amber'}">${lock ? `Ур.${item.minLvl}` : `💎 ${item.costCrystals}`}</button>`;
+                    if (!lock) r.querySelector('button').onclick = () => {
+                        if (mgrState.crystals < item.costCrystals) return alert('💎 Не вистачає кристалів!');
+                        if (!confirm(`Відпочинок «${item.name}» за ${item.costCrystals} 💎?`)) return;
+                        mgrState.crystals -= item.costCrystals; mgrState.morale = Math.min(100, (mgrState.morale || 0) + item.morale); mgrState.xp += 10;
+                        saveManagerState(); renderHUD(); openPlotModal(plotIdx);
+                    };
                     modalBody.appendChild(r);
                 });
+            } else if (meta.type === 'skills') {
+                const cap = Math.min(99, 25 + slot.lvl * 12);
+                meta.skills.forEach(sk => {
+                    const curVal = Number(mgrState.skills[sk]) || 40;
+                    const skCost = Math.max(3, Math.floor((curVal - 30) / 4));
+                    const atCap = curVal >= cap;
+                    const r = document.createElement('div');
+                    r.className = 'action-row';
+                    r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">${SKILLS_LABELS[sk]}: <b style="color:#38bdf8;">${curVal}</b>/${cap}</div><div style="font-size:0.68rem;color:#94a3b8;">-10% ⚡ • +15 XP</div></div><button type="button" class="act-btn ${atCap ? 'locked' : 'green'}">${atCap ? 'Макс.' : `+1 (💎 ${skCost})`}</button>`;
+                    if (!atCap) r.querySelector('button').onclick = () => {
+                        if (mgrState.energy < 10) return alert('⚡ Гравець голодний! Зайди в Їдальню.');
+                        if (mgrState.crystals < skCost) return alert('💎 Не вистачає кристалів!');
+                        if (!confirm(`Покращити «${SKILLS_LABELS[sk]}» (${curVal} → ${curVal + 1}) за ${skCost} 💎?`)) return;
+                        mgrState.crystals -= skCost; mgrState.energy -= 10; mgrState.skills[sk] = curVal + 1; mgrState.xp += 15;
+                        saveManagerState(); renderHUD(); openPlotModal(plotIdx);
+                    };
+                    modalBody.appendChild(r);
+                });
+            } else if (meta.type === 'personal') {
+                const r = document.createElement('div');
+                r.className = 'action-row';
+                r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">🔥 Інтенсив з тренером</div><div style="font-size:0.68rem;color:#4ade80;">+${40 * slot.lvl} XP (-20% ⚡)</div></div><button type="button" class="act-btn amber">💎 5</button>`;
+                r.querySelector('button').onclick = () => {
+                    if (mgrState.energy < 20) return alert('⚡ Мало енергії!');
+                    if (mgrState.crystals < 5) return alert('💎 Потрібно 5 💎!');
+                    if (!confirm(`Провести тренування за 5 💎 (+${40 * slot.lvl} XP)?`)) return;
+                    mgrState.crystals -= 5; mgrState.energy -= 20; mgrState.xp += 40 * slot.lvl;
+                    saveManagerState(); renderHUD(); openPlotModal(plotIdx);
+                };
+                modalBody.appendChild(r);
             }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 7 з 8                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║    ІЗОМЕТРИЧНИЙ ТРАФІК ТА ЗАПУСК БАЗИ (КІНЕЦЬ ЧАСТИНИ 8)     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-        // Клубні автобуси та авто, що їздять по проспектах містечка
+            modalEl.classList.add('show');
+        }
+/* === КІНЕЦЬ ЧАСТИНИ 7 з 8 === */
+/* === ЧАСТИНА 8 з 8: Реклама, трафік авто, таймер та старт === */
+        document.getElementById('btn-watch-ad').onclick = () => {
+            const btn = document.getElementById('btn-watch-ad');
+            btn.disabled = true; btn.textContent = '⏳ Реклама...';
+            setTimeout(async () => {
+                mgrState.crystals += 15;
+                await saveManagerState(); renderHUD();
+                btn.disabled = false; btn.textContent = '📺 +15 💎 Реклама';
+                alert('🎉 Нараховано +15 💎 кристалів!');
+            }, 1000);
+        };
+
         const trafficCars = [];
-        const carConfigs = [
+        [
             { axis: 'x', lane: -0.65, speed: 4.2, color: 0xfacc15, isBus: false },
             { axis: 'x', lane: 0.65,  speed: -3.6, color: 0xef4444, isBus: true },
             { axis: 'z', lane: -0.65, speed: 3.9, color: 0x38bdf8, isBus: true },
             { axis: 'z', lane: 0.65,  speed: -4.5, color: 0xffffff, isBus: false }
-        ];
-        carConfigs.forEach((cfg, idx) => {
+        ].forEach((cfg, idx) => {
             const car = new THREE.Group();
-            const len = cfg.isBus ? 1.35 : 0.85;
-            const hgt = cfg.isBus ? 0.52 : 0.36;
+            const len = cfg.isBus ? 1.35 : 0.85, hgt = cfg.isBus ? 0.52 : 0.36;
             const body = new THREE.Mesh(
                 new THREE.BoxGeometry(cfg.axis === 'x' ? len : 0.52, hgt, cfg.axis === 'z' ? len : 0.52),
                 new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.35 })
@@ -1064,7 +826,6 @@
             requestAnimationFrame(animate3D);
             const dt = Math.min(0.05, (now - lastFrameTime) * 0.001);
             lastFrameTime = now;
-
             trafficCars.forEach(c => {
                 if (c.axis === 'x') {
                     c.mesh.position.x += c.speed * dt;
@@ -1076,7 +837,6 @@
                     if (c.mesh.position.z < -11.8) c.mesh.position.z = 11.8;
                 }
             });
-
             controls.update();
             renderer.render(scene, camera);
         }
@@ -1087,42 +847,26 @@
                 const cached = JSON.parse(localStorage.getItem('mgr_state_cache') || 'null');
                 if (cached) mgrState = { ...mgrState, ...cached };
             } catch (e) {}
-
             const pData = await fbRequest('GET', `/players/${myId}.json`).catch(() => null);
             if (pData) {
                 if (pData.manager) mgrState = { ...mgrState, ...pData.manager };
                 if (typeof pData.crystals === 'number') mgrState.crystals = pData.crystals;
             }
-
-            checkCompletedTimer();
-            renderHUD();
-            render3DPlots();
-
+            checkCompletedTimer(); renderHUD(); render3DPlots();
             setInterval(() => {
                 const t = mgrState.activeTimer;
                 if (!t) return;
-                const done = checkCompletedTimer();
-                if (done) {
-                    render3DPlots();
-                    renderHUD();
-                } else if (activeTimerSprite && activeTimerSprite.userData.canvas) {
+                if (checkCompletedTimer()) { render3DPlots(); renderHUD(); }
+                else if (activeTimerSprite && activeTimerSprite.userData.canvas) {
                     const meta = BUILDINGS_META[t.buildId];
                     const leftSec = Math.max(0, (Number(t.finishAt) - Date.now()) / 1000);
-                    drawLabelCanvas(
-                        activeTimerSprite.userData.canvas,
-                        `⏳ ${meta.name} (${formatDuration(leftSec)})`,
-                        '#713f12',
-                        '#facc15'
-                    );
+                    drawLabelCanvas(activeTimerSprite.userData.canvas, `⏳ ${meta.name} (${formatDuration(leftSec)})`, '#713f12', '#facc15');
                     activeTimerSprite.userData.tex.needsUpdate = true;
                 }
             }, 1000);
         }
-
         initManagerBase();
     </script>
 </body>
 </html>
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 8 з 8                     ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- === КІНЕЦЬ ЧАСТИНИ 8 з 8 === -->
