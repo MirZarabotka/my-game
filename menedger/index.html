@@ -787,12 +787,10 @@
 /* ║                    ПОЧАТОК ЧАСТИНИ 8 з 8                     ║ */
 /* ║   menedger/index.html (8/8): Adsgram 63236, авто та старт    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-        const adsgramController = window.Adsgram ? window.Adsgram.init({ blockId: '63236' }) : null;
-
         document.getElementById('btn-watch-ad').onclick = async () => {
             const btn = document.getElementById('btn-watch-ad');
-            if (!adsgramController) {
-                alert('⚠️ Реклама доступна лише під час запуску гри всередині Telegram Mini App!');
+            if (!window.Adsgram) {
+                alert('⚠️ Скрипт реклами Adsgram не завантажився. Перевір інтернет або вимкни блокувальник реклами (AdBlock).');
                 return;
             }
 
@@ -800,7 +798,8 @@
             btn.textContent = '⏳ Завантаження...';
 
             try {
-                const res = await adsgramController.show();
+                const AdController = window.Adsgram.init({ blockId: '63236' });
+                const res = await AdController.show();
                 if (res && res.done) {
                     mgrState.crystals = (Number(mgrState.crystals) || 0) + 15;
                     await saveManagerState();
@@ -810,7 +809,8 @@
                     alert('⚠️ Потрібно додивитися відео до кінця, щоб отримати +15 💎.');
                 }
             } catch (err) {
-                alert('⏳ Зараз немає доступних рекламних роликів або перегляд було скасовано. Спробуй трохи пізніше!');
+                const msg = (err && (err.description || err.message)) || 'немає доступних оголошень або відкрито не через Telegram Mini App';
+                alert(`⏳ Не вдалося показати рекламу: ${msg}`);
             } finally {
                 btn.disabled = false;
                 btn.textContent = '📺 +15 💎 Реклама';
