@@ -529,6 +529,19 @@
     <script type="module">
         import { TRANSLATIONS, getLang, applyTranslations, t } from './lang.js';
 
+        if (window.location.hash && window.location.hash.includes('tgWebAppData')) {
+            sessionStorage.setItem('tg_launch_hash', window.location.hash);
+        }
+        document.querySelectorAll('a[href^="menedger/"]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const savedHash = window.location.hash || sessionStorage.getItem('tg_launch_hash') || '';
+                if (savedHash && !link.href.includes('#')) {
+                    e.preventDefault();
+                    window.location.href = link.getAttribute('href') + savedHash;
+                }
+            });
+        });
+
         const NICK_STYLES_MAP = {
             c_white: '#ffffff',
             c_sky: '#38bdf8',
