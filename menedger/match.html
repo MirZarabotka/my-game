@@ -1,13 +1,13 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 7                     ║ -->
-<!-- ║   menedger/clans.html (1/7): Шапка, iOS-lite та стилі        ║ -->
+<!-- ║   menedger/match.html (1/7): Шапка, iOS-lite, табло і поле   ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Penalty 3D — Клани та Команди</title>
+    <title>Penalty 3D — Живий Клановий Матч</title>
     <script src="https://telegram.org"></script>
     <script>
         window.IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -18,7 +18,7 @@
         body { min-height: 100vh; background: radial-gradient(circle at top, #0f172a 0%, #060d1a 70%, #030712 100%); color: #f8fafc; padding: 12px 12px 84px; }
         .wrap { max-width: 640px; margin: 0 auto; }
 
-        .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
         .nav-pill {
             text-decoration: none; background: rgba(15, 23, 42, 0.94); color: #f8fafc;
             padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.16);
@@ -29,70 +29,90 @@
             padding: 7px 13px; border-radius: 18px; font-weight: 900; font-size: 0.88rem;
         }
 
-        .card-box {
-            background: rgba(15, 23, 42, 0.95); border: 1.5px solid rgba(56, 189, 248, 0.35);
-            border-radius: 20px; padding: 14px; margin-bottom: 12px; box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+        .scoreboard {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 20px; padding: 14px 12px; margin-bottom: 10px;
+            box-shadow: 0 10px 26px rgba(0,0,0,0.5);
         }
-        html.ios-lite .card-box { box-shadow: none; background: #0f172a; }
-        .sec-title { font-size: 0.96rem; font-weight: 900; color: #f8fafc; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-
-        .tabs-row { display: flex; gap: 6px; background: #0b1324; padding: 5px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 12px; }
-        .tab-btn { flex: 1; padding: 9px 6px; border-radius: 10px; border: none; background: transparent; color: #94a3b8; font-weight: 900; font-size: 0.8rem; cursor: pointer; }
-        .tab-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
-
-        input, select {
-            width: 100%; background: #0b1324; border: 1px solid rgba(255,255,255,0.18);
-            border-radius: 12px; padding: 10px 12px; color: #f8fafc; font-size: 0.86rem; outline: none; margin-bottom: 9px;
-            user-select: text; -webkit-user-select: text;
+        html.ios-lite .scoreboard { box-shadow: none; background: #0f172a; }
+        .sb-phase {
+            text-align: center; font-size: 0.72rem; font-weight: 900;
+            color: #4ade80; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;
         }
-        .btn { width: 100%; padding: 11px; border-radius: 13px; border: none; font-weight: 900; font-size: 0.86rem; cursor: pointer; }
-        .btn:active { transform: scale(0.97); }
-        .btn-blue { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
-        .btn-green { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
-        .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
-        .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+        .sb-phase.break { color: #facc15; }
+        .sb-phase.ended { color: #94a3b8; }
 
-        .member-row {
-            background: #0b1324; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
-            padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        .sb-teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center; }
+        .sb-tname { font-size: 0.9rem; font-weight: 900; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sb-score {
+            background: #071326; border: 1.5px solid #38bdf8; border-radius: 14px;
+            padding: 6px 14px; font-size: 1.45rem; font-weight: 900; color: #facc15; letter-spacing: 2px;
         }
-        .m-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-        .m-ava { width: 34px; height: 34px; border-radius: 50%; background: #1e293b; border: 1.5px solid #38bdf8; display: flex; align-items: center; justify-content: center; font-weight: 900; overflow: hidden; flex-shrink: 0; }
-        .m-ava img { width: 100%; height: 100%; object-fit: cover; }
-        .role-badge { font-size: 0.65rem; font-weight: 900; padding: 2px 7px; border-radius: 7px; }
-        .role-owner { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #facc15; }
-        .role-vice { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
+
+        .pitch-tracker {
+            position: relative; width: 100%; height: 175px;
+            background: repeating-linear-gradient(90deg, #15803d 0px, #15803d 32px, #166534 32px, #166534 64px);
+            border: 2px solid rgba(255, 255, 255, 0.65);
+            border-radius: 18px; margin-bottom: 10px; overflow: hidden;
+            box-shadow: inset 0 0 24px rgba(0,0,0,0.45);
+        }
+        .pitch-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.55); transform: translateX(-50%); }
+        .pitch-circle { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; border: 2px solid rgba(255,255,255,0.55); border-radius: 50%; transform: translate(-50%, -50%); }
+        .pitch-box-l { position: absolute; left: 0; top: 24%; bottom: 24%; width: 15%; border: 2px solid rgba(255,255,255,0.55); border-left: none; }
+        .pitch-box-r { position: absolute; right: 0; top: 24%; bottom: 24%; width: 15%; border: 2px solid rgba(255,255,255,0.55); border-right: none; }
+
+        .ball-marker {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.35rem; transition: left 0.7s ease, top 0.7s ease;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.75)); z-index: 4;
+        }
+        .attack-banner {
+            position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.92); border: 1px solid #38bdf8;
+            padding: 4px 12px; border-radius: 10px; font-size: 0.74rem; font-weight: 900;
+            color: #fff; white-space: nowrap; z-index: 5;
+        }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 7                     ║ */
-/* ║   menedger/clans.html (2/7): Сітка іконок та HTML-розмітка   ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-        .status-pill { font-size: 0.68rem; font-weight: 900; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
-        .st-prep { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #eab308; }
-        .st-live { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 2 з 7                     ║ -->
+<!-- ║   menedger/match.html (2/7): Стилі замін, стрічки та HTML    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+        .card-box {
+            background: rgba(15, 23, 42, 0.95); border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 18px; padding: 12px; margin-bottom: 10px;
+        }
+        html.ios-lite .card-box { background: #0f172a; }
+        .sub-alert-box {
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.25), rgba(217, 119, 6, 0.3));
+            border: 2px solid #facc15; border-radius: 16px; padding: 12px; margin-bottom: 10px;
+            text-align: center; animation: pulseSub 1.4s infinite;
+        }
+        @keyframes pulseSub {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.4); }
+            50% { box-shadow: 0 0 18px 4px rgba(250, 204, 21, 0.35); }
+        }
 
-        .mini-btn { padding: 6px 10px; border-radius: 9px; border: none; font-weight: 900; font-size: 0.72rem; cursor: pointer; white-space: nowrap; }
-        .lineup-slot {
-            background: #071326; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 12px;
-            padding: 8px 10px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        .btn { width: 100%; padding: 10px; border-radius: 12px; border: none; font-weight: 900; font-size: 0.84rem; cursor: pointer; }
+        .btn:active { transform: scale(0.97); }
+        .btn-green { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+        .btn-blue { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+        .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+        select {
+            width: 100%; background: #0b1324; border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 11px; padding: 8px 10px; color: #f8fafc; font-size: 0.82rem; margin-bottom: 8px;
         }
-        .pos-tag { background: #1e293b; color: #38bdf8; font-weight: 900; font-size: 0.72rem; padding: 4px 8px; border-radius: 8px; min-width: 44px; text-align: center; }
 
-        .emblem-picker-grid {
-            display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
-            max-height: 195px; overflow-y: auto; -webkit-overflow-scrolling: touch;
-            background: #0b1324; border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 12px; padding: 8px; margin-bottom: 9px;
+        .feed-list { max-height: 250px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 6px; }
+        .feed-item {
+            background: #0b1324; border-left: 3px solid #38bdf8;
+            border-radius: 10px; padding: 7px 10px; font-size: 0.78rem; line-height: 1.35;
         }
-        .emblem-opt {
-            aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-            font-size: 1.28rem; background: #1e293b; border: 1.5px solid transparent;
-            border-radius: 10px; cursor: pointer;
-        }
-        .emblem-opt:active { transform: scale(0.9); }
-        .emblem-opt.selected { border-color: #38bdf8; background: rgba(2, 132, 199, 0.35); }
+        .feed-item.goal { border-left-color: #22c55e; background: rgba(34, 197, 94, 0.14); font-weight: 800; }
+        .feed-item.sub { border-left-color: #facc15; background: rgba(250, 204, 21, 0.12); }
 
         .bottom-dock {
             position: fixed; bottom: 10px; left: 10px; right: 10px; max-width: 620px; margin: 0 auto;
@@ -111,56 +131,26 @@
     <div class="wrap">
         <div class="top-bar">
             <a href="../index.html" class="nav-pill">⚽ Пенальті</a>
-            <div style="font-weight:900; font-size:0.95rem; color:#38bdf8;">🛡️ Клубні Клани</div>
+            <div style="font-weight:900; font-size:0.95rem; color:#4ade80;">📺 Матч-Центр</div>
             <div class="crystals-pill">💎 <span id="ui-crystals">0</span></div>
         </div>
 
-        <div id="no-clan-view" style="display:none;">
-            <div class="tabs-row">
-                <button type="button" class="tab-btn active" id="tab-join-btn">🔍 Знайти клан</button>
-                <button type="button" class="tab-btn" id="tab-create-btn">➕ Створити клан</button>
-            </div>
-
-            <div id="join-clan-box" class="card-box">
-                <div class="sec-title"><span>🏟️ Доступні клуби</span></div>
-                <input type="text" id="search-clan-input" placeholder="Пошук клану за назвою...">
-                <div id="clans-browse-list"></div>
-            </div>
-
-            <div id="create-clan-box" class="card-box" style="display:none;">
-                <div class="sec-title"><span>👑 Заснувати новий клан</span></div>
-                <input type="text" id="new-clan-name" maxlength="22" placeholder="Назва клубу">
-                <div class="emblem-picker-grid" id="emblem-picker-grid"></div>
-                <input type="number" id="new-clan-min-ovr" min="1" max="99" placeholder="Мінімальний OVR для вступу (напр. 40)">
-                <input type="number" id="new-clan-fee" min="0" max="5000" placeholder="Вступний внесок у кристалах (💎)">
-                <button type="button" class="btn btn-green" id="btn-submit-create-clan">👑 Створити клан (💎 100)</button>
-            </div>
-        </div>
-
-        <div id="my-clan-view" style="display:none;">
-            <div class="tabs-row">
-                <button type="button" class="tab-btn active" id="ctab-match-btn">⚔️ Матч і Склад</button>
-                <button type="button" class="tab-btn" id="ctab-rivals-btn">🎯 Виклик супернику</button>
-                <button type="button" class="tab-btn" id="ctab-roster-btn">👥 Учасники</button>
-            </div>
-
-            <div id="cview-match"></div>
-            <div id="cview-rivals" style="display:none;"></div>
-            <div id="cview-roster" style="display:none;"></div>
+        <div id="match-root">
+            <div style="text-align:center; color:#94a3b8; padding:30px;">⏳ Підключення до трансляції...</div>
         </div>
     </div>
 
     <div class="bottom-dock">
         <a href="index.html" class="dock-btn">🏗️ База</a>
-        <a href="clans.html" class="dock-btn active">🛡️ Клани</a>
-        <a href="match.html" class="dock-btn">⚽ Матч</a>
+        <a href="clans.html" class="dock-btn">🛡️ Клани</a>
+        <a href="match.html" class="dock-btn active">⚽ Матч</a>
     </div>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!--                    КІНЕЦЬ ЧАСТИНИ 2 з 7                        ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 7                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ -->
-<!-- ║   menedger/clans.html (3/7): Firebase, скарбничка, формули   ║ -->
+<!-- ║   menedger/match.html (3/7): Firebase та сила ліній команд   ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
         const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
@@ -183,16 +173,6 @@
             });
         }
 
-        async function sendCrystalsToAdminTreasury(amount) {
-            const add = Math.max(0, Math.floor(Number(amount) || 0));
-            if (add <= 0) return;
-            try {
-                const cur = await fbRequest('GET', '/treasury/crystals.json');
-                const next = (Number(cur) || 0) + add;
-                await fbRequest('PUT', '/treasury/crystals.json', next);
-            } catch (e) {}
-        }
-
         function resolveMyId() {
             const tgObj = window.Telegram && window.Telegram.WebApp;
             if (tgObj) {
@@ -208,606 +188,518 @@
         }
 
         const myId = resolveMyId();
-        let mePlayer = null;
+        const HALF_MS = 10 * 60 * 1000;   // 10 хв тайм
+        const BREAK_MS = 2 * 60 * 1000;   // 2 хв перерва
+        const TOTAL_MS = HALF_MS * 2 + BREAK_MS;
+
         let allPlayers = {};
         let allClans = {};
-        let allMatches = {};
+        let currentMatch = null;
         let myClan = null;
-
-        const FORMATIONS = {
-            '2-3-1': ['GK', 'LB', 'RB', 'LM', 'CM', 'RM', 'ST'],
-            '3-2-1': ['GK', 'LB', 'CB', 'RB', 'LM', 'RM', 'ST'],
-            '2-2-2': ['GK', 'LB', 'RB', 'CM', 'CM', 'LW', 'RW'],
-            '3-1-2': ['GK', 'LB', 'CB', 'RB', 'CDM', 'LW', 'RW']
-        };
-
-        const CREATE_CLAN_COST = 100;
-        const PREP_DURATION_MS = 1 * 60 * 60 * 1000;
-        const HALF_DURATION_MS = 10 * 60 * 1000;
-        const BREAK_DURATION_MS = 2 * 60 * 1000;
-
-        function getClanMaxMembers(lvl) { return 10 + (Math.max(1, Number(lvl) || 1) - 1) * 3; }
-        function getClanDiscountPct(lvl) { return Math.min(30, (Math.max(1, Number(lvl) || 1) - 1) * 3); }
-        function getClanLevelUpCost(nextLvl) { return Math.round(250 * Math.pow(1.6, nextLvl - 2)); }
-
-        function isClanBusyInMatch(clanId) {
-            const now = Date.now();
-            const totalMs = HALF_DURATION_MS * 2 + BREAK_DURATION_MS;
-            return Object.values(allMatches || {}).some(m =>
-                m && (m.homeClanId === clanId || m.awayClanId === clanId) &&
-                m.status !== 'finished' && now < (Number(m.startAt) || 0) + totalMs
-            );
-        }
-
-        function calcClanAvgOVR(clan) {
-            const ids = Object.keys((clan && clan.members) || {});
-            if (!ids.length) return 40;
-            const sum = ids.reduce((acc, pid) => acc + (Number(allPlayers[pid]?.ovr) || 40), 0);
-            return Math.round(sum / ids.length);
-        }
-
-        function buildAvaHTML(pid) {
-            const ava = String(allPlayers[pid]?.avatar || '⚽').trim();
-            if (ava.startsWith('http') || ava.startsWith('data:image')) {
-                return `<div class="m-ava"><img src="${ava}" alt="ava" onerror="this.parentElement.textContent='⚽'"></div>`;
-            }
-            return `<div class="m-ava">${ava || '⚽'}</div>`;
-        }
 
         function cleanNick(pid) {
             const raw = allPlayers[pid]?.name || 'Гравець';
             return String(raw).replace(/\s*\(@[^)]+\)/g, '').trim() || 'Гравець';
         }
+
+        function calcTeamRatings(sideObj, clanObj, minuteGame) {
+            const lineupIds = Object.values((sideObj && sideObj.lineup) || {}).filter(Boolean);
+            const fallbackIds = Object.keys((clanObj && clanObj.members) || {}).slice(0, 7);
+            const activeIds = lineupIds.length ? lineupIds : fallbackIds;
+
+            let att = 40, mid = 40, def = 40, gk = 40;
+            if (activeIds.length) {
+                let sumAtt = 0, sumMid = 0, sumDef = 0, sumGk = 0;
+                activeIds.forEach((pid, idx) => {
+                    const p = allPlayers[pid] || {};
+                    const sk = (p.manager && p.manager.skills) || { pac: 40, sta: 40, pas: 40, dri: 40, sho: 40, phy: 40, def: 40, gk: 40 };
+                    const morale = Number(p.manager?.morale) || 80;
+                    const sta = Number(sk.sta) || 40;
+
+                    // Бонус Медцентру зменшує втому гравця у 2-му таймі
+                    const medPlot = (p.manager?.plots || []).find(pl => pl && pl.id === 'medcenter');
+                    const medLvl = medPlot ? (Number(medPlot.lvl) || 1) : 0;
+                    const fatigueReduction = Math.min(0.8, medLvl * 0.08);
+
+                    const rawFatigue = minuteGame > 45 ? Math.max(0, (100 - sta) * 0.0025 * ((minuteGame - 45) / 45)) : 0;
+                    const fatiguePenalty = rawFatigue * (1 - fatigueReduction);
+                    const mult = (0.9 + (morale / 100) * 0.15) * (1 - fatiguePenalty);
+
+                    sumAtt += ((Number(sk.sho) || 40) * 0.55 + (Number(sk.pac) || 40) * 0.45) * mult;
+                    sumMid += ((Number(sk.pas) || 40) * 0.5 + (Number(sk.dri) || 40) * 0.5) * mult;
+                    sumDef += ((Number(sk.def) || 40) * 0.6 + (Number(sk.phy) || 40) * 0.4) * mult;
+                    if (idx === 0) sumGk = (Number(sk.gk) || 40) * mult;
+                });
+                att = sumAtt / activeIds.length;
+                mid = sumMid / activeIds.length;
+                def = sumDef / activeIds.length;
+                gk = sumGk || def;
+            }
+
+            const form = (sideObj && sideObj.formation) || '2-3-1';
+            if (form === '3-2-1') { def *= 1.14; att *= 0.92; }
+            else if (form === '2-2-2') { att *= 1.14; def *= 0.90; }
+            else if (form === '3-1-2') { def *= 1.08; mid *= 0.95; }
+
+            return { att, mid, def, gk, activeIds };
+        }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 7                     ║ */
-/* ║   menedger/clans.html (4/7): 200 іконок герба клану          ║ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 7                     ║ -->
+/* ║   menedger/match.html (4/7): Спаринги з ботами та нагороди   ║ -->
 /* ╚══════════════════════════════════════════════════════════════╝ */
-        const CLAN_ICONS_200 = [
-            '⚽','🏆','🥇','🥈','🥉','🏅','🎖️','🏟️','🥅','👟',
-            '🧤','🎽','📣','📯','⏱️','🚩','🎯','⚡','🔥','💥',
-            '💫','⭐','🌟','✨','💎','👑','🛡️','⚔️','🗡️','🏹',
-            '🔱','⚜️','🔰','💠','🔷','🔶','🔴','🔵','🟢','🟡',
-            '🟠','🟣','⚫','⚪','🦁','🐯','🐆','🐺','🦊','🐻',
-            '🐼','🐨','🐗','🐴','🦄','🦅','🦉','🦇','🦈','🐊',
-            '🐍','🐉','🦖','🦂','🕷️','🦍','🦏','🐘','🦬','🐂',
-            '🐃','🐏','🦌','🐕','🐈‍⬛','🐓','🦚','🦜','🦢','🐬',
-            '🐳','🐙','🐝','🚀','☄️','🌪️','🌊','🌋','🏔️','☀️',
-            '🌙','❄️','🍀','🍁','💀','🤖','👾','🎭','♠️','⚓',
-            '🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸','🥊',
-            '🥋','⛳','⛸️','🎣','🤿','🎿','🛷','🥌','🏹','🪁',
-            '🎪','🎨','🎬','🎤','🎧','🎼','🥁','🎸','🎺','🎻',
-            '🎲','♟️','🎰','🎳','🎮','🕹️','🧩','🧸','🪅','🪩',
-            '💣','🧨','🪓','⛏️','🔨','🛠️','⚙️','⛓️','🧲','🔮',
-            '🧿','🪬','💈','⚗️','🔭','🔬','🧬','🦠','💊','🩺',
-            '🏰','🏯','🏛️','🗽','🗼','⛩️','🕌','🕍','🕋','⛲',
-            '⛺','🏕️','🏖️','🏜️','🏝️','🏞️','🌅','🌄','🌠','🎇',
-            '🎆','🌇','🌆','🏙️','🌃','🌌','🌉','🌁','🧭','🗺️',
-            '🪐','🌍','🌎','🌏','🌑','🌕','🌈','☂️','⚡','❄️'
+        const BOT_CLUBS = [
+            { name: '🤖 FC Robo-Kyiv', minOvr: 38, maxOvr: 55 },
+            { name: '🦾 Cyber United', minOvr: 50, maxOvr: 70 },
+            { name: '⚡ Turbo Strikers', minOvr: 62, maxOvr: 82 },
+            { name: '👑 AI Galacticos', minOvr: 75, maxOvr: 92 }
         ];
 
-        let selectedClanEmblem = CLAN_ICONS_200[0];
-        const emblemGridEl = document.getElementById('emblem-picker-grid');
-        const fragIcons = document.createDocumentFragment();
+        async function startBotTrainingMatch(modeIdx) {
+            if (!myClan) return alert('⚠️ Спершу вступи в клан або створи свій!');
+            const todayKey = new Date().toISOString().slice(0, 10);
+            const usedCount = (myClan.botMatchesDate === todayKey ? Number(myClan.botMatchesCount) || 0 : 0);
+            if (usedCount >= 5) return alert('⏳ На сьогодні ліміт тренувальних спарингів (5/5) вичерпано!');
 
-        CLAN_ICONS_200.forEach((ico, idx) => {
-            const cell = document.createElement('div');
-            cell.className = 'emblem-opt' + (idx === 0 ? ' selected' : '');
-            cell.textContent = ico;
-            cell.onclick = () => {
-                selectedClanEmblem = ico;
-                emblemGridEl.querySelectorAll('.emblem-opt').forEach(el => el.classList.remove('selected'));
-                cell.classList.add('selected');
+            const tpl = modeIdx === -1
+                ? BOT_CLUBS[Math.floor(Math.random() * BOT_CLUBS.length)]
+                : (BOT_CLUBS[modeIdx] || BOT_CLUBS[0]);
+            const botOvr = Math.floor(tpl.minOvr + Math.random() * (tpl.maxOvr - tpl.minOvr + 1));
+
+            if (!confirm(`Розпочати тренувальний матч проти «${tpl.name}» (орієнтовна сила OVR ${tpl.minOvr}–${tpl.maxOvr})?\n\n⏱️ Тривалість: 2 тайми по 10 хв + 2 хв перерва.`)) return;
+
+            const memberIds = Object.keys(myClan.members || {});
+            const initialLineup = {};
+            memberIds.slice(0, 7).forEach((pid, idx) => { initialLineup[idx] = pid; });
+
+            const matchId = 'bot_' + Date.now();
+            const matchObj = {
+                id: matchId,
+                isBotMatch: true,
+                homeClanId: myClan.id,
+                homeClanName: `${myClan.emblem} ${myClan.name}`,
+                awayClanId: 'bot_team',
+                awayClanName: `${tpl.name} (OVR ${botOvr})`,
+                botOvr,
+                createdAt: Date.now(),
+                startAt: Date.now(),
+                status: 'live',
+                homeScore: 0,
+                awayScore: 0,
+                lastTickIdx: -1,
+                ballX: 50,
+                ballY: 50,
+                bannerText: '⚽ Стартовий свисток! Матч розпочався!',
+                events: [{ min: 1, text: `🏁 Матч проти ${tpl.name} (сила OVR ${botOvr}) розпочався!`, type: 'info' }],
+                impact: {},
+                home: { formation: '2-3-1', lineup: initialLineup, confirmed: { [myId]: true }, pendingSub: null },
+                away: { formation: '2-3-1', lineup: {}, confirmed: {} }
             };
-            fragIcons.appendChild(cell);
-        });
-        emblemGridEl.appendChild(fragIcons);
 
-        async function saveAllState() {
-            document.getElementById('ui-crystals').textContent = String(mePlayer?.crystals ?? 0);
-            if (myClan) {
-                localStorage.setItem('my_clan_discount', String(getClanDiscountPct(myClan.level || 1)));
-                localStorage.setItem('my_clan_id', myClan.id);
-            } else {
-                localStorage.removeItem('my_clan_discount');
-                localStorage.removeItem('my_clan_id');
+            await Promise.all([
+                fbRequest('PUT', `/clan_matches/${matchId}.json`, matchObj),
+                fbRequest('PATCH', `/clans/${myClan.id}.json`, {
+                    botMatchesDate: todayKey,
+                    botMatchesCount: usedCount + 1
+                })
+            ]);
+            await loadMatchPage();
+        }
+
+        async function finalizeMatchAndRewards(m) {
+            if (m.status === 'finished') return m;
+            const hScore = Number(m.homeScore) || 0;
+            const aScore = Number(m.awayScore) || 0;
+            const isHomeWin = hScore > aScore;
+
+            const finalEvents = [...(m.events || []), {
+                min: 90,
+                text: `🏁 ФІНАЛЬНИЙ СВИСТОК! Підсумковий рахунок ${hScore}:${aScore}.`,
+                type: 'goal'
+            }];
+
+            await fbRequest('PATCH', `/clan_matches/${m.id}.json`, {
+                status: 'finished',
+                phase: 'finished',
+                bannerText: `🏁 Матч завершено (${hScore}:${aScore})`,
+                events: finalEvents
+            });
+
+            const impactEntries = Object.entries(m.impact || {});
+            for (const [pid, pts] of impactEntries) {
+                if (Number(pts) <= 0) continue;
+                const pObj = allPlayers[pid];
+                if (!pObj) continue;
+                const rewardCrystals = m.isBotMatch ? (isHomeWin ? 5 : 2) : Math.max(3, Math.min(25, Math.round(Number(pts) / 3)));
+                const curC = Number(pObj.crystals) || 0;
+                await fbRequest('PATCH', `/players/${pid}.json`, { crystals: curC + rewardCrystals }).catch(() => {});
             }
+
+            return { ...m, status: 'finished', phase: 'finished', events: finalEvents };
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║ */
-/* ║   menedger/clans.html (5/7): Пошук, вступ та створення клану ║ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║ -->
+/* ║   menedger/match.html (5/7): Симуляція подій, голів і сейвів ║ -->
 /* ╚══════════════════════════════════════════════════════════════╝ */
-        function renderNoClanView() {
-            document.getElementById('no-clan-view').style.display = 'block';
-            document.getElementById('my-clan-view').style.display = 'none';
+        async function processMatchSimulationTick(m) {
+            if (!m || m.status === 'finished') return m;
+            const now = Date.now();
+            const startAt = Number(m.startAt) || now;
+            const elapsed = now - startAt;
+            if (elapsed < 0) return m;
 
-            const q = document.getElementById('search-clan-input').value.trim().toLowerCase();
-            const listEl = document.getElementById('clans-browse-list');
-            listEl.innerHTML = '';
-
-            const clansArr = Object.values(allClans || {}).filter(c => {
-                if (!c || !c.id) return false;
-                if (!q) return true;
-                return String(c.name || '').toLowerCase().includes(q);
-            });
-
-            if (!clansArr.length) {
-                listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:18px;font-size:0.84rem;">Поки що немає створених кланів. Створи перший!</div>`;
-                return;
+            if (elapsed >= TOTAL_MS) {
+                return await finalizeMatchAndRewards(m);
             }
 
-            clansArr.sort((a, b) => (Number(b.level) || 1) - (Number(a.level) || 1));
-
-            clansArr.forEach(clan => {
-                const lvl = Number(clan.level) || 1;
-                const membersCount = Object.keys(clan.members || {}).length;
-                const maxMembers = getClanMaxMembers(lvl);
-                const avgOvr = calcClanAvgOVR(clan);
-                const fee = Math.max(0, Number(clan.entryFee) || 0);
-                const minOvr = Math.max(1, Number(clan.minOvr) || 1);
-                const discount = getClanDiscountPct(lvl);
-
-                const row = document.createElement('div');
-                row.className = 'member-row';
-                row.innerHTML = `
-                    <div style="min-width:0; flex:1;">
-                        <div style="font-weight:900; font-size:0.9rem; color:#f8fafc;">${clan.emblem || '🛡️'} ${clan.name} <span style="color:#38bdf8;font-size:0.76rem;">[LVL ${lvl}]</span></div>
-                        <div style="font-size:0.7rem; color:#94a3b8; margin-top:2px;">
-                            👥 ${membersCount}/${maxMembers} • ⭐ OVR: <b style="color:#facc15;">${avgOvr}</b> (мін. ${minOvr})
-                        </div>
-                        <div style="font-size:0.68rem; color:#4ade80; margin-top:2px;">
-                            🎁 Знижка бази: <b>-${discount}%</b> • Внесок: <b>💎 ${fee}</b>
-                        </div>
-                    </div>
-                    <button type="button" class="mini-btn" style="background:${membersCount >= maxMembers ? '#1e293b' : '#22c55e'}; color:${membersCount >= maxMembers ? '#64748b' : '#052e16'};">
-                        ${membersCount >= maxMembers ? 'Заповнено' : `Вступити (💎 ${fee})`}
-                    </button>
-                `;
-
-                if (membersCount < maxMembers) {
-                    row.querySelector('button').onclick = async () => {
-                        const myOvr = Number(mePlayer?.ovr) || 40;
-                        const myCrystals = Number(mePlayer?.crystals) || 0;
-                        if (myOvr < minOvr) return alert(`⚠️ Твій рейтинг OVR (${myOvr}) нижчий за мінімальний (${minOvr}).`);
-                        if (myCrystals < fee) return alert(`💎 Не вистачає кристалів для вступного внеску! Потрібно ${fee} 💎.`);
-                        if (!confirm(`Вступити до клану «${clan.name}» [LVL ${lvl}]?\n💎 Вступний внесок у скарбницю клану: ${fee} 💎\n🎁 Бонус: -${discount}% знижки на прокачку бази!`)) return;
-
-                        await Promise.all([
-                            fbRequest('PATCH', `/players/${myId}.json`, { crystals: myCrystals - fee, clanId: clan.id }),
-                            fbRequest('PATCH', `/clans/${clan.id}.json`, { treasury: (Number(clan.treasury) || 0) + fee }),
-                            fbRequest('PUT', `/clans/${clan.id}/members/${myId}.json`, { role: 'member', joinedAt: Date.now() })
-                        ]);
-                        await loadClansPage();
-                    };
+            if (elapsed >= HALF_MS && elapsed < HALF_MS + BREAK_MS) {
+                if (m.phase !== 'break') {
+                    m.phase = 'break';
+                    m.ballX = 50; m.ballY = 50;
+                    m.bannerText = '⏸️ ПЕРЕРВА (2 хв) — час змінити тактику та зробити заміни!';
+                    m.events = (m.events || []).concat({ min: 45, text: '⏸️ Перерва! Тренери можуть змінити схему та провести заміни.', type: 'sub' });
+                    await fbRequest('PATCH', `/clan_matches/${m.id}.json`, {
+                        phase: 'break', ballX: 50, ballY: 50, bannerText: m.bannerText, events: m.events
+                    });
                 }
-                listEl.appendChild(row);
-            });
-        }
+                return m;
+            }
 
-        document.getElementById('btn-submit-create-clan').onclick = async () => {
-            const name = document.getElementById('new-clan-name').value.trim();
-            const emblem = selectedClanEmblem || '⚽';
-            const minOvrRaw = document.getElementById('new-clan-min-ovr').value.trim();
-            const feeRaw = document.getElementById('new-clan-fee').value.trim();
-            const minOvr = minOvrRaw ? Math.max(1, Math.min(99, Number(minOvrRaw) || 1)) : 1;
-            const entryFee = feeRaw ? Math.max(0, Math.min(5000, Number(feeRaw) || 0)) : 0;
+            const activePlayMs = elapsed < HALF_MS ? elapsed : (elapsed - BREAK_MS);
+            const tickIdx = Math.floor(activePlayMs / 15000);
+            if (tickIdx <= (Number(m.lastTickIdx) ?? -1)) return m;
 
-            if (name.length < 3) return alert('⚠️ Введи назву клану (мінімум 3 символи).');
-            const myCrystals = Number(mePlayer?.crystals) || 0;
-            if (myCrystals < CREATE_CLAN_COST) return alert(`💎 Для створення клану потрібно ${CREATE_CLAN_COST} кристалів!`);
-            if (!confirm(`Створити клан ${emblem} «${name}» за ${CREATE_CLAN_COST} 💎?\nВступний внесок для новачків: ${entryFee} 💎.`)) return;
+            const gameMin = Math.min(90, Math.max(1, Math.round((activePlayMs / (HALF_MS * 2)) * 90)));
+            const homeClanObj = allClans[m.homeClanId] || myClan;
+            const awayClanObj = m.isBotMatch ? null : allClans[m.awayClanId];
 
-            const clanId = 'clan_' + Date.now();
-            const newClan = {
-                id: clanId, name, emblem, level: 1, treasury: 0,
-                entryFee, minOvr, ownerId: myId, createdAt: Date.now(),
-                members: { [myId]: { role: 'owner', joinedAt: Date.now() } }
+            const homeRat = calcTeamRatings(m.home, homeClanObj, gameMin);
+            const awayRat = m.isBotMatch
+                ? { att: m.botOvr, mid: m.botOvr, def: m.botOvr, gk: m.botOvr, activeIds: [] }
+                : calcTeamRatings(m.away, awayClanObj, gameMin);
+
+            const homePower = homeRat.att + homeRat.mid * 0.8 + homeRat.def * 0.6;
+            const awayPower = awayRat.att + awayRat.mid * 0.8 + awayRat.def * 0.6;
+            const homeBallChance = homePower / (homePower + awayPower || 1);
+            const isHomeAttack = Math.random() < homeBallChance;
+
+            const actorId = isHomeAttack
+                ? homeRat.activeIds[Math.floor(Math.random() * homeRat.activeIds.length)]
+                : awayRat.activeIds[Math.floor(Math.random() * awayRat.activeIds.length)];
+            const actorName = actorId ? cleanNick(actorId) : (isHomeAttack ? 'Нападник' : 'Форвард бота');
+
+            let evText = '';
+            let evType = 'info';
+            let bx = isHomeAttack ? (65 + Math.random() * 28) : (7 + Math.random() * 28);
+            let by = 20 + Math.random() * 60;
+            let banner = isHomeAttack ? `⚡ Атака: ${m.homeClanName}` : `⚡ Атака: ${m.awayClanName}`;
+
+            const impactMap = { ...(m.impact || {}) };
+            if (actorId) impactMap[actorId] = (Number(impactMap[actorId]) || 0) + 2;
+
+            const roll = Math.random();
+            if (roll < 0.14) {
+                const attVal = isHomeAttack ? homeRat.att : awayRat.att;
+                const defVal = isHomeAttack ? (awayRat.def * 0.5 + awayRat.gk * 0.5) : (homeRat.def * 0.5 + homeRat.gk * 0.5);
+                const goalProb = Math.min(0.65, Math.max(0.18, (attVal / (attVal + defVal)) * 0.85));
+
+                if (Math.random() < goalProb) {
+                    if (isHomeAttack) { m.homeScore = (Number(m.homeScore) || 0) + 1; bx = 97; }
+                    else { m.awayScore = (Number(m.awayScore) || 0) + 1; bx = 3; }
+                    by = 50;
+                    evType = 'goal';
+                    evText = `⚽ ГОООООЛ! ${actorName} влучно пробиває у кут воріт! Рахунок ${m.homeScore}:${m.awayScore}`;
+                    banner = `⚽ ГООООЛ! (${m.homeScore}:${m.awayScore})`;
+                    if (actorId) impactMap[actorId] = (Number(impactMap[actorId]) || 0) + 15;
+                } else {
+                    evText = `🧤 Сейв! Удар від ${actorName}, але воротар рятує команду!`;
+                    banner = `🧤 Сейв воротаря!`;
+                }
+            } else if (roll < 0.55) {
+                evText = `🔥 Небезпечний прохід! ${actorName} загострює біля штрафного майданчика.`;
+                banner = `🔥 Небезпечна атака!`;
+            } else {
+                evText = `🔄 Контроль м'яча у центрі поля (${gameMin}'). ${actorName} шукає вільну зону.`;
+            }
+
+            const nextEvents = [...(m.events || []).slice(-24), { min: gameMin, text: evText, type: evType }];
+            const patchObj = {
+                phase: elapsed < HALF_MS ? 'half1' : 'half2',
+                lastTickIdx: tickIdx,
+                homeScore: Number(m.homeScore) || 0,
+                awayScore: Number(m.awayScore) || 0,
+                ballX: Math.round(bx),
+                ballY: Math.round(by),
+                bannerText: banner,
+                events: nextEvents,
+                impact: impactMap
             };
-
-            await Promise.all([
-                fbRequest('PUT', `/clans/${clanId}.json`, newClan),
-                fbRequest('PATCH', `/players/${myId}.json`, { crystals: myCrystals - CREATE_CLAN_COST, clanId }),
-                sendCrystalsToAdminTreasury(CREATE_CLAN_COST)
-            ]);
-            await loadClansPage();
-        };
+            await fbRequest('PATCH', `/clan_matches/${m.id}.json`, patchObj);
+            return { ...m, ...patchObj };
+        }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 5 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║ */
-/* ║   menedger/clans.html (6/7): Матч, схема та підтвердження    ║ */
+/* ╔══════════════════════════════════════════════════════════════╗ -->
+/* ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║ -->
+/* ║   menedger/match.html (6/7): Лобі ботів та інтерфейс матчу   ║ -->
 /* ╚══════════════════════════════════════════════════════════════╝ */
-        function renderMyClanMatchTab() {
-            const box = document.getElementById('cview-match');
-            const lvl = Number(myClan.level) || 1;
-            const discount = getClanDiscountPct(lvl);
-            const myRole = myClan.members?.[myId]?.role || 'member';
+        function renderNoLiveMatchScreen(prepMatch) {
+            const root = document.getElementById('match-root');
+            const myRole = myClan?.members?.[myId]?.role || 'member';
             const isStaff = myRole === 'owner' || myRole === 'vice';
 
-            const activeMatch = Object.values(allMatches || {}).find(m =>
-                m && (m.homeClanId === myClan.id || m.awayClanId === myClan.id) && m.status !== 'finished'
-            );
-
-            let html = `
-                <div class="card-box" style="border-color:#facc15;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <div>
-                            <div style="font-size:1.05rem; font-weight:900;">${myClan.emblem} ${myClan.name} <span style="color:#facc15;">[LVL ${lvl}]</span></div>
-                            <div style="font-size:0.72rem; color:#4ade80; margin-top:2px;">🎁 Знижка бази: <b>-${discount}%</b> • Скарбниця: <b>💎 ${myClan.treasury || 0}</b></div>
-                        </div>
-                        <div style="text-align:right; font-size:0.75rem; color:#94a3b8;">
-                            OVR: <b style="color:#38bdf8;">${calcClanAvgOVR(myClan)}</b>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            if (!activeMatch) {
-                html += `
-                    <div class="card-box" style="text-align:center; padding:24px 14px;">
-                        <div style="font-size:2.2rem; margin-bottom:6px;">⚔️</div>
-                        <div style="font-weight:900; font-size:0.95rem;">Зараз немає активного або запланованого матчу</div>
-                        <div style="font-size:0.76rem; color:#94a3b8; margin-top:4px;">Засновник або заступник може кинути виклик супернику у вкладці «🎯 Виклик супернику» (діапазон LVL ${Math.max(1, lvl - 2)} – ${lvl + 3}).</div>
+            let prepBanner = '';
+            if (prepMatch) {
+                const leftSec = Math.max(0, Math.floor((Number(prepMatch.startAt) - Date.now()) / 1000));
+                const hh = Math.floor(leftSec / 3600);
+                const mm = Math.floor((leftSec % 3600) / 60);
+                prepBanner = `
+                    <div class="card-box" style="border-color:#facc15;">
+                        <div style="font-weight:900; color:#facc15; margin-bottom:4px;">⏳ Запланований клановий матч</div>
+                        <div style="font-size:0.84rem;">${prepMatch.homeClanName} 🆚 ${prepMatch.awayClanName}</div>
+                        <div style="font-size:0.76rem; color:#38bdf8; margin-top:4px;">Старт через: <b>${hh} год ${mm} хв</b> • Налаштувати склад можна у вкладці «🛡️ Клани».</div>
                     </div>
                 `;
-                box.innerHTML = html;
-                return;
             }
 
-            const isHome = activeMatch.homeClanId === myClan.id;
-            const sideKey = isHome ? 'home' : 'away';
-            const oppName = isHome ? activeMatch.awayClanName : activeMatch.homeClanName;
-            const startAt = Number(activeMatch.startAt) || 0;
-            const now = Date.now();
-            const isLive = now >= startAt;
-
-            const sideData = activeMatch[sideKey] || { formation: '2-3-1', lineup: {}, confirmed: {} };
-            const formation = sideData.formation || '2-3-1';
-            const positions = FORMATIONS[formation] || FORMATIONS['2-3-1'];
-            const lineup = sideData.lineup || {};
-            const confirmed = sideData.confirmed || {};
-
-            const diffSec = Math.max(0, Math.floor((startAt - now) / 1000));
-            const hh = Math.floor(diffSec / 3600);
-            const mm = Math.floor((diffSec % 3600) / 60);
-
-            html += `
+            root.innerHTML = `
+                ${prepBanner}
                 <div class="card-box">
-                    <div class="sec-title">
-                        <span>🆚 Суперник: ${oppName}</span>
-                        <span class="status-pill ${isLive ? 'st-live' : 'st-prep'}">${isLive ? '🔴 МАТЧ ІДЕ' : `⏳ Старт через ${hh}г ${mm}хв`}</span>
+                    <div style="font-weight:900; font-size:0.96rem; color:#4ade80; margin-bottom:6px;">🤖 Тренувальний матч проти Бота</div>
+                    <div style="font-size:0.76rem; color:#94a3b8; line-height:1.4; margin-bottom:10px;">
+                        Миттєвий спаринг (2 тайми по 10 хв + 2 хв перерва) для перевірки тактики, замін і заробітку кристалів за активність (<b>+5 💎</b> за перемогу).
                     </div>
-                    ${isLive ? `<a href="match.html" class="btn btn-red" style="display:block; text-align:center; text-decoration:none; margin-bottom:10px;">📺 Перейти до живої трансляції матчу!</a>` : ''}
-                    <div style="margin-bottom:10px;">
-                        <div style="font-size:0.75rem; color:#94a3b8; font-weight:800; margin-bottom:4px;">📐 Тактична схема (${formation}):</div>
-                        ${isStaff ? `
-                            <select id="select-formation">
-                                ${Object.keys(FORMATIONS).map(f => `<option value="${f}" ${f === formation ? 'selected' : ''}>Схема ${f}</option>`).join('')}
-                            </select>
-                        ` : `<div style="font-weight:900; color:#38bdf8;">Обрана схема: ${formation}</div>`}
-                    </div>
-                    <div id="lineup-slots-list"></div>
+                    ${myClan ? (isStaff ? `
+                        <select id="bot-difficulty-sel">
+                            <option value="-1">🎲 Випадкова команда (OVR 38–92)</option>
+                            <option value="0">🤖 FC Robo-Kyiv (Легкий • OVR 38–55)</option>
+                            <option value="1">🦾 Cyber United (Середній • OVR 50–70)</option>
+                            <option value="2">⚡ Turbo Strikers (Сильний • OVR 62–82)</option>
+                            <option value="3">👑 AI Galacticos (Еліта • OVR 75–92)</option>
+                        </select>
+                        <button type="button" class="btn btn-green" id="btn-start-bot-match">⚽ Розпочати тренувальний матч зараз</button>
+                    ` : `<div style="font-size:0.78rem; color:#facc15; font-weight:800;">Запустити спаринг може Засновник або Заступник клану.</div>`)
+                    : `<div style="font-size:0.78rem; color:#f87171; font-weight:800;">Спершу вступи в клан у розділі «🛡️ Клани».</div>`}
                 </div>
             `;
-            box.innerHTML = html;
 
-            if (isStaff && document.getElementById('select-formation')) {
-                document.getElementById('select-formation').onchange = async (e) => {
-                    await fbRequest('PATCH', `/clan_matches/${activeMatch.id}/${sideKey}.json`, { formation: e.target.value });
-                    await loadClansPage();
+            const startBtn = document.getElementById('btn-start-bot-match');
+            if (startBtn) {
+                startBtn.onclick = () => {
+                    const mode = Number(document.getElementById('bot-difficulty-sel').value);
+                    startBotTrainingMatch(mode);
                 };
             }
+        }
 
-            const slotsEl = document.getElementById('lineup-slots-list');
-            const memberIds = Object.keys(myClan.members || {});
+        function renderLiveMatchUI(m) {
+            const root = document.getElementById('match-root');
+            const now = Date.now();
+            const startAt = Number(m.startAt) || now;
+            const elapsed = Math.max(0, now - startAt);
 
-            positions.forEach((posName, idx) => {
-                const assignedPid = lineup[idx] || '';
-                const isConfirmed = assignedPid && Boolean(confirmed[assignedPid]);
-                const slotDiv = document.createElement('div');
-                slotDiv.className = 'lineup-slot';
+            let phaseLabel = '🟢 1-Й ТАЙМ';
+            let phaseClass = '';
+            let timerStr = '00:00';
 
-                if (isStaff) {
-                    const opts = [`<option value="">— Не призначено —</option>`].concat(
-                        memberIds.map(pid => `<option value="${pid}" ${pid === assignedPid ? 'selected' : ''}>${cleanNick(pid)} (OVR ${allPlayers[pid]?.ovr || 40})</option>`)
-                    ).join('');
-                    slotDiv.innerHTML = `
-                        <span class="pos-tag">${posName}</span>
-                        <select data-slot="${idx}" style="margin:0; padding:6px 8px; font-size:0.78rem;">${opts}</select>
-                        <span style="font-size:0.85rem;">${assignedPid ? (isConfirmed ? '✅' : '⏳') : '⚪'}</span>
-                    `;
-                    slotDiv.querySelector('select').onchange = async (e) => {
-                        await fbRequest('PUT', `/clan_matches/${activeMatch.id}/${sideKey}/lineup/${idx}.json`, e.target.value || null);
-                        await loadClansPage();
-                    };
-                } else {
-                    slotDiv.innerHTML = `
-                        <span class="pos-tag">${posName}</span>
-                        <div style="flex:1; font-weight:800; font-size:0.82rem;">${assignedPid ? `${cleanNick(pid)} (OVR ${allPlayers[pid]?.ovr || 40})` : 'Очікується призначення'}</div>
-                        <span>${assignedPid ? (isConfirmed ? '✅ Готовий' : '⏳ Очікує') : ''}</span>
-                    `;
-                }
-                slotsEl.appendChild(slotDiv);
-            });
-
-            if (Object.values(lineup).includes(myId) && !confirmed[myId]) {
-                const confirmBtn = document.createElement('button');
-                confirmBtn.className = 'btn btn-green';
-                confirmBtn.style.marginTop = '8px';
-                confirmBtn.textContent = '✅ Підтверджую участь у матчі!';
-                confirmBtn.onclick = async () => {
-                    await fbRequest('PUT', `/clan_matches/${activeMatch.id}/${sideKey}/confirmed/${myId}.json`, true);
-                    await loadClansPage();
-                };
-                slotsEl.appendChild(confirmBtn);
+            if (m.status === 'finished' || elapsed >= TOTAL_MS) {
+                phaseLabel = '🏁 МАТЧ ЗАВЕРШЕНО';
+                phaseClass = 'ended';
+                timerStr = '90:00';
+            } else if (elapsed >= HALF_MS && elapsed < HALF_MS + BREAK_MS) {
+                phaseLabel = '⏸️ ПЕРЕРВА (ЗАМІНИ ТА ТАКТИКА)';
+                phaseClass = 'break';
+                const remBreak = Math.ceil((HALF_MS + BREAK_MS - elapsed) / 1000);
+                timerStr = `${Math.floor(remBreak / 60)}:${String(remBreak % 60).padStart(2, '0')}`;
+            } else {
+                const isSecond = elapsed >= HALF_MS + BREAK_MS;
+                phaseLabel = isSecond ? '🟢 2-Й ТАЙМ' : '🟢 1-Й ТАЙМ';
+                const playSec = Math.floor((isSecond ? (elapsed - BREAK_MS) : elapsed) / 1000);
+                timerStr = `${String(Math.floor(playSec / 60)).padStart(2, '0')}:${String(playSec % 60).padStart(2, '0')}`;
             }
+
+            const isHome = myClan && m.homeClanId === myClan.id;
+            const isAway = myClan && m.awayClanId === myClan.id;
+            const sideKey = isHome ? 'home' : (isAway ? 'away' : null);
+            const sideData = sideKey ? (m[sideKey] || {}) : null;
+
+            let subConfirmHTML = '';
+            if (sideData && sideData.pendingSub && sideData.pendingSub.inPid === myId) {
+                subConfirmHTML = `
+                    <div class="sub-alert-box">
+                        <div style="font-weight:900; font-size:0.92rem; color:#fef08a; margin-bottom:6px;">
+                            📣 Тренер викликає тебе на заміну замість ${cleanNick(sideData.pendingSub.outPid)}!
+                        </div>
+                        <button type="button" class="btn btn-green" id="btn-confirm-sub-in">🏃 Підтвердити вихід на поле!</button>
+                    </div>
+                `;
+            }
+
+            const myRole = myClan?.members?.[myId]?.role || 'member';
+            const isStaff = sideKey && (myRole === 'owner' || myRole === 'vice') && m.status !== 'finished';
+            let coachPanelHTML = '';
+
+            if (isStaff) {
+                const curForm = sideData.formation || '2-3-1';
+                const onFieldIds = Object.values(sideData.lineup || {}).filter(Boolean);
+                const benchIds = Object.keys(myClan.members || {}).filter(pid => !onFieldIds.includes(pid));
+                coachPanelHTML = `
+                    <div class="card-box" style="border-color:#f59e0b;">
+                        <div style="font-weight:900; font-size:0.86rem; color:#facc15; margin-bottom:8px;">📋 Тренерський місток (Тактика та Заміни)</div>
+                        <select id="live-form-select">
+                            <option value="2-3-1" ${curForm === '2-3-1' ? 'selected' : ''}>Схема 2-3-1 (Збалансована)</option>
+                            <option value="3-2-1" ${curForm === '3-2-1' ? 'selected' : ''}>Схема 3-2-1 (Утримання рахунку / Захист)</option>
+                            <option value="2-2-2" ${curForm === '2-2-2' ? 'selected' : ''}>Схема 2-2-2 (Тотальна атака)</option>
+                            <option value="3-1-2" ${curForm === '3-1-2' ? 'selected' : ''}>Схема 3-1-2 (Контратаки)</option>
+                        </select>
+                        ${benchIds.length && onFieldIds.length ? `
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
+                                <select id="sub-out-sel" style="margin:0;">${onFieldIds.map(pid => `<option value="${pid}">З поля: ${cleanNick(pid)}</option>`).join('')}</select>
+                                <select id="sub-in-sel" style="margin:0;">${benchIds.map(pid => `<option value="${pid}">На поле: ${cleanNick(pid)}</option>`).join('')}</select>
+                            </div>
+                            <button type="button" class="btn btn-amber" id="btn-request-sub">🔄 Викликати гравця на заміну</button>
+                        ` : `<div style="font-size:0.72rem; color:#94a3b8;">Немає вільних запасних гравців для заміни.</div>`}
+                    </div>
+                `;
+            }
+
+            const feedHTML = [...(m.events || [])].reverse().map(ev => `
+                <div class="feed-item ${ev.type || ''}"><b style="color:#38bdf8;">${ev.min}'</b> ${ev.text}</div>
+            `).join('');
+
+            root.innerHTML = `
+                ${subConfirmHTML}
+                <div class="scoreboard">
+                    <div class="sb-phase ${phaseClass}">${phaseLabel} • ⏱️ ${timerStr}</div>
+                    <div class="sb-teams">
+                        <div class="sb-tname">${m.homeClanName}</div>
+                        <div class="sb-score">${m.homeScore || 0}:${m.awayScore || 0}</div>
+                        <div class="sb-tname">${m.awayClanName}</div>
+                    </div>
+                </div>
+                <div class="pitch-tracker">
+                    <div class="pitch-mid"></div><div class="pitch-circle"></div>
+                    <div class="pitch-box-l"></div><div class="pitch-box-r"></div>
+                    <div class="ball-marker" style="left:${m.ballX || 50}%; top:${m.ballY || 50}%;">⚽</div>
+                    <div class="attack-banner">${m.bannerText || '⚽ Матч триває'}</div>
+                </div>
+                ${coachPanelHTML}
+                <div class="card-box">
+                    <div style="font-weight:900; font-size:0.86rem; color:#e2e8f0; margin-bottom:8px;">🎙️ Хроніка матчу</div>
+                    <div class="feed-list">${feedHTML}</div>
+                </div>
+            `;
+
+            attachMatchEvents(m, sideKey, sideData, isHome, startAt);
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 6 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 8                     ║ */
-/* ║   menedger/clans.html (7/8): Виклик, скарбниця та внески     ║ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 7                     ║ */
+/* ║   menedger/match.html (7/7): Обробники дій, цикл та фінал    ║ -->
 /* ╚══════════════════════════════════════════════════════════════╝ */
-        function renderMyClanRivalsTab() {
-            const box = document.getElementById('cview-rivals');
-            const myLvl = Number(myClan.level) || 1;
-            const minTargetLvl = Math.max(1, myLvl - 2);
-            const maxTargetLvl = myLvl + 3;
-            const myRole = myClan.members?.[myId]?.role || 'member';
-            const isStaff = myRole === 'owner' || myRole === 'vice';
-            const weAreBusy = isClanBusyInMatch(myClan.id);
+        function attachMatchEvents(m, sideKey, sideData, isHome, startAt) {
+            const confirmSubBtn = document.getElementById('btn-confirm-sub-in');
+            if (confirmSubBtn && sideKey) {
+                confirmSubBtn.onclick = async () => {
+                    const sub = sideData.pendingSub;
+                    if (!sub) return;
+                    const updatedLineup = { ...(sideData.lineup || {}) };
+                    Object.keys(updatedLineup).forEach(k => {
+                        if (updatedLineup[k] === sub.outPid) updatedLineup[k] = sub.inPid;
+                    });
+                    const impactMap = { ...(m.impact || {}) };
+                    impactMap[sub.inPid] = (Number(impactMap[sub.inPid]) || 0) + 8;
 
-            box.innerHTML = `
-                <div class="card-box">
-                    <div class="sec-title"><span>🎯 Пошук суперника (LVL ${minTargetLvl} – ${maxTargetLvl})</span></div>
-                    <div style="font-size:0.74rem; color:#94a3b8; margin-bottom:10px;">
-                        Виклик кидається миттєво без очікування згоди. Після виклику обом командам дається <b>1 година</b> на збір складу.
-                    </div>
-                    <div id="rivals-list"></div>
-                </div>
-            `;
-            const listEl = document.getElementById('rivals-list');
+                    const evs = [...(m.events || []), {
+                        min: Math.min(90, Math.max(1, Math.round(((Date.now() - startAt) / TOTAL_MS) * 90))),
+                        text: `🔄 Заміна у складі ${isHome ? m.homeClanName : m.awayClanName}: ${cleanNick(sub.inPid)} виходить замість ${cleanNick(sub.outPid)}!`,
+                        type: 'sub'
+                    }];
 
-            const rivals = Object.values(allClans || {}).filter(c => {
-                if (!c || c.id === myClan.id) return false;
-                const tLvl = Number(c.level) || 1;
-                return tLvl >= minTargetLvl && tLvl <= maxTargetLvl;
-            });
-
-            if (!rivals.length) {
-                listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:18px;">Немає кланів у діапазоні рівнів ${minTargetLvl} – ${maxTargetLvl}.</div>`;
-                return;
+                    await Promise.all([
+                        fbRequest('PATCH', `/clan_matches/${m.id}/${sideKey}.json`, { lineup: updatedLineup, pendingSub: null }),
+                        fbRequest('PATCH', `/clan_matches/${m.id}.json`, { events: evs, impact: impactMap })
+                    ]);
+                    await loadMatchPage();
+                };
             }
 
-            rivals.forEach(rival => {
-                const rLvl = Number(rival.level) || 1;
-                const rivalBusy = isClanBusyInMatch(rival.id);
-                const row = document.createElement('div');
-                row.className = 'member-row';
-                row.innerHTML = `
-                    <div>
-                        <div style="font-weight:900; font-size:0.88rem;">${rival.emblem || '🛡️'} ${rival.name} <span style="color:#facc15;">[LVL ${rLvl}]</span></div>
-                        <div style="font-size:0.7rem; color:#94a3b8;">👥 Учасників: ${Object.keys(rival.members || {}).length} • ⭐ OVR: ${calcClanAvgOVR(rival)}</div>
-                    </div>
-                    <button type="button" class="mini-btn" style="background:${(weAreBusy || rivalBusy || !isStaff) ? '#1e293b' : '#ef4444'}; color:${(weAreBusy || rivalBusy || !isStaff) ? '#64748b' : '#fff'};">
-                        ${rivalBusy ? 'Вже в матчі' : (weAreBusy ? 'Ми зайняті' : (isStaff ? '⚔️ Виклик' : 'Тільки лідер'))}
-                    </button>
-                `;
+            const formSel = document.getElementById('live-form-select');
+            if (formSel && sideKey) {
+                formSel.onchange = async (e) => {
+                    await fbRequest('PATCH', `/clan_matches/${m.id}/${sideKey}.json`, { formation: e.target.value });
+                    await loadMatchPage();
+                };
+            }
 
-                if (isStaff && !weAreBusy && !rivalBusy) {
-                    row.querySelector('button').onclick = async () => {
-                        if (!confirm(`Кинути безвідмовний виклик клану «${rival.name}» [LVL ${rLvl}]?\n\n⏳ Старт матчу відбудеться рівно через 1 годину!`)) return;
-                        const matchId = 'cm_' + Date.now();
-                        const newMatch = {
-                            id: matchId,
-                            homeClanId: myClan.id,
-                            homeClanName: `${myClan.emblem} ${myClan.name}`,
-                            awayClanId: rival.id,
-                            awayClanName: `${rival.emblem || '🛡️'} ${rival.name}`,
-                            createdAt: Date.now(),
-                            startAt: Date.now() + PREP_DURATION_MS,
-                            status: 'preparing',
-                            home: { formation: '2-3-1', lineup: {}, confirmed: {} },
-                            away: { formation: '2-3-1', lineup: {}, confirmed: {} }
-                        };
-                        await fbRequest('PUT', `/clan_matches/${matchId}.json`, newMatch);
-                        await loadClansPage();
-                    };
-                }
-                listEl.appendChild(row);
-            });
+            const reqSubBtn = document.getElementById('btn-request-sub');
+            if (reqSubBtn && sideKey) {
+                reqSubBtn.onclick = async () => {
+                    const outPid = document.getElementById('sub-out-sel').value;
+                    const inPid = document.getElementById('sub-in-sel').value;
+                    if (!outPid || !inPid) return;
+                    if (!confirm(`Викликати ${cleanNick(inPid)} на заміну замість ${cleanNick(outPid)}?\nГравець отримає запит на підтвердження виходу на поле.`)) return;
+
+                    await fbRequest('PATCH', `/clan_matches/${m.id}/${sideKey}.json`, {
+                        pendingSub: { outPid, inPid, requestedAt: Date.now() }
+                    });
+                    alert(`✅ Запит на заміну надіслано гравцю ${cleanNick(inPid)}!`);
+                    await loadMatchPage();
+                };
+            }
         }
 
-        function renderMyClanRosterTab() {
-            const box = document.getElementById('cview-roster');
-            const lvl = Number(myClan.level) || 1;
-            const nextLvl = lvl + 1;
-            const upgCost = getClanLevelUpCost(nextLvl);
-            const treasury = Number(myClan.treasury) || 0;
-            const myRole = myClan.members?.[myId]?.role || 'member';
-            const isOwner = myRole === 'owner';
-            const isStaff = isOwner || myRole === 'vice';
-
-            box.innerHTML = `
-                <div class="card-box">
-                    <div class="sec-title"><span>🏦 Скарбниця та Рівень клану (LVL ${lvl})</span></div>
-                    <div style="font-size:0.76rem; color:#cbd5e1; margin-bottom:8px;">
-                        Скарбниця: <b style="color:#38bdf8;">💎 ${treasury}</b> • Ліміт складу: <b>${getClanMaxMembers(lvl)} гравців</b> • Знижка бази: <b style="color:#4ade80;">-${getClanDiscountPct(lvl)}%</b>
-                    </div>
-                    <div style="display:flex; gap:8px; margin-bottom:10px;">
-                        <button type="button" class="btn btn-amber" id="btn-donate-clan" style="flex:1;">💎 Поповнити (+50 💎)</button>
-                        ${isStaff ? `<button type="button" class="btn btn-green" id="btn-lvlup-clan" style="flex:1;">⬆️ LVL ${nextLvl} (💎 ${upgCost})</button>` : ''}
-                    </div>
-                    ${isOwner ? `
-                        <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:10px; margin-top:6px;">
-                            <div style="font-size:0.74rem; color:#94a3b8; margin-bottom:5px;">💳 Вступний внесок у кристалах (💎):</div>
-                            <div style="display:flex; gap:8px;">
-                                <input type="number" id="edit-entry-fee" value="${myClan.entryFee || 0}" min="0" max="5000" style="margin:0;">
-                                <button type="button" class="mini-btn" id="btn-save-fee" style="background:#0284c7; color:#fff; padding:0 14px;">Зберегти</button>
-                            </div>
-                        </div>
-                    ` : ''}
-                </div>
-                <div class="card-box">
-                    <div class="sec-title"><span>👥 Учасники клану (${Object.keys(myClan.members || {}).length}/${getClanMaxMembers(lvl)})</span></div>
-                    <div id="clan-members-list"></div>
-                    ${!isOwner ? `<button type="button" class="btn btn-red" id="btn-leave-clan" style="margin-top:8px;">🚪 Вийти з клану</button>` : ''}
-                </div>
-            `;
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 7 з 8                     ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 8 з 8                     ║ */
-/* ║   menedger/clans.html (8/8): Заступники, вкладки та старт    ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-            document.getElementById('btn-donate-clan').onclick = async () => {
-                const myC = Number(mePlayer?.crystals) || 0;
-                if (myC < 50) return alert('💎 Не вистачає кристалів! Потрібно 50 💎.');
-                if (!confirm('Переказати 50 💎 у скарбницю клану для підвищення його рівня?')) return;
-                await Promise.all([
-                    fbRequest('PATCH', `/players/${myId}.json`, { crystals: myC - 50 }),
-                    fbRequest('PATCH', `/clans/${myClan.id}.json`, { treasury: treasury + 50 })
-                ]);
-                await loadClansPage();
-            };
-
-            if (isStaff && document.getElementById('btn-lvlup-clan')) {
-                document.getElementById('btn-lvlup-clan').onclick = async () => {
-                    if (treasury < upgCost) return alert(`💎 У скарбниці клану недостатньо кристалів! Потрібно ${upgCost} 💎.`);
-                    if (!confirm(`Підвищити рівень клану до LVL ${nextLvl} за ${upgCost} 💎 зі скарбниці?\nНовий ліміт: ${getClanMaxMembers(nextLvl)} • Знижка бази: -${getClanDiscountPct(nextLvl)}%`)) return;
-                    await Promise.all([
-                        fbRequest('PATCH', `/clans/${myClan.id}.json`, { level: nextLvl, treasury: treasury - upgCost }),
-                        sendCrystalsToAdminTreasury(upgCost)
-                    ]);
-                    await loadClansPage();
-                };
-            }
-
-            if (isOwner && document.getElementById('btn-save-fee')) {
-                document.getElementById('btn-save-fee').onclick = async () => {
-                    const val = Math.max(0, Math.min(5000, Number(document.getElementById('edit-entry-fee').value) || 0));
-                    await fbRequest('PATCH', `/clans/${myClan.id}.json`, { entryFee: val });
-                    alert(`✅ Новий вступний внесок збережено: ${val} 💎`);
-                    await loadClansPage();
-                };
-            }
-
-            if (!isOwner && document.getElementById('btn-leave-clan')) {
-                document.getElementById('btn-leave-clan').onclick = async () => {
-                    if (!confirm(`Вийти з клану «${myClan.name}»?`)) return;
-                    await Promise.all([
-                        fbRequest('DELETE', `/clans/${myClan.id}/members/${myId}.json`),
-                        fbRequest('PATCH', `/players/${myId}.json`, { clanId: null })
-                    ]);
-                    await loadClansPage();
-                };
-            }
-
-            const mListEl = document.getElementById('clan-members-list');
-            Object.entries(myClan.members || {}).forEach(([pid, mInfo]) => {
-                const r = mInfo.role || 'member';
-                const badge = r === 'owner' ? `<span class="role-badge role-owner">👑 Засновник</span>`
-                            : (r === 'vice' ? `<span class="role-badge role-vice">⭐ Заступник</span>` : '');
-                const row = document.createElement('div');
-                row.className = 'member-row';
-                row.innerHTML = `
-                    <div class="m-left">
-                        ${buildAvaHTML(pid)}
-                        <div style="min-width:0;">
-                            <div style="font-weight:900; font-size:0.84rem;">${cleanNick(pid)} ${badge}</div>
-                            <div style="font-size:0.7rem; color:#94a3b8;">OVR: <b style="color:#facc15;">${allPlayers[pid]?.ovr || 40}</b> • LVL: ${allPlayers[pid]?.mgrLevel || 1}</div>
-                        </div>
-                    </div>
-                    <div style="display:flex; gap:5px;">
-                        ${isOwner && pid !== myId ? `<button type="button" class="mini-btn btn-vice" style="background:#0284c7;color:#fff;">${r === 'vice' ? 'Зняти ⭐' : '⭐ Заст.'}</button>` : ''}
-                        ${isOwner && pid !== myId ? `<button type="button" class="mini-btn btn-kick" style="background:#ef4444;color:#fff;">✕</button>` : ''}
-                    </div>
-                `;
-                if (isOwner && pid !== myId) {
-                    row.querySelector('.btn-vice').onclick = async () => {
-                        const nextRole = r === 'vice' ? 'member' : 'vice';
-                        await fbRequest('PATCH', `/clans/${myClan.id}/members/${pid}.json`, { role: nextRole });
-                        await loadClansPage();
-                    };
-                    row.querySelector('.btn-kick').onclick = async () => {
-                        if (!confirm(`Виключити гравця ${cleanNick(pid)} з клану?`)) return;
-                        await Promise.all([
-                            fbRequest('DELETE', `/clans/${myClan.id}/members/${pid}.json`),
-                            fbRequest('PATCH', `/players/${pid}.json`, { clanId: null })
-                        ]);
-                        await loadClansPage();
-                    };
-                }
-                mListEl.appendChild(row);
-            });
-        }
-
-        document.getElementById('tab-join-btn').onclick = () => {
-            document.getElementById('tab-join-btn').classList.add('active');
-            document.getElementById('tab-create-btn').classList.remove('active');
-            document.getElementById('join-clan-box').style.display = 'block';
-            document.getElementById('create-clan-box').style.display = 'none';
-        };
-        document.getElementById('tab-create-btn').onclick = () => {
-            document.getElementById('tab-create-btn').classList.add('active');
-            document.getElementById('tab-join-btn').classList.remove('active');
-            document.getElementById('create-clan-box').style.display = 'block';
-            document.getElementById('join-clan-box').style.display = 'none';
-        };
-        document.getElementById('search-clan-input').oninput = () => renderNoClanView();
-
-        ['match', 'rivals', 'roster'].forEach(tab => {
-            document.getElementById(`ctab-${tab}-btn`).onclick = () => {
-                ['match', 'rivals', 'roster'].forEach(t => {
-                    document.getElementById(`ctab-${t}-btn`).classList.toggle('active', t === tab);
-                    document.getElementById(`cview-${t}`).style.display = t === tab ? 'block' : 'none';
-                });
-            };
-        });
-
-        async function loadClansPage() {
+        async function loadMatchPage() {
             const [pData, cData, mData] = await Promise.all([
                 fbRequest('GET', '/players.json').catch(() => ({})),
                 fbRequest('GET', '/clans.json').catch(() => ({})),
                 fbRequest('GET', '/clan_matches.json').catch(() => ({}))
             ]);
+
             allPlayers = pData || {};
             allClans = cData || {};
-            allMatches = mData || {};
-            mePlayer = allPlayers[myId] || { id: myId, crystals: 30, ovr: 40 };
+            const me = allPlayers[myId] || { crystals: 0 };
+            document.getElementById('ui-crystals').textContent = String(me.crystals || 0);
 
-            myClan = null;
-            if (mePlayer.clanId && allClans[mePlayer.clanId]?.members?.[myId]) {
-                myClan = allClans[mePlayer.clanId];
-            } else {
-                myClan = Object.values(allClans).find(c => c && c.members && c.members[myId]) || null;
-            }
-
-            await saveAllState();
+            myClan = (me.clanId && allClans[me.clanId]?.members?.[myId])
+                ? allClans[me.clanId]
+                : (Object.values(allClans).find(c => c && c.members && c.members[myId]) || null);
 
             if (!myClan) {
-                renderNoClanView();
+                renderNoLiveMatchScreen(null);
+                return;
+            }
+
+            const clanMatches = Object.values(mData || {}).filter(m =>
+                m && (m.homeClanId === myClan.id || m.awayClanId === myClan.id)
+            ).sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+
+            const now = Date.now();
+            const liveM = clanMatches.find(m => m.status !== 'finished' && now >= (Number(m.startAt) || 0));
+            const prepM = clanMatches.find(m => m.status !== 'finished' && now < (Number(m.startAt) || 0));
+
+            if (liveM) {
+                currentMatch = await processMatchSimulationTick(liveM);
+                renderLiveMatchUI(currentMatch);
             } else {
-                document.getElementById('no-clan-view').style.display = 'none';
-                document.getElementById('my-clan-view').style.display = 'block';
-                renderMyClanMatchTab();
-                renderMyClanRivalsTab();
-                renderMyClanRosterTab();
+                currentMatch = null;
+                renderNoLiveMatchScreen(prepM || null);
             }
         }
 
-        loadClansPage();
+        loadMatchPage();
+        setInterval(() => { loadMatchPage(); }, 5000);
     </script>
 </body>
 </html>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 8 з 8                     ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 7 з 7                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
