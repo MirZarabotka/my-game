@@ -1,13 +1,13 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 6                     ║ -->
-<!-- ║   menedger/index.html (1/6): Стилі HUD та футбольної бази    ║ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 7                     ║ -->
+<!-- ║   menedger/index.html (1/7): Стилі HUD та 3D-сцени бази      ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Penalty 3D — Футбольна База (Менеджер)</title>
+    <title>Penalty 3D — 3D Тренувальна База</title>
     <script src="https://telegram.org"></script>
     <script>
         window.IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -17,189 +17,116 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
         body {
             min-height: 100vh;
-            background: radial-gradient(circle at top, #064e3b 0%, #06281e 55%, #030712 100%);
+            background: #06111e;
             color: #f8fafc;
-            padding: 12px 12px 84px;
+            padding: 10px 10px 78px;
+            overflow-x: hidden;
         }
         .wrap { max-width: 640px; margin: 0 auto; }
 
-        .top-bar {
-            display: flex; justify-content: space-between; align-items: center; gap: 8px;
-            margin-bottom: 10px;
-        }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
         .nav-pill {
             text-decoration: none;
-            background: rgba(15, 23, 42, 0.9);
-            color: #f8fafc; padding: 8px 12px; border-radius: 14px;
+            background: rgba(15, 23, 42, 0.92);
+            color: #f8fafc; padding: 7px 12px; border-radius: 14px;
             border: 1px solid rgba(255, 255, 255, 0.16);
-            font-weight: 800; font-size: 0.82rem;
+            font-weight: 800; font-size: 0.8rem;
             display: inline-flex; align-items: center; gap: 5px;
-            cursor: pointer;
         }
         .crystals-pill {
             background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(59, 130, 246, 0.25));
             border: 1.5px solid #38bdf8;
             color: #7dd3fc;
-            padding: 7px 13px; border-radius: 18px;
-            font-weight: 900; font-size: 0.9rem;
+            padding: 6px 13px; border-radius: 18px;
+            font-weight: 900; font-size: 0.88rem;
             display: flex; align-items: center; gap: 6px;
         }
 
         .player-card {
-            background: rgba(15, 23, 42, 0.92);
+            background: rgba(15, 23, 42, 0.94);
             border: 1.5px solid rgba(56, 189, 248, 0.35);
-            border-radius: 20px;
-            padding: 12px 14px;
-            margin-bottom: 12px;
-            box-shadow: 0 10px 26px rgba(0,0,0,0.45);
-        }
-        .pc-head {
-            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            border-radius: 18px;
+            padding: 10px 12px;
             margin-bottom: 10px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.45);
         }
-        .pc-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .pc-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .pc-user { display: flex; align-items: center; gap: 9px; min-width: 0; }
         .pc-ava {
-            width: 42px; height: 42px; border-radius: 50%;
+            width: 38px; height: 38px; border-radius: 50%;
             background: #1e293b; border: 2px solid #38bdf8;
             display: flex; align-items: center; justify-content: center;
-            font-size: 1.2rem; font-weight: 900; overflow: hidden; flex-shrink: 0;
+            font-size: 1.1rem; font-weight: 900; overflow: hidden; flex-shrink: 0;
         }
         .pc-ava img { width: 100%; height: 100%; object-fit: cover; }
-        .pc-nick { font-size: 0.95rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .pc-lvl-row { font-size: 0.72rem; color: #94a3b8; font-weight: 700; margin-top: 2px; }
+        .pc-nick { font-size: 0.9rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pc-lvl-row { font-size: 0.7rem; color: #94a3b8; font-weight: 700; margin-top: 1px; }
         .ovr-badge {
             background: linear-gradient(135deg, #f59e0b, #d97706);
-            color: #fff; padding: 6px 11px; border-radius: 14px;
+            color: #fff; padding: 5px 10px; border-radius: 12px;
             text-align: center; flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
         }
-        .ovr-num { font-size: 1.15rem; font-weight: 900; line-height: 1; }
-        .ovr-lbl { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.5px; }
+        .ovr-num { font-size: 1.05rem; font-weight: 900; line-height: 1; }
+        .ovr-lbl { font-size: 0.58rem; font-weight: 800; }
 
         .bars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .stat-bar-box {
-            background: rgba(7, 19, 38, 0.85);
+            background: rgba(7, 19, 38, 0.88);
             border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 12px; padding: 7px 9px;
+            border-radius: 11px; padding: 6px 8px;
         }
-        .sb-top { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 800; margin-bottom: 4px; }
-        .sb-track { height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+        .sb-top { display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 800; margin-bottom: 3px; }
+        .sb-track { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; }
         .sb-fill { height: 100%; border-radius: 99px; transition: width 0.35s; }
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 6                     ║ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 2 з 7                     ║ */
-/* ║   menedger/index.html (2/7): Стилі 2D-футбольного селища     ║ */
+/* ║   menedger/index.html (2/7): 3D-viewport, модалки і розмітка ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-        /* 2D-карта футбольного селища з доріжками */
-        .base-campus {
+        .viewport-wrap {
             position: relative;
-            background: radial-gradient(circle at 50% 48%, #22c55e 0%, #15803d 58%, #064e3b 100%);
-            border: 3px solid #3f6212;
-            border-radius: 24px;
-            padding: 12px;
-            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45), 0 14px 30px rgba(0, 0, 0, 0.55);
+            width: 100%;
+            height: 430px;
+            border-radius: 22px;
+            border: 2px solid rgba(56, 189, 248, 0.45);
             overflow: hidden;
+            background: radial-gradient(circle at top, #0c4a6e, #041322);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
         }
-        .campus-header {
-            position: relative; z-index: 5;
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 8px; padding: 6px 10px;
-            background: rgba(15, 23, 42, 0.78);
-            border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-        }
-        .campus-title { font-size: 0.84rem; font-weight: 900; color: #ecfdf5; }
+        #base-3d-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
+        .vp-top-bar {
+            position: absolute; top: 10px; left: 10px; right: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+            pointer-events: none; z-index: 10;
+        }
+        .vp-title-pill {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255,255,255,0.16);
+            padding: 5px 10px; border-radius: 11px;
+            font-size: 0.74rem; font-weight: 900; color: #e2e8f0;
+        }
         .ad-crystals-btn {
+            pointer-events: auto;
             background: linear-gradient(135deg, #0284c7, #2563eb);
             border: 1.5px solid #7dd3fc;
-            color: #fff; font-weight: 900; font-size: 0.72rem;
-            padding: 5px 10px; border-radius: 11px;
-            cursor: pointer; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.45);
+            color: #fff; font-weight: 900; font-size: 0.74rem;
+            padding: 6px 11px; border-radius: 12px;
+            cursor: pointer; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.55);
         }
         .ad-crystals-btn:active { transform: scale(0.95); }
 
-        .village-map {
-            position: relative;
-            width: 100%;
-            height: 510px;
-            border-radius: 18px;
-            background:
-                radial-gradient(circle at 20% 20%, rgba(134, 239, 172, 0.18) 0%, transparent 35%),
-                radial-gradient(circle at 80% 75%, rgba(134, 239, 172, 0.16) 0%, transparent 35%),
-                repeating-linear-gradient(90deg, rgba(20, 83, 45, 0.22) 0px, rgba(20, 83, 45, 0.22) 28px, transparent 28px, transparent 56px);
-            overflow: hidden;
-        }
-        .village-svg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
+        .vp-hint {
+            position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255,255,255,0.14);
+            padding: 4px 11px; border-radius: 10px;
+            font-size: 0.68rem; color: #cbd5e1; font-weight: 700;
+            pointer-events: none; white-space: nowrap;
         }
 
-        /* Ділянка на карті селища */
-        .plot-card {
-            position: absolute;
-            transform: translate(-50%, -50%);
-            width: 28.5%;
-            max-width: 116px;
-            min-width: 88px;
-            background: rgba(15, 23, 42, 0.84);
-            border: 2px dashed rgba(254, 240, 138, 0.75);
-            border-radius: 18px;
-            padding: 7px 4px;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            text-align: center; cursor: pointer;
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
-            transition: transform 0.15s, border-color 0.2s;
-            z-index: 3;
-        }
-        .plot-card:active { transform: translate(-50%, -50%) scale(0.93); }
-        .plot-card.built {
-            border-style: solid;
-            border-color: #38bdf8;
-            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.65), 0 0 12px rgba(56, 189, 248, 0.3);
-        }
-        .plot-card.building-now {
-            border-style: solid;
-            border-color: #facc15;
-            background: linear-gradient(180deg, #713f12 0%, #0f172a 100%);
-        }
-        .plot-plus {
-            width: 30px; height: 30px; border-radius: 50%;
-            background: rgba(250, 204, 21, 0.22);
-            border: 1.5px solid #facc15;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.15rem; font-weight: 900; color: #fef08a;
-            margin-bottom: 3px;
-        }
-        .plot-lvl-badge {
-            position: absolute; top: -7px; right: -4px;
-            background: linear-gradient(135deg, #0284c7, #2563eb);
-            border: 1px solid #7dd3fc;
-            color: #fff; font-size: 0.6rem; font-weight: 900;
-            padding: 1px 6px; border-radius: 8px;
-        }
-        .plot-roof {
-            width: 44px; height: 34px;
-            border-radius: 11px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.45rem;
-            margin-bottom: 3px;
-            box-shadow: inset 0 -3px 0 rgba(0,0,0,0.35);
-        }
-        .plot-name {
-            font-size: 0.68rem; font-weight: 900; color: #f8fafc;
-            line-height: 1.15;
-            max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
-        .plot-sub { font-size: 0.58rem; color: #cbd5e1; margin-top: 1px; font-weight: 700; }
-
-        /* Модальні вікна та нижнє меню */
         .modal-overlay {
             display: none; position: fixed; inset: 0;
             background: rgba(3, 7, 18, 0.85);
@@ -211,7 +138,7 @@
             width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto;
             background: #0f172a; border: 1.5px solid #38bdf8;
             border-radius: 22px; padding: 16px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.85);
         }
         .ms-head {
             display: flex; justify-content: space-between; align-items: center;
@@ -223,6 +150,11 @@
             width: 32px; height: 32px; border-radius: 10px;
             font-weight: 900; cursor: pointer;
         }
+        .b-info-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 15px; padding: 12px; margin-bottom: 11px;
+        }
         .action-row {
             background: #0b1324; border: 1px solid rgba(255,255,255,0.12);
             border-radius: 14px; padding: 11px; margin-bottom: 9px;
@@ -230,16 +162,16 @@
         }
         .act-btn {
             padding: 8px 12px; border-radius: 11px; border: none;
-            font-weight: 900; font-size: 0.78rem; cursor: pointer; white-space: nowrap;
+            font-weight: 900; font-size: 0.76rem; cursor: pointer; white-space: nowrap;
         }
         .act-btn.blue { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
         .act-btn.green { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
         .act-btn.amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
-        .act-btn.locked { background: #1e293b; color: #64748b; cursor: not-allowed; }
+        .act-btn.locked { background: #1e293b; color: #94a3b8; cursor: not-allowed; font-size: 0.7rem; }
 
         .bottom-dock {
-            position: fixed; bottom: 10px; left: 12px; right: 12px;
-            max-width: 616px; margin: 0 auto;
+            position: fixed; bottom: 10px; left: 10px; right: 10px;
+            max-width: 620px; margin: 0 auto;
             display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
             z-index: 50;
         }
@@ -254,13 +186,6 @@
         .dock-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; }
     </style>
 </head>
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 7                     ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 6                     ║ -->
-<!-- ║       menedger/index.html (3/6): Розмітка бази та модалки    ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <body>
     <div class="wrap">
         <div class="top-bar">
@@ -274,7 +199,7 @@
                     <div class="pc-ava" id="ui-ava">⚽</div>
                     <div>
                         <div class="pc-nick" id="ui-nick">Гравець</div>
-                        <div class="pc-lvl-row">⭐ Рівень <b id="ui-lvl" style="color:#38bdf8;">1</b> • XP: <span id="ui-xp">0/100</span></div>
+                        <div class="pc-lvl-row">⭐ Рівень <b id="ui-lvl" style="color:#38bdf8;">1</b> • XP: <span id="ui-xp">0/50</span></div>
                     </div>
                 </div>
                 <div class="ovr-badge">
@@ -293,7 +218,6 @@
                         <div class="sb-fill" id="ui-energy-bar" style="width:100%; background:linear-gradient(90deg, #16a34a, #4ade80);"></div>
                     </div>
                 </div>
-
                 <div class="stat-bar-box">
                     <div class="sb-top">
                         <span>😎 Настрій / Мораль</span>
@@ -306,12 +230,13 @@
             </div>
         </div>
 
-        <div class="base-campus">
-            <div class="campus-header">
-                <div class="campus-title">🏟️ Тренувальна База (8 ділянок)</div>
+        <div class="viewport-wrap">
+            <div class="vp-top-bar">
+                <div class="vp-title-pill">🏟️ 3D База Академії</div>
                 <button type="button" class="ad-crystals-btn" id="btn-watch-ad">📺 +15 💎 Реклама</button>
             </div>
-            <div class="plots-grid" id="plots-grid"></div>
+            <div id="base-3d-canvas"></div>
+            <div class="vp-hint">👆 Натисни на ділянку або будівлю • Крути одним пальцем</div>
         </div>
     </div>
 
@@ -330,14 +255,26 @@
         <a href="clans.html" class="dock-btn">🛡️ Клани</a>
         <a href="match.html" class="dock-btn">⚽ Матч</a>
     </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "../libs/three.module.js"
+            }
+        }
+    </script>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 3 з 6                     ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 7                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 4 з 6                     ║ -->
-<!-- ║   menedger/index.html (4/6): Будівлі, навики, їжа та БД      ║ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ -->
+<!-- ║   menedger/index.html (3/7): Характеристики будівель і БД    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from '../libs/OrbitControls.js';
+
+        const isIOS = Boolean(window.IS_IOS);
         const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
         const FIREBASE_DB_URL = 'https://' + DB_HOST;
 
@@ -363,63 +300,59 @@
         const BUILDINGS_META = {
             canteen: {
                 id: 'canteen', icon: '🍽️', name: 'Їдальня',
-                desc: 'Годування гравця для відновлення ⚡ Енергії',
-                reqLvl: 1, baseCost: 10, baseSec: 30,
-                type: 'food'
+                desc: 'Годування гравця для відновлення ⚡ Енергії перед тренуваннями та матчами.',
+                effectFn: (lvl) => `Відкриває страви до ${lvl}-го рівня та прискорює відновлення сил на +${lvl * 5}%.`,
+                reqLvl: 1, upgReqStep: 1, baseCost: 10, baseSec: 30, type: 'food'
             },
             track: {
                 id: 'track', icon: '🏃', name: 'Біговий манеж',
-                desc: 'Відкриває прокачку Швидкості (PAC) та Витривалості (STA)',
-                reqLvl: 1, baseCost: 15, baseSec: 45,
-                type: 'skills', skills: ['pac', 'sta']
+                desc: 'Легкоатлетичний комплекс для розвитку швидкості та витривалості.',
+                effectFn: (lvl) => `Дозволяє качати ⚡ Швидкість (PAC) та 🔋 Витривалість (STA) до ${Math.min(99, 25 + lvl * 12)}.`,
+                reqLvl: 1, upgReqStep: 1, baseCost: 15, baseSec: 45, type: 'skills', skills: ['pac', 'sta']
             },
             pitch: {
                 id: 'pitch', icon: '⚽', name: 'Тренувальне поле',
-                desc: 'Відкриває прокачку Пасу (PAS) та Дриблінгу (DRI)',
-                reqLvl: 2, reqBuild: { id: 'track', lvl: 1 }, baseCost: 25, baseSec: 120,
-                type: 'skills', skills: ['pas', 'dri']
+                desc: 'Професійний газон для відпрацювання техніки контролю м’яча та передач.',
+                effectFn: (lvl) => `Дозволяє качати 🎯 Пас (PAS) та 🕺 Дриблінг (DRI) до ${Math.min(99, 25 + lvl * 12)}.`,
+                reqLvl: 2, upgReqStep: 1, reqBuild: { id: 'track', lvl: 1 }, baseCost: 25, baseSec: 120, type: 'skills', skills: ['pas', 'dri']
             },
             gym: {
                 id: 'gym', icon: '🏋️', name: 'Тренажерний зал',
-                desc: 'Відкриває прокачку Удару (SHO) та Фізики (PHY)',
-                reqLvl: 3, reqBuild: { id: 'canteen', lvl: 2 }, baseCost: 40, baseSec: 300,
-                type: 'skills', skills: ['sho', 'phy']
+                desc: 'Силовий комплекс для потужного удару та боротьби корпусом.',
+                effectFn: (lvl) => `Дозволяє качати 💥 Силу удару (SHO) та 💪 Фізику (PHY) до ${Math.min(99, 25 + lvl * 12)}.`,
+                reqLvl: 3, upgReqStep: 1, reqBuild: { id: 'canteen', lvl: 2 }, baseCost: 40, baseSec: 300, type: 'skills', skills: ['sho', 'phy']
             },
             club: {
                 id: 'club', icon: '🍸', name: 'Зона відпочинку',
-                desc: 'Відпочинок і розваги для підняття 😎 Моралі',
-                reqLvl: 3, baseCost: 35, baseSec: 240,
-                type: 'relax'
+                desc: 'Клуб і SPA-зона для зняття стресу та підняття бойового духу гравця.',
+                effectFn: (lvl) => `Відкриває розваги до ${lvl}-го рівня; висока мораль дає +${lvl * 2}% бонусу в матчах.`,
+                reqLvl: 3, upgReqStep: 1, baseCost: 35, baseSec: 240, type: 'relax'
             },
             tactics: {
                 id: 'tactics', icon: '🛡️', name: 'Тактичний центр',
-                desc: 'Відкриває прокачку Відбору (DEF) та Воротарства (GK)',
-                reqLvl: 4, reqBuild: { id: 'pitch', lvl: 2 }, baseCost: 60, baseSec: 600,
-                type: 'skills', skills: ['def', 'gk']
+                desc: 'Аналітичний штаб для відпрацювання оборони та воротарської реакції.',
+                effectFn: (lvl) => `Дозволяє качати 🛡️ Відбір (DEF) та 🧤 Воротарство (GK) до ${Math.min(99, 25 + lvl * 12)}.`,
+                reqLvl: 4, upgReqStep: 1, reqBuild: { id: 'pitch', lvl: 2 }, baseCost: 60, baseSec: 600, type: 'skills', skills: ['def', 'gk']
             },
             personal: {
                 id: 'personal', icon: '🎯', name: 'Індивід. тренування',
-                desc: 'Персональні заняття з тренером для швидкого XP і росту LVL',
-                reqLvl: 5, baseCost: 85, baseSec: 900,
-                type: 'personal'
+                desc: 'Персональний тренер для прискореного набору досвіду XP та росту рівня гравця.',
+                effectFn: (lvl) => `Персональне тренування дає +${40 * lvl} XP до рівня гравця.`,
+                reqLvl: 5, upgReqStep: 1, baseCost: 85, baseSec: 900, type: 'personal'
             },
             medcenter: {
                 id: 'medcenter', icon: '🏥', name: 'Медцентр',
-                desc: 'Зменшує втому гравця в 20-хвилинних матчах',
-                reqLvl: 6, baseCost: 120, baseSec: 1200,
-                type: 'passive'
+                desc: 'Спортивна медицина та реабілітація гравця після важких ігор.',
+                effectFn: (lvl) => `Знижує втому гравця в 20-хвилинних кланових матчах на ${lvl * 8}%.`,
+                reqLvl: 6, upgReqStep: 1, baseCost: 120, baseSec: 1200, type: 'passive'
             }
         };
 
         const SKILLS_LABELS = {
-            pac: '⚡ Швидкість (PAC)',
-            sta: '🔋 Витривалість (STA)',
-            pas: '🎯 Пас (PAS)',
-            dri: '🕺 Дриблінг (DRI)',
-            sho: '💥 Сила удару (SHO)',
-            phy: '💪 Фізика (PHY)',
-            def: '🛡️ Відбір (DEF)',
-            gk: '🧤 Воротарство (GK)'
+            pac: '⚡ Швидкість (PAC)', sta: '🔋 Витривалість (STA)',
+            pas: '🎯 Пас (PAS)', dri: '🕺 Дриблінг (DRI)',
+            sho: '💥 Сила удару (SHO)', phy: '💪 Фізика (PHY)',
+            def: '🛡️ Відбір (DEF)', gk: '🧤 Воротарство (GK)'
         };
 
         const FOOD_MENU = [
@@ -434,11 +367,11 @@
             { id: 'r3', name: '🥂 VIP-вечірка в клубі', morale: 85, costCrystals: 7, minLvl: 3 }
         ];
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 6                     ║ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║ */
-/* ║   menedger/index.html (5/7): 2D-селище, доріжки та ділянки   ║ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 7                     ║ */
+/* ║   menedger/index.html (4/7): 3D-сцена бази, поле і доріжки   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function resolveMyId() {
             const tgObj = window.Telegram && window.Telegram.WebApp;
@@ -508,118 +441,216 @@
             return false;
         }
 
-        function renderHUD() {
-            const nick = localStorage.getItem('player_nick') || localStorage.getItem('tg_player_name') || 'Гравець';
-            const ava = localStorage.getItem('player_avatar') || localStorage.getItem('tg_photo_url') || '⚽';
-            document.getElementById('ui-nick').textContent = nick;
-            const avaEl = document.getElementById('ui-ava');
-            if (ava.startsWith('http') || ava.startsWith('data:image')) {
-                avaEl.innerHTML = `<img src="${ava}" alt="ava" onerror="this.parentElement.textContent='⚽'">`;
-            } else {
-                avaEl.textContent = ava;
-            }
+        // Ініціалізація 3D-сцени тренувальної бази
+        const vpEl = document.getElementById('base-3d-canvas');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x07192c);
+        scene.fog = new THREE.FogExp2(0x07192c, 0.018);
 
-            const lvl = getPlayerLevel(mgrState.xp);
-            const nextXp = getNextLevelXp(lvl);
-            document.getElementById('ui-crystals').textContent = String(mgrState.crystals);
-            document.getElementById('ui-lvl').textContent = String(lvl);
-            document.getElementById('ui-xp').textContent = `${mgrState.xp}/${nextXp}`;
-            document.getElementById('ui-ovr').textContent = String(calcOVR(mgrState.skills));
+        const camera = new THREE.PerspectiveCamera(42, vpEl.clientWidth / vpEl.clientHeight, 0.1, 120);
+        camera.position.set(0, 18, 20);
 
-            const en = Math.min(100, Math.max(0, Number(mgrState.energy) || 0));
-            const mo = Math.min(100, Math.max(0, Number(mgrState.morale) || 0));
-            document.getElementById('ui-energy-txt').textContent = `${en}%`;
-            document.getElementById('ui-energy-bar').style.width = `${en}%`;
-            document.getElementById('ui-morale-txt').textContent = `${mo}%`;
-            document.getElementById('ui-morale-bar').style.width = `${mo}%`;
-        }
+        const renderer = new THREE.WebGLRenderer({ antialias: !isIOS, powerPreference: isIOS ? 'default' : 'high-performance' });
+        renderer.setSize(vpEl.clientWidth, vpEl.clientHeight);
+        renderer.setPixelRatio(isIOS ? 1 : Math.min(window.devicePixelRatio, 2));
+        vpEl.appendChild(renderer.domElement);
 
-        const VILLAGE_COORDS = [
-            { x: 20, y: 15 }, { x: 80, y: 15 },
-            { x: 18, y: 42 }, { x: 82, y: 42 },
-            { x: 18, y: 69 }, { x: 82, y: 69 },
-            { x: 24, y: 90 }, { x: 76, y: 90 }
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.enablePan = false;
+        controls.minDistance = 12;
+        controls.maxDistance = 30;
+        controls.maxPolarAngle = Math.PI / 2.3;
+        controls.target.set(0, 0, 0);
+        controls.update();
+
+        scene.add(new THREE.AmbientLight(0xffffff, 1.35));
+        const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+        sun.position.set(12, 24, 14);
+        scene.add(sun);
+
+        // Острів-основа тренувального містечка
+        const earthBase = new THREE.Mesh(
+            new THREE.BoxGeometry(26, 1.2, 26),
+            new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.9 })
+        );
+        earthBase.position.y = -0.65;
+        scene.add(earthBase);
+
+        const grassLawn = new THREE.Mesh(
+            new THREE.BoxGeometry(25.2, 0.2, 25.2),
+            new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.85 })
+        );
+        grassLawn.position.y = -0.05;
+        scene.add(grassLawn);
+
+        // Центральний міні-стадіон та доріжки
+        const centerCircle = new THREE.Mesh(
+            new THREE.RingGeometry(2.1, 2.35, 32),
+            new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+        );
+        centerCircle.rotation.x = -Math.PI / 2;
+        centerCircle.position.y = 0.06;
+        scene.add(centerCircle);
+
+        const roadMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 });
+        const mainRoadZ = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 22), roadMat);
+        mainRoadZ.position.y = 0.04;
+        scene.add(mainRoadZ);
+
+        [-7.5, -2.5, 2.5, 7.5].forEach(zPos => {
+            const crossRoad = new THREE.Mesh(new THREE.BoxGeometry(15, 0.08, 1.0), roadMat);
+            crossRoad.position.set(0, 0.04, zPos);
+            scene.add(crossRoad);
+        });
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 7                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║ */
+/* ║   menedger/index.html (5/7): 2D-селище, доріжки та ділянки   ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
+        const leavesMat = new THREE.MeshStandardMaterial({ color: 0x15803d });
+        [[-11, -11], [11, -11], [-11, 11], [11, 11], [-11, 0], [11, 0], [0, -11]].forEach(([tx, tz]) => {
+            const tree = new THREE.Group();
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.1, 7), trunkMat);
+            trunk.position.y = 0.55;
+            const crown = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.2, 8), leavesMat);
+            crown.position.y = 1.9;
+            tree.add(trunk, crown);
+            tree.position.set(tx, 0, tz);
+            scene.add(tree);
+        });
+
+        const PLOT_3D_COORDS = [
+            { x: -7.5, z: -7.5 }, { x: 7.5, z: -7.5 },
+            { x: -7.5, z: -2.5 }, { x: 7.5, z: -2.5 },
+            { x: -7.5, z: 2.5 },  { x: 7.5, z: 2.5 },
+            { x: -7.5, z: 7.5 },  { x: 7.5, z: 7.5 }
         ];
 
-        const ROOF_COLORS = {
-            canteen: 'linear-gradient(135deg, #f97316, #ea580c)',
-            track: 'linear-gradient(135deg, #06b6d4, #0284c7)',
-            pitch: 'linear-gradient(135deg, #22c55e, #15803d)',
-            gym: 'linear-gradient(135deg, #ef4444, #b91c1c)',
-            club: 'linear-gradient(135deg, #a855f7, #7e22ce)',
-            tactics: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
-            personal: 'linear-gradient(135deg, #eab308, #ca8a04)',
-            medcenter: 'linear-gradient(135deg, #10b981, #047857)'
-        };
+        function makeLabelSprite(text, bgColor = '#0f172a', borderColor = '#38bdf8') {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 84;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = bgColor;
+            ctx.beginPath(); ctx.roundRect(8, 8, 240, 68, 18); ctx.fill();
+            ctx.strokeStyle = borderColor; ctx.lineWidth = 5; ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 26px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(text, 128, 43);
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+            spr.scale.set(3.4, 1.12, 1);
+            return spr;
+        }
 
-        function renderPlots() {
-            const container = document.getElementById('plots-grid');
-            container.className = 'village-map';
-            container.innerHTML = `
-                <svg class="village-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <!-- Бордюри та кам'яні доріжки футбольного селища -->
-                    <g stroke="#78350f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                        <path d="M 50 98 L 50 15" />
-                        <path d="M 20 15 L 80 15" />
-                        <path d="M 18 42 L 82 42" />
-                        <path d="M 18 69 L 82 69" />
-                        <path d="M 24 90 L 76 90" />
-                    </g>
-                    <g stroke="#fde68a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                        <path d="M 50 98 L 50 15" />
-                        <path d="M 20 15 L 80 15" />
-                        <path d="M 18 42 L 82 42" />
-                        <path d="M 18 69 L 82 69" />
-                        <path d="M 24 90 L 76 90" />
-                    </g>
-                    <!-- Центральна площа-стадіон -->
-                    <circle cx="50" cy="54" r="11" fill="#15803d" stroke="#ffffff" stroke-width="0.9" />
-                    <circle cx="50" cy="54" r="3.2" fill="none" stroke="#ffffff" stroke-width="0.7" />
-                    <line x1="39" y1="54" x2="61" y2="54" stroke="#ffffff" stroke-width="0.7" />
-                </svg>
-                <div style="position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); font-size:1.35rem; pointer-events:none; z-index:2; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6));">⚽</div>
-                <div style="position:absolute; left:50%; top:14%; transform:translate(-50%,-50%); font-size:1.1rem; pointer-events:none; z-index:2;">🌲🌳</div>
-                <div style="position:absolute; left:50%; top:78%; transform:translate(-50%,-50%); font-size:1.05rem; pointer-events:none; z-index:2;">🚩🏟️🚩</div>
-            `;
+        function create3DBuildingMesh(buildId, lvl, isConstructing) {
+            const g = new THREE.Group();
+            const scaleBoost = 1 + Math.min(0.35, (lvl - 1) * 0.06);
 
+            const foundation = new THREE.Mesh(
+                new THREE.BoxGeometry(3.8, 0.22, 3.8),
+                new THREE.MeshStandardMaterial({ color: isConstructing ? 0xeab308 : 0x334155 })
+            );
+            foundation.position.y = 0.11;
+            g.add(foundation);
+
+            const colors = {
+                canteen: [0xf97316, 0xffedd5], track: [0x0284c7, 0xe0f2fe],
+                pitch: [0x15803d, 0xffffff], gym: [0xdc2626, 0x1e293b],
+                club: [0x9333ea, 0xf3e8ff], tactics: [0x1d4ed8, 0xdbeafe],
+                personal: [0xd97706, 0xfef3c7], medcenter: [0xf8fafc, 0xef4444]
+            };
+            const [mainCol, roofCol] = colors[buildId] || [0x3b82f6, 0xffffff];
+
+            if (buildId === 'pitch') {
+                const miniField = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.4, 0.14, 2.5),
+                    new THREE.MeshStandardMaterial({ color: 0x22c55e })
+                );
+                miniField.position.y = 0.25;
+                g.add(miniField);
+                [-1.55, 1.55].forEach(gx => {
+                    const goal = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.55, 1.1), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true }));
+                    goal.position.set(gx, 0.55, 0);
+                    g.add(goal);
+                });
+            } else {
+                const bodyH = (1.3 + lvl * 0.14) * scaleBoost;
+                const body = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.6 * scaleBoost, bodyH, 2.3 * scaleBoost),
+                    new THREE.MeshStandardMaterial({ color: mainCol, roughness: 0.55 })
+                );
+                body.position.y = 0.2 + bodyH / 2;
+                g.add(body);
+
+                const roof = new THREE.Mesh(
+                    new THREE.ConeGeometry(2.05 * scaleBoost, 0.95, 4),
+                    new THREE.MeshStandardMaterial({ color: roofCol, roughness: 0.45 })
+                );
+                roof.rotation.y = Math.PI / 4;
+                roof.position.y = 0.2 + bodyH + 0.45;
+                g.add(roof);
+            }
+
+            const meta = BUILDINGS_META[buildId];
+            const tag = isConstructing ? `⏳ ${meta.name}` : `${meta.icon} Ур.${lvl}`;
+            const spr = makeLabelSprite(tag, isConstructing ? '#713f12' : '#0f172a', isConstructing ? '#facc15' : '#38bdf8');
+            spr.position.y = 3.1;
+            g.add(spr);
+            return g;
+        }
+
+        const plotsGroup = new THREE.Group();
+        scene.add(plotsGroup);
+        let interactiveMeshes = [];
+
+        function render3DPlots() {
+            plotsGroup.clear();
+            interactiveMeshes = [];
             const t = mgrState.activeTimer;
 
             for (let i = 0; i < 8; i++) {
-                const pos = VILLAGE_COORDS[i];
+                const coord = PLOT_3D_COORDS[i];
                 const slot = mgrState.plots[i];
                 const isBuildingThis = t && t.plotIdx === i;
-                const card = document.createElement('div');
-                card.className = 'plot-card' + (slot ? ' built' : '') + (isBuildingThis ? ' building-now' : '');
-                card.style.left = `${pos.x}%`;
-                card.style.top = `${pos.y}%`;
 
+                let obj;
                 if (isBuildingThis) {
-                    const meta = BUILDINGS_META[t.buildId];
-                    const leftSec = Math.max(0, (Number(t.finishAt) - Date.now()) / 1000);
-                    card.innerHTML = `
-                        <span class="plot-lvl-badge" style="background:#eab308; color:#000;">⏳</span>
-                        <div class="plot-roof" style="background:${ROOF_COLORS[t.buildId] || '#334155'};">${meta.icon}</div>
-                        <div class="plot-name">${meta.name}</div>
-                        <div class="plot-sub" style="color:#facc15;">${formatDuration(leftSec)}</div>
-                    `;
+                    obj = create3DBuildingMesh(t.buildId, t.targetLvl, true);
                 } else if (slot) {
-                    const meta = BUILDINGS_META[slot.id];
-                    card.innerHTML = `
-                        <span class="plot-lvl-badge">Ур.${slot.lvl}</span>
-                        <div class="plot-roof" style="background:${ROOF_COLORS[slot.id] || '#0284c7'};">${meta.icon}</div>
-                        <div class="plot-name">${meta.name}</div>
-                        <div class="plot-sub">Відкрити</div>
-                    `;
+                    obj = create3DBuildingMesh(slot.id, slot.lvl, false);
                 } else {
-                    card.innerHTML = `
-                        <div class="plot-plus">+</div>
-                        <div class="plot-name">Ділянка #${i + 1}</div>
-                        <div class="plot-sub">Збудувати</div>
-                    `;
+                    obj = new THREE.Group();
+                    const pad = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.4, 0.18, 3.4),
+                        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 })
+                    );
+                    pad.position.y = 0.09;
+                    const border = new THREE.Mesh(
+                        new THREE.RingGeometry(1.1, 1.35, 24),
+                        new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+                    );
+                    border.rotation.x = -Math.PI / 2;
+                    border.position.y = 0.2;
+                    const spr = makeLabelSprite(`+ Ділянка #${i + 1}`, '#0f172a', '#facc15');
+                    spr.position.y = 1.35;
+                    obj.add(pad, border, spr);
                 }
 
-                card.onclick = () => openPlotModal(i);
-                container.appendChild(card);
+                obj.position.set(coord.x, 0, coord.z);
+                obj.traverse(ch => {
+                    if (ch.isMesh) {
+                        ch.userData.plotIdx = i;
+                        interactiveMeshes.push(ch);
+                    }
+                });
+                plotsGroup.add(obj);
             }
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
