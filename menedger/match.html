@@ -170,10 +170,10 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    КІНЕЦЬ ЧАСТИНИ 2.2 з 7                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ -->
-<!-- ║   menedger/match.html (3/7): Тайм 5 хв та сила ліній команд  ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ */
+/* ║   menedger/match.html (3/7): Тайм 5 хв та сила ліній команд  ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
     <script type="module">
         const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
         const FIREBASE_DB_URL = 'https://' + DB_HOST;
@@ -210,14 +210,15 @@
         }
 
         const myId = resolveMyId();
-        const HALF_MS = 5 * 60 * 1000;    // 5 хв тайм
-        const BREAK_MS = 1 * 60 * 1000;   // 1 хв перерва
+        const HALF_MS = 5 * 60 * 1000;    // Рівно 5 хв тайм
+        const BREAK_MS = 1 * 60 * 1000;   // Рівно 1 хв перерва
         const TOTAL_MS = HALF_MS * 2 + BREAK_MS;
 
         let allPlayers = {};
         let allClans = {};
         let currentMatch = null;
         let myClan = null;
+        let isTickSyncing = false;
 
         function cleanNick(pid) {
             const raw = allPlayers[pid]?.name || 'Гравець';
@@ -231,6 +232,7 @@
 
             const redCards = (sideObj && sideObj.redCards) || {};
             const injured = (sideObj && sideObj.injured) || {};
+            const redCount = Object.keys(redCards).length;
             const activeIds = rawIds.filter(pid => !redCards[pid]);
 
             let att = 40, mid = 40, def = 40, gk = 40;
@@ -257,11 +259,15 @@
                     if (idx === 0) sumGk = (Number(sk.gk) || 40) * mult;
                 });
 
-                const manPowerRatio = activeIds.length / Math.max(1, rawIds.length);
+                const effectiveCount = Math.max(1, 7 - redCount);
+                const manPowerRatio = Math.pow(effectiveCount / 7, 1.35);
                 att = (sumAtt / activeIds.length) * manPowerRatio;
                 mid = (sumMid / activeIds.length) * manPowerRatio;
                 def = (sumDef / activeIds.length) * manPowerRatio;
                 gk = sumGk || def;
+            } else if (redCount > 0) {
+                const manPowerRatio = Math.pow(Math.max(1, 7 - redCount) / 7, 1.35);
+                att *= manPowerRatio; mid *= manPowerRatio; def *= manPowerRatio;
             }
 
             const form = (sideObj && sideObj.formation) || '2-3-1';
@@ -269,7 +275,7 @@
             else if (form === '2-2-2') { att *= 1.14; def *= 0.90; }
             else if (form === '3-1-2') { def *= 1.08; mid *= 0.95; }
 
-            return { att, mid, def, gk, activeIds };
+            return { att, mid, def, gk, activeIds, redCount };
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ */
@@ -410,7 +416,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 5.1 з 7                    ║ */
-/* ║   menedger/match.html (5.1): Зв'язки гравців і фази матчу   ║ */
+/* ║   menedger/match.html (5.1): Зони поля 1-5 та ініціатива     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const BOT_NAMES_POOL = ['Марко', 'Лукас', 'Дієго', 'Алекс', 'Карлос', 'Роберто', 'Тімо'];
 
@@ -424,16 +430,20 @@
             const p1Id = ids[Math.floor(Math.random() * ids.length)];
             const others = ids.filter(id => id !== p1Id);
             const p2Id = others.length ? others[Math.floor(Math.random() * others.length)] : p1Id;
-            return {
-                p1Id,
-                p1Name: cleanNick(p1Id),
-                p2Id,
-                p2Name: cleanNick(p2Id)
-            };
+            return { p1Id, p1Name: cleanNick(p1Id), p2Id, p2Name: cleanNick(p2Id) };
+        }
+
+        // 5 зон поля: 1 (штрафна господарів), 2 (оборона госп.), 3 (центр), 4 (оборона гостей), 5 (штрафна гостей)
+        function getZoneFromX(x) {
+            if (x <= 18) return 1;
+            if (x <= 38) return 2;
+            if (x <= 62) return 3;
+            if (x <= 82) return 4;
+            return 5;
         }
 
         async function processMatchSimulationTick(m) {
-            if (!m || m.status === 'finished') return m;
+            if (!m || m.status === 'finished' || isTickSyncing) return m;
             const now = Date.now();
             const startAt = Number(m.startAt) || now;
             const elapsed = now - startAt;
@@ -443,14 +453,17 @@
 
             if (elapsed >= HALF_MS && elapsed < HALF_MS + BREAK_MS) {
                 if (m.phase !== 'break') {
-                    m.phase = 'break';
-                    m.fromX = 50; m.fromY = 50; m.ballX = 50; m.ballY = 50;
-                    m.ballHolderName = '';
-                    m.bannerText = '⏸️ ПЕРЕРВА (1 хв) — час змінити тактику та зробити заміни!';
-                    m.events = (m.events || []).concat({ min: 45, text: '⏸️ Перерва! Тренери можуть змінити схему та провести заміни.', type: 'sub' });
-                    await fbRequest('PATCH', `/clan_matches/${m.id}.json`, {
-                        phase: 'break', fromX: 50, fromY: 50, ballX: 50, ballY: 50, ballHolderName: '', bannerText: m.bannerText, events: m.events
-                    });
+                    isTickSyncing = true;
+                    try {
+                        m.phase = 'break';
+                        m.fromX = 50; m.fromY = 50; m.ballX = 50; m.ballY = 50;
+                        m.ballHolderName = '';
+                        m.bannerText = '⏸️ ПЕРЕРВА (1 хв) — час змінити тактику та зробити заміни!';
+                        m.events = (m.events || []).concat({ min: 45, text: '⏸️ Перерва! Тренери можуть змінити схему та провести заміни.', type: 'sub' });
+                        await fbRequest('PATCH', `/clan_matches/${m.id}.json`, {
+                            phase: 'break', fromX: 50, fromY: 50, ballX: 50, ballY: 50, ballHolderName: '', bannerText: m.bannerText, events: m.events
+                        });
+                    } finally { isTickSyncing = false; }
                 }
                 return m;
             }
@@ -459,169 +472,236 @@
             const tickIdx = Math.floor(activePlayMs / 5000);
             if (tickIdx <= (Number(m.lastTickIdx) ?? -1)) return m;
 
-            const gameMin = Math.min(90, Math.max(1, Math.round((activePlayMs / (HALF_MS * 2)) * 90)));
-            const homeClanObj = allClans[m.homeClanId] || myClan;
-            const awayClanObj = m.isBotMatch ? null : allClans[m.awayClanId];
+            isTickSyncing = true;
+            try {
+                const gameMin = Math.min(90, Math.max(1, Math.round((activePlayMs / (HALF_MS * 2)) * 90)));
+                const homeClanObj = allClans[m.homeClanId] || myClan;
+                const awayClanObj = m.isBotMatch ? null : allClans[m.awayClanId];
 
-            const homeRat = calcTeamRatings(m.home, homeClanObj, gameMin);
-            const awayRat = m.isBotMatch
-                ? { att: m.botOvr, mid: m.botOvr, def: m.botOvr, gk: m.botOvr, activeIds: [] }
-                : calcTeamRatings(m.away, awayClanObj, gameMin);
+                const homeRat = calcTeamRatings(m.home, homeClanObj, gameMin);
+                const awayRedCount = Object.keys(m.away?.redCards || {}).length;
+                const awayManRatio = Math.pow(Math.max(1, 7 - awayRedCount) / 7, 1.35);
+                const awayRat = m.isBotMatch
+                    ? { att: m.botOvr * awayManRatio, mid: m.botOvr * awayManRatio, def: m.botOvr * awayManRatio, gk: m.botOvr, activeIds: [], redCount: awayRedCount }
+                    : calcTeamRatings(m.away, awayClanObj, gameMin);
 
-            const homePower = homeRat.att + homeRat.mid * 0.8 + homeRat.def * 0.6;
-            const awayPower = awayRat.att + awayRat.mid * 0.8 + awayRat.def * 0.6;
-            const isHomeAttack = Math.random() < (homePower / (homePower + awayPower || 1));
+                // Команда у більшості отримує суттєву перевагу в ініціативі й володінні м'ячем
+                const homeAdvantageBoost = Math.pow(1.38, Math.max(0, awayRat.redCount - homeRat.redCount));
+                const awayAdvantageBoost = Math.pow(1.38, Math.max(0, homeRat.redCount - awayRat.redCount));
 
-            const attIds = isHomeAttack ? homeRat.activeIds : awayRat.activeIds;
-            const defIds = isHomeAttack ? awayRat.activeIds : homeRat.activeIds;
+                const homePower = (homeRat.att + homeRat.mid * 0.9 + homeRat.def * 0.6) * homeAdvantageBoost;
+                const awayPower = (awayRat.att + awayRat.mid * 0.9 + awayRat.def * 0.6) * awayAdvantageBoost;
+                const homeWinBallProb = homePower / (homePower + awayPower || 1);
 
-            const { p1Id, p1Name, p2Id, p2Name } = pickTwoActors(attIds, isHomeAttack);
-            const defActorId = defIds[Math.floor(Math.random() * defIds.length)];
-            const defName = defActorId ? cleanNick(defActorId) : (isHomeAttack ? 'Захисник гостей' : 'Захисник господарів');
+                const prevX = Number(m.ballX) || 50;
+                const prevY = Number(m.ballY) || 50;
+                const curZone = getZoneFromX(prevX);
+                const wasHomePossession = !m.ballHolderIsAway;
+
+                // Послідовний розвиток атаки без телепортацій зі штрафної у штрафну
+                let isHomeAttack = wasHomePossession;
+                let nextZone = curZone;
+                let isTurnover = false;
+
+                if (wasHomePossession) {
+                    if (curZone === 5) {
+                        // Після моменту у штрафній гостей м'яч або залишається на добиванні/кутовому, або перехоплюється в обороні гостей (зона 4)
+                        if (Math.random() < homeWinBallProb * 0.45) { isHomeAttack = true; nextZone = 5; }
+                        else { isHomeAttack = false; nextZone = 4; isTurnover = true; }
+                    } else {
+                        if (Math.random() < homeWinBallProb * 1.15) { isHomeAttack = true; nextZone = Math.min(5, curZone + 1); }
+                        else { isHomeAttack = false; nextZone = curZone; isTurnover = true; }
+                    }
+                } else {
+                    if (curZone === 1) {
+                        if (Math.random() < (1 - homeWinBallProb) * 0.45) { isHomeAttack = false; nextZone = 1; }
+                        else { isHomeAttack = true; nextZone = 2; isTurnover = true; }
+                    } else {
+                        if (Math.random() < (1 - homeWinBallProb) * 1.15) { isHomeAttack = false; nextZone = Math.max(1, curZone - 1); }
+                        else { isHomeAttack = true; nextZone = curZone; isTurnover = true; }
+                    }
+                }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 5.1 з 7                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 5.2 з 7                    ║ */
-/* ║   menedger/match.html (5.2): Голи, кутові, картки та паси    ║ */
+/* ║   menedger/match.html (5.2): Події в зонах, вилучення, паси  ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-            const prevX = Number(m.ballX) || 50;
-            const prevY = Number(m.ballY) || 50;
-            let bx = 50, by = 50, moveType = 'pass';
-            let evText = '', evType = 'info', banner = '';
-            let holderName = p2Name;
+                const attIds = isHomeAttack ? homeRat.activeIds : awayRat.activeIds;
+                const defIds = isHomeAttack ? awayRat.activeIds : homeRat.activeIds;
+                const { p1Id, p1Name, p2Id, p2Name } = pickTwoActors(attIds, isHomeAttack);
+                const defActorId = defIds[Math.floor(Math.random() * defIds.length)];
+                const defName = defActorId ? cleanNick(defActorId) : (isHomeAttack ? 'Захисник гостей' : 'Захисник господарів');
 
-            const impactMap = { ...(m.impact || {}) };
-            if (p1Id) impactMap[p1Id] = (Number(impactMap[p1Id]) || 0) + 1;
-            if (p2Id && p2Id !== p1Id) impactMap[p2Id] = (Number(impactMap[p2Id]) || 0) + 1;
+                let bx = 50, by = 22 + Math.random() * 56, moveType = 'pass';
+                let evText = '', evType = 'info', banner = '';
+                let holderName = p2Name;
 
-            const sideHome = { ...(m.home || {}) };
-            const sideAway = { ...(m.away || {}) };
-            const defSideObj = isHomeAttack ? sideAway : sideHome;
-            const attSideObj = isHomeAttack ? sideHome : sideAway;
+                const impactMap = { ...(m.impact || {}) };
+                if (p1Id) impactMap[p1Id] = (Number(impactMap[p1Id]) || 0) + 1;
+                if (p2Id && p2Id !== p1Id) impactMap[p2Id] = (Number(impactMap[p2Id]) || 0) + 1;
 
-            const roll = Math.random();
-            if (roll < 0.12) {
-                bx = isHomeAttack ? 91 : 9;
-                by = 42 + Math.random() * 16;
-                moveType = 'shot';
-                const attVal = isHomeAttack ? homeRat.att : awayRat.att;
-                const defVal = isHomeAttack ? (awayRat.def * 0.4 + awayRat.gk * 0.6) : (homeRat.def * 0.4 + homeRat.gk * 0.6);
-                const goalProb = Math.min(0.62, Math.max(0.20, (attVal / (attVal + defVal)) * 0.85));
+                const sideHome = { ...(m.home || {}) };
+                const sideAway = { ...(m.away || {}) };
+                const defSideObj = isHomeAttack ? sideAway : sideHome;
+                const attSideObj = isHomeAttack ? sideHome : sideAway;
+                const inDangerZone = (isHomeAttack && nextZone === 5) || (!isHomeAttack && nextZone === 1);
 
-                if (Math.random() < goalProb) {
-                    if (isHomeAttack) { m.homeScore = (Number(m.homeScore) || 0) + 1; bx = 97; }
-                    else { m.awayScore = (Number(m.awayScore) || 0) + 1; bx = 3; }
-                    by = 50;
-                    evType = 'goal';
-                    evText = p1Name !== p2Name
-                        ? `⚽ ГОООООЛ! ${p1Name} вивів ${p2Name} віч-на-віч, і той влучно пробив у кут! (${m.homeScore}:${m.awayScore})`
-                        : `⚽ ГОООООЛ! ${p2Name} на дриблінгу увірвався в штрафний і забив! (${m.homeScore}:${m.awayScore})`;
-                    banner = `⚽ ГОООООЛ! ${p2Name} (${m.homeScore}:${m.awayScore})`;
-                    if (p2Id) impactMap[p2Id] = (Number(impactMap[p2Id]) || 0) + 15;
-                    if (p1Id && p1Id !== p2Id) impactMap[p1Id] = (Number(impactMap[p1Id]) || 0) + 8;
+                if (inDangerZone) {
+                    // Завершення атаки у штрафній суперника (удар, віч-на-віч або кутовий)
+                    const dRoll = Math.random();
+                    if (dRoll < 0.72) {
+                        bx = isHomeAttack ? 91 : 9;
+                        by = 38 + Math.random() * 24;
+                        moveType = 'shot';
+                        const attVal = isHomeAttack ? homeRat.att : awayRat.att;
+                        const defVal = isHomeAttack ? (awayRat.def * 0.4 + awayRat.gk * 0.6) : (homeRat.def * 0.4 + homeRat.gk * 0.6);
+                        const goalProb = Math.min(0.60, Math.max(0.18, (attVal / (attVal + defVal)) * 0.78));
+
+                        if (Math.random() < goalProb) {
+                            if (isHomeAttack) { m.homeScore = (Number(m.homeScore) || 0) + 1; bx = 97; }
+                            else { m.awayScore = (Number(m.awayScore) || 0) + 1; bx = 3; }
+                            by = 50;
+                            evType = 'goal';
+                            evText = p1Name !== p2Name
+                                ? `⚽ ГОООООЛ! ${p1Name} вивів ${p2Name} віч-на-віч, і той холоднокровно пробив повз воротаря! (${m.homeScore}:${m.awayScore})`
+                                : `⚽ ГОООООЛ! ${p2Name} увірвався в штрафний і влучно пробив у кут! (${m.homeScore}:${m.awayScore})`;
+                            banner = `⚽ ГОООООЛ! ${p2Name} (${m.homeScore}:${m.awayScore})`;
+                            if (p2Id) impactMap[p2Id] = (Number(impactMap[p2Id]) || 0) + 15;
+                            if (p1Id && p1Id !== p2Id) impactMap[p1Id] = (Number(impactMap[p1Id]) || 0) + 8;
+                        } else {
+                            const missTypes = [
+                                `😱 Вихід віч-на-віч! ${p1Name} віддав на ${p2Name}, але м'яч просвистів поруч зі стійкою — мимо!`,
+                                `🧱 СТІЙКА! ${p2Name} замикав простріл від ${p1Name}, але каркас врятував ворота!`,
+                                `🧤 СУПЕРСЕЙВ! ${p2Name} пробивав у дев'ятку після пасу ${p1Name}, та голкіпер парирував!`
+                            ];
+                            evType = 'danger';
+                            evText = missTypes[Math.floor(Math.random() * missTypes.length)];
+                            banner = `🔥 Удар по воротах (${p2Name})!`;
+                        }
+                    } else {
+                        bx = isHomeAttack ? 94 : 6;
+                        by = Math.random() < 0.5 ? 10 : 90;
+                        moveType = 'cross';
+                        evType = 'danger';
+                        evText = `🚩 Кутовий! ${p1Name} навішує у воротарський на ${p2Name} — захисники виносять м'яч зі штрафної.`;
+                        banner = `🚩 Кутовий (${p1Name} ➔ ${p2Name})`;
+                    }
                 } else {
-                    const missTypes = [
-                        `😱 Вихід віч-на-віч! ${p1Name} віддав на ${p2Name}, але удар пройшов поруч зі стійкою — мимо!`,
-                        `🧱 СТІЙКА! ${p2Name} замикав простріл від ${p1Name}, але м'яч влучив у каркас воріт!`,
-                        `🧤 СУПЕРСЕЙВ! ${p2Name} потужно пробив після пасу ${p1Name}, та воротар врятував!`
-                    ];
-                    evType = 'danger';
-                    evText = missTypes[Math.floor(Math.random() * missTypes.length)];
-                    banner = `🔥 Удар по воротах (${p2Name})!`;
-                }
-            } else if (roll < 0.25) {
-                const isTopFlank = Math.random() < 0.5;
-                bx = isHomeAttack ? 93 : 7;
-                by = isTopFlank ? 10 : 90;
-                moveType = 'cross';
-                evType = 'danger';
-                evText = `🚩 Кутовий! ${p1Name} подає на ближню стійку на ${p2Name}, але захисники вибивають м'яч.`;
-                banner = `🚩 Кутовий (${p1Name} ➔ ${p2Name})`;
-            } else if (roll < 0.32 && defActorId) {
-                bx = isHomeAttack ? 62 : 38;
-                by = 25 + Math.random() * 50;
-                moveType = 'foul';
-                holderName = defName;
-                const fRoll = Math.random();
-                defSideObj.yellowCards = { ...(defSideObj.yellowCards || {}) };
-                defSideObj.redCards = { ...(defSideObj.redCards || {}) };
-                attSideObj.injured = { ...(attSideObj.injured || {}) };
+                    // Визначення координати X по зоні (1..5)
+                    const zoneXMap = { 1: 12, 2: 28, 3: 50, 4: 72, 5: 88 };
+                    bx = zoneXMap[nextZone] + (Math.random() * 8 - 4);
 
-                if (fRoll < 0.22 && p2Id && !attSideObj.injured[p2Id]) {
-                    attSideObj.injured[p2Id] = true;
-                    evType = 'card-r';
-                    evText = `🚑 ТРАВМА! ${p2Name} отримав пошкодження після жорсткого підкату — потрібна заміна!`;
-                    banner = `🚑 Травма: ${p2Name}`;
-                } else if (defSideObj.yellowCards[defActorId] || fRoll < 0.18) {
-                    defSideObj.redCards[defActorId] = true;
-                    evType = 'card-r';
-                    evText = `🟥 ЧЕРВОНА КАРТКА! ${defName} збиває ${p2Name} при виході віч-на-віч — вилучення!`;
-                    banner = `🟥 Вилучення: ${defName}`;
-                } else {
-                    defSideObj.yellowCards[defActorId] = true;
-                    evType = 'card-y';
-                    evText = `🟨 Жовта картка! ${defName} зриває швидку атаку, яку розганяв ${p2Name}.`;
-                    banner = `🟨 Жовта картка: ${defName}`;
+                    if (Math.random() < 0.11 && defActorId && !isTurnover) {
+                        moveType = 'foul';
+                        holderName = defName;
+                        const fRoll = Math.random();
+                        defSideObj.yellowCards = { ...(defSideObj.yellowCards || {}) };
+                        defSideObj.redCards = { ...(defSideObj.redCards || {}) };
+                        attSideObj.injured = { ...(attSideObj.injured || {}) };
+
+                        if (fRoll < 0.22 && p2Id && !attSideObj.injured[p2Id]) {
+                            attSideObj.injured[p2Id] = true;
+                            evType = 'card-r';
+                            evText = `🚑 ТРАВМА! ${p2Name} отримав ушкодження у жорсткому стику — потрібна заміна!`;
+                            banner = `🚑 Травма: ${p2Name}`;
+                        } else if (defSideObj.yellowCards[defActorId] || fRoll < 0.16) {
+                            defSideObj.redCards[defActorId] = true;
+                            evType = 'card-r';
+                            evText = `🟥 ЧЕРВОНА КАРТКА! ${defName} збиває ${p2Name} у небезпечній фазі — вилучення!`;
+                            banner = `🟥 Вилучення: ${defName}`;
+                        } else {
+                            defSideObj.yellowCards[defActorId] = true;
+                            evType = 'card-y';
+                            evText = `🟨 Жовта картка! ${defName} зриває швидку атаку, яку розганяв ${p2Name}.`;
+                            banner = `🟨 Жовта картка: ${defName}`;
+                        }
+                    } else if (isTurnover) {
+                        moveType = 'run';
+                        evText = nextZone === 3
+                            ? `🛡️ Перехоплення в центрі поля! ${p1Name} відбирає м'яч і віддає точний пас на ${p2Name}.`
+                            : `🛡️ Захист вибиває м'яч зі своєї зони! ${p1Name} запускає контратаку передачею на ${p2Name}.`;
+                        banner = `🛡️ Перехоплення: ${p1Name} ➔ ${p2Name}`;
+                    } else {
+                        moveType = nextZone === 4 || nextZone === 2 ? 'run' : 'pass';
+                        const isFlank = by < 32 || by > 68;
+                        evText = isFlank
+                            ? `🏃 Атака флангом! ${p1Name} прорвався бровкою і віддав пас на ${p2Name} ближче до штрафної.`
+                            : `🎯 Розіграш через центр: ${p1Name} розрізною передачею знайшов ${p2Name}.`;
+                        banner = `⚡ ${p1Name} ➔ ${p2Name}`;
+                    }
                 }
-            } else if (roll < 0.68) {
-                const flankY = Math.random() < 0.5 ? (14 + Math.random() * 18) : (68 + Math.random() * 18);
-                bx = isHomeAttack ? (66 + Math.random() * 20) : (14 + Math.random() * 20);
-                by = flankY;
-                moveType = 'run';
-                const modes = [
-                    `⚡ Перехоплення в центрі! ${p1Name} віддав точний пас на ${p2Name} — швидка атака по флангу!`,
-                    `🏃 Стрімкий прорив! ${p1Name} обігрався в стінку з ${p2Name} біля штрафного майданчика.`,
-                    `🎯 Розрізний пас! ${p1Name} знайшов передачею ${p2Name} у вільній зоні!`
-                ];
-                evText = modes[Math.floor(Math.random() * modes.length)];
-                banner = `⚡ ${p1Name} ➔ ${p2Name}`;
-            } else {
-                bx = isHomeAttack ? (48 + Math.random() * 16) : (36 + Math.random() * 16);
-                by = 25 + Math.random() * 50;
-                moveType = 'pass';
-                evText = p1Name !== p2Name
-                    ? `🔄 Контроль м'яча: ${p1Name} віддав пас ${p2Name} у центрі поля.`
-                    : `🔄 ${p2Name} притримує м'яч у центрі та шукає варіанти для розвитку атаки.`;
-                banner = `⚽ М'яч у ${p2Name}`;
+
+                const hS = Number(m.homeScore) || 0;
+                const aS = Number(m.awayScore) || 0;
+                const maxHLead = Math.max(Number(m.maxHomeLead) || 0, hS - aS);
+                const maxALead = Math.max(Number(m.maxAwayLead) || 0, aS - hS);
+
+                const nextEvents = [...(m.events || []).slice(-29), { min: gameMin, text: evText, type: evType }];
+                const patchObj = {
+                    phase: elapsed < HALF_MS ? 'half1' : 'half2',
+                    lastTickIdx: tickIdx,
+                    homeScore: hS,
+                    awayScore: aS,
+                    maxHomeLead: maxHLead,
+                    maxAwayLead: maxALead,
+                    fromX: Math.round(prevX),
+                    fromY: Math.round(prevY),
+                    ballX: Math.round(bx),
+                    ballY: Math.round(by),
+                    ballHolderName: holderName,
+                    ballHolderIsAway: !isHomeAttack,
+                    moveType,
+                    bannerText: banner,
+                    events: nextEvents,
+                    impact: impactMap,
+                    home: sideHome,
+                    away: sideAway
+                };
+                await fbRequest('PATCH', `/clan_matches/${m.id}.json`, patchObj);
+                return { ...m, ...patchObj };
+            } finally {
+                isTickSyncing = false;
             }
-
-            const hS = Number(m.homeScore) || 0;
-            const aS = Number(m.awayScore) || 0;
-            const maxHLead = Math.max(Number(m.maxHomeLead) || 0, hS - aS);
-            const maxALead = Math.max(Number(m.maxAwayLead) || 0, aS - hS);
-
-            const nextEvents = [...(m.events || []).slice(-29), { min: gameMin, text: evText, type: evType }];
-            const patchObj = {
-                phase: elapsed < HALF_MS ? 'half1' : 'half2',
-                lastTickIdx: tickIdx,
-                homeScore: hS,
-                awayScore: aS,
-                maxHomeLead: maxHLead,
-                maxAwayLead: maxALead,
-                fromX: Math.round(prevX),
-                fromY: Math.round(prevY),
-                ballX: Math.round(bx),
-                ballY: Math.round(by),
-                ballHolderName: holderName,
-                ballHolderIsAway: !isHomeAttack,
-                moveType,
-                bannerText: banner,
-                events: nextEvents,
-                impact: impactMap,
-                home: sideHome,
-                away: sideAway
-            };
-            await fbRequest('PATCH', `/clan_matches/${m.id}.json`, patchObj);
-            return { ...m, ...patchObj };
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 5.2 з 7                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 6.1 з 7                    ║ */
-/* ║   menedger/match.html (6.1): Лобі ботів та таймери матчу     ║ */
+/* ║   menedger/match.html (6.1): Лобі ботів і живий годинник     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+        function getMatchClockInfo(m) {
+            const now = Date.now();
+            const startAt = Number(m.startAt) || now;
+            const elapsed = Math.max(0, now - startAt);
+
+            if (m.status === 'finished' || elapsed >= TOTAL_MS) {
+                return { label: '🏁 МАТЧ ЗАВЕРШЕНО', cls: 'ended', time: '10:00 (90\')' };
+            }
+            if (elapsed >= HALF_MS && elapsed < HALF_MS + BREAK_MS) {
+                const remBreak = Math.max(0, Math.ceil((HALF_MS + BREAK_MS - elapsed) / 1000));
+                const mm = Math.floor(remBreak / 60);
+                const ss = String(remBreak % 60).padStart(2, '0');
+                return { label: '⏸️ ПЕРЕРВА (ЗАМІНИ ТА ТАКТИКА)', cls: 'break', time: `${mm}:${ss}` };
+            }
+            const isSecond = elapsed >= HALF_MS + BREAK_MS;
+            const playSec = Math.floor((isSecond ? (elapsed - BREAK_MS) : elapsed) / 1000);
+            const mm = String(Math.floor(playSec / 60)).padStart(2, '0');
+            const ss = String(playSec % 60).padStart(2, '0');
+            return { label: isSecond ? '🟢 2-Й ТАЙМ' : '🟢 1-Й ТАЙМ', cls: '', time: `${mm}:${ss}` };
+        }
+
+        function updateLiveClockDOM() {
+            if (!currentMatch) return;
+            const phaseEl = document.getElementById('sb-live-phase');
+            if (!phaseEl) return;
+            const info = getMatchClockInfo(currentMatch);
+            phaseEl.className = `sb-phase ${info.cls}`;
+            phaseEl.textContent = `${info.label} • ⏱️ ${info.time}`;
+        }
+
         function renderNoLiveMatchScreen(prepMatch) {
             const root = document.getElementById('match-root');
             const myRole = myClan?.members?.[myId]?.role || 'member';
@@ -667,32 +747,6 @@
                 startBtn.onclick = () => startBotTrainingMatch(Number(document.getElementById('bot-difficulty-sel').value));
             }
         }
-
-        function renderLiveMatchUI(m) {
-            const root = document.getElementById('match-root');
-            const now = Date.now();
-            const startAt = Number(m.startAt) || now;
-            const elapsed = Math.max(0, now - startAt);
-
-            let phaseLabel = '🟢 1-Й ТАЙМ';
-            let phaseClass = '';
-            let timerStr = '00:00';
-
-            if (m.status === 'finished' || elapsed >= TOTAL_MS) {
-                phaseLabel = '🏁 МАТЧ ЗАВЕРШЕНО';
-                phaseClass = 'ended';
-                timerStr = '90:00';
-            } else if (elapsed >= HALF_MS && elapsed < HALF_MS + BREAK_MS) {
-                phaseLabel = '⏸️ ПЕРЕРВА (ЗАМІНИ ТА ТАКТИКА)';
-                phaseClass = 'break';
-                const remBreak = Math.ceil((HALF_MS + BREAK_MS - elapsed) / 1000);
-                timerStr = `${Math.floor(remBreak / 60)}:${String(remBreak % 60).padStart(2, '0')}`;
-            } else {
-                const isSecond = elapsed >= HALF_MS + BREAK_MS;
-                phaseLabel = isSecond ? '🟢 2-Й ТАЙМ' : '🟢 1-Й ТАЙМ';
-                const playSec = Math.floor((isSecond ? (elapsed - BREAK_MS) : elapsed) / 1000);
-                timerStr = `${String(Math.floor(playSec / 60)).padStart(2, '0')}:${String(playSec % 60).padStart(2, '0')}`;
-            }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 6.1 з 7                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
@@ -700,6 +754,11 @@
 /* ║                   ПОЧАТОК ЧАСТИНИ 6.2 з 7                    ║ */
 /* ║   menedger/match.html (6.2): 2D-поле, місток та хроніка      ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+        function renderLiveMatchUI(m) {
+            const root = document.getElementById('match-root');
+            const startAt = Number(m.startAt) || Date.now();
+            const clock = getMatchClockInfo(m);
+
             const isHome = myClan && m.homeClanId === myClan.id;
             const isAway = myClan && m.awayClanId === myClan.id;
             const sideKey = isHome ? 'home' : (isAway ? 'away' : null);
@@ -768,7 +827,7 @@
             root.innerHTML = `
                 ${subConfirmHTML}
                 <div class="scoreboard">
-                    <div class="sb-phase ${phaseClass}">${phaseLabel} • ⏱️ ${timerStr}</div>
+                    <div class="sb-phase ${clock.cls}" id="sb-live-phase">${clock.label} • ⏱️ ${clock.time}</div>
                     <div class="sb-teams">
                         <div>
                             <div class="sb-tname">${m.homeClanName}</div>
@@ -904,6 +963,7 @@
         }
 
         loadMatchPage();
+        setInterval(() => { updateLiveClockDOM(); }, 1000);
         setInterval(() => { loadMatchPage(); }, 5000);
     </script>
 </body>
