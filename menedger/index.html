@@ -89,80 +89,117 @@
 /* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 6                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 6                     ║ */
-/* ║   menedger/index.html (2/6): Стилі ділянок бази та модалок   ║ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 7                     ║ */
+/* ║   menedger/index.html (2/7): Стилі 2D-футбольного селища     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+        /* 2D-карта футбольного селища з доріжками */
         .base-campus {
             position: relative;
-            background:
-                repeating-linear-gradient(0deg, rgba(22, 101, 52, 0.45) 0px, rgba(22, 101, 52, 0.45) 36px, rgba(21, 128, 61, 0.45) 36px, rgba(21, 128, 61, 0.45) 72px),
-                radial-gradient(circle at center, #15803d 0%, #064e3b 100%);
-            border: 2.5px solid rgba(255, 255, 255, 0.25);
+            background: radial-gradient(circle at 50% 48%, #22c55e 0%, #15803d 58%, #064e3b 100%);
+            border: 3px solid #3f6212;
             border-radius: 24px;
-            padding: 14px;
-            box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.45), 0 14px 30px rgba(0, 0, 0, 0.5);
+            padding: 12px;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45), 0 14px 30px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
         }
         .campus-header {
+            position: relative; z-index: 5;
             display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 12px; padding-bottom: 8px;
-            border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+            margin-bottom: 8px; padding: 6px 10px;
+            background: rgba(15, 23, 42, 0.78);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
         }
-        .campus-title { font-size: 0.9rem; font-weight: 900; color: #ecfdf5; text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+        .campus-title { font-size: 0.84rem; font-weight: 900; color: #ecfdf5; }
 
         .ad-crystals-btn {
             background: linear-gradient(135deg, #0284c7, #2563eb);
             border: 1.5px solid #7dd3fc;
-            color: #fff; font-weight: 900; font-size: 0.74rem;
-            padding: 6px 10px; border-radius: 12px;
+            color: #fff; font-weight: 900; font-size: 0.72rem;
+            padding: 5px 10px; border-radius: 11px;
             cursor: pointer; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.45);
         }
         .ad-crystals-btn:active { transform: scale(0.95); }
 
-        .plots-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-        .plot-card {
-            background: rgba(15, 23, 42, 0.86);
-            border: 2px dashed rgba(255, 255, 255, 0.28);
+        .village-map {
+            position: relative;
+            width: 100%;
+            height: 510px;
             border-radius: 18px;
-            padding: 12px 10px;
-            min-height: 112px;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(134, 239, 172, 0.18) 0%, transparent 35%),
+                radial-gradient(circle at 80% 75%, rgba(134, 239, 172, 0.16) 0%, transparent 35%),
+                repeating-linear-gradient(90deg, rgba(20, 83, 45, 0.22) 0px, rgba(20, 83, 45, 0.22) 28px, transparent 28px, transparent 56px);
+            overflow: hidden;
+        }
+        .village-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* Ділянка на карті селища */
+        .plot-card {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: 28.5%;
+            max-width: 116px;
+            min-width: 88px;
+            background: rgba(15, 23, 42, 0.84);
+            border: 2px dashed rgba(254, 240, 138, 0.75);
+            border-radius: 18px;
+            padding: 7px 4px;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             text-align: center; cursor: pointer;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
             transition: transform 0.15s, border-color 0.2s;
-            position: relative;
+            z-index: 3;
         }
-        .plot-card:active { transform: scale(0.96); }
+        .plot-card:active { transform: translate(-50%, -50%) scale(0.93); }
         .plot-card.built {
             border-style: solid;
-            border-color: rgba(56, 189, 248, 0.55);
-            background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.92));
+            border-color: #38bdf8;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.65), 0 0 12px rgba(56, 189, 248, 0.3);
         }
         .plot-card.building-now {
             border-style: solid;
             border-color: #facc15;
-            background: linear-gradient(145deg, rgba(66, 32, 6, 0.85), rgba(15, 23, 42, 0.95));
+            background: linear-gradient(180deg, #713f12 0%, #0f172a 100%);
         }
         .plot-plus {
-            width: 38px; height: 38px; border-radius: 50%;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            width: 30px; height: 30px; border-radius: 50%;
+            background: rgba(250, 204, 21, 0.22);
+            border: 1.5px solid #facc15;
             display: flex; align-items: center; justify-content: center;
-            font-size: 1.4rem; font-weight: 900; color: #fff;
-            margin-bottom: 6px;
+            font-size: 1.15rem; font-weight: 900; color: #fef08a;
+            margin-bottom: 3px;
         }
         .plot-lvl-badge {
-            position: absolute; top: 7px; right: 7px;
-            background: #0284c7; color: #fff;
-            font-size: 0.65rem; font-weight: 900;
-            padding: 2px 7px; border-radius: 8px;
+            position: absolute; top: -7px; right: -4px;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border: 1px solid #7dd3fc;
+            color: #fff; font-size: 0.6rem; font-weight: 900;
+            padding: 1px 6px; border-radius: 8px;
         }
-        .plot-icon { font-size: 1.9rem; margin-bottom: 4px; }
-        .plot-name { font-size: 0.8rem; font-weight: 900; color: #f8fafc; }
-        .plot-sub { font-size: 0.66rem; color: #94a3b8; margin-top: 2px; font-weight: 700; }
+        .plot-roof {
+            width: 44px; height: 34px;
+            border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.45rem;
+            margin-bottom: 3px;
+            box-shadow: inset 0 -3px 0 rgba(0,0,0,0.35);
+        }
+        .plot-name {
+            font-size: 0.68rem; font-weight: 900; color: #f8fafc;
+            line-height: 1.15;
+            max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .plot-sub { font-size: 0.58rem; color: #cbd5e1; margin-top: 1px; font-weight: 700; }
 
+        /* Модальні вікна та нижнє меню */
         .modal-overlay {
             display: none; position: fixed; inset: 0;
             background: rgba(3, 7, 18, 0.85);
@@ -218,7 +255,7 @@
     </style>
 </head>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 6                     ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 7                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 6                     ║ -->
@@ -400,8 +437,8 @@
 /* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 6                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 6                     ║ */
-/* ║   menedger/index.html (5/6): Таймери, XP, OVR та ділянки     ║ -->
+/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║ */
+/* ║   menedger/index.html (5/7): 2D-селище, доріжки та ділянки   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function resolveMyId() {
             const tgObj = window.Telegram && window.Telegram.WebApp;
@@ -427,31 +464,18 @@
             morale: 80,
             skills: { pac: 40, sta: 40, pas: 40, dri: 40, sho: 40, phy: 40, def: 40, gk: 40 },
             plots: [null, null, null, null, null, null, null, null],
-            activeTimer: null // { plotIdx, buildId, targetLvl, finishAt }
+            activeTimer: null
         };
 
-        function getPlayerLevel(xp) {
-            return Math.floor(Math.sqrt((Number(xp) || 0) / 50)) + 1;
-        }
-
-        function getNextLevelXp(lvl) {
-            return Math.pow(lvl, 2) * 50;
-        }
-
+        function getPlayerLevel(xp) { return Math.floor(Math.sqrt((Number(xp) || 0) / 50)) + 1; }
+        function getNextLevelXp(lvl) { return Math.pow(lvl, 2) * 50; }
         function calcOVR(skills) {
             const vals = Object.values(skills || {});
             if (!vals.length) return 40;
-            const sum = vals.reduce((a, b) => a + (Number(b) || 40), 0);
-            return Math.round(sum / vals.length);
+            return Math.round(vals.reduce((a, b) => a + (Number(b) || 40), 0) / vals.length);
         }
-
-        function getUpgradeCost(meta, nextLvl) {
-            return Math.round(meta.baseCost * Math.pow(1.65, nextLvl - 1));
-        }
-
-        function getUpgradeDurationSec(meta, nextLvl) {
-            return Math.round(meta.baseSec * Math.pow(1.9, nextLvl - 1));
-        }
+        function getUpgradeCost(meta, nextLvl) { return Math.round(meta.baseCost * Math.pow(1.65, nextLvl - 1)); }
+        function getUpgradeDurationSec(meta, nextLvl) { return Math.round(meta.baseSec * Math.pow(1.9, nextLvl - 1)); }
 
         function formatDuration(sec) {
             const s = Math.max(0, Math.ceil(sec));
@@ -459,9 +483,7 @@
             const m = Math.floor(s / 60);
             const remS = s % 60;
             if (m < 60) return remS > 0 ? `${m} хв ${remS} с` : `${m} хв`;
-            const h = Math.floor(m / 60);
-            const remM = m % 60;
-            return `${h} год ${remM} хв`;
+            return `${Math.floor(m / 60)} год ${m % 60} хв`;
         }
 
         async function saveManagerState() {
@@ -469,11 +491,7 @@
             const lvl = getPlayerLevel(mgrState.xp);
             localStorage.setItem('mgr_state_cache', JSON.stringify(mgrState));
             await fbRequest('PATCH', `/players/${myId}.json`, {
-                crystals: mgrState.crystals,
-                ovr,
-                mgrLevel: lvl,
-                manager: mgrState,
-                updatedAt: Date.now()
+                crystals: mgrState.crystals, ovr, mgrLevel: lvl, manager: mgrState, updatedAt: Date.now()
             }).catch(() => {});
         }
 
@@ -503,12 +521,10 @@
 
             const lvl = getPlayerLevel(mgrState.xp);
             const nextXp = getNextLevelXp(lvl);
-            const ovr = calcOVR(mgrState.skills);
-
             document.getElementById('ui-crystals').textContent = String(mgrState.crystals);
             document.getElementById('ui-lvl').textContent = String(lvl);
             document.getElementById('ui-xp').textContent = `${mgrState.xp}/${nextXp}`;
-            document.getElementById('ui-ovr').textContent = String(ovr);
+            document.getElementById('ui-ovr').textContent = String(calcOVR(mgrState.skills));
 
             const en = Math.min(100, Math.max(0, Number(mgrState.energy) || 0));
             const mo = Math.min(100, Math.max(0, Number(mgrState.morale) || 0));
@@ -518,44 +534,92 @@
             document.getElementById('ui-morale-bar').style.width = `${mo}%`;
         }
 
+        const VILLAGE_COORDS = [
+            { x: 20, y: 15 }, { x: 80, y: 15 },
+            { x: 18, y: 42 }, { x: 82, y: 42 },
+            { x: 18, y: 69 }, { x: 82, y: 69 },
+            { x: 24, y: 90 }, { x: 76, y: 90 }
+        ];
+
+        const ROOF_COLORS = {
+            canteen: 'linear-gradient(135deg, #f97316, #ea580c)',
+            track: 'linear-gradient(135deg, #06b6d4, #0284c7)',
+            pitch: 'linear-gradient(135deg, #22c55e, #15803d)',
+            gym: 'linear-gradient(135deg, #ef4444, #b91c1c)',
+            club: 'linear-gradient(135deg, #a855f7, #7e22ce)',
+            tactics: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+            personal: 'linear-gradient(135deg, #eab308, #ca8a04)',
+            medcenter: 'linear-gradient(135deg, #10b981, #047857)'
+        };
+
         function renderPlots() {
-            const grid = document.getElementById('plots-grid');
-            grid.innerHTML = '';
+            const container = document.getElementById('plots-grid');
+            container.className = 'village-map';
+            container.innerHTML = `
+                <svg class="village-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <!-- Бордюри та кам'яні доріжки футбольного селища -->
+                    <g stroke="#78350f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                        <path d="M 50 98 L 50 15" />
+                        <path d="M 20 15 L 80 15" />
+                        <path d="M 18 42 L 82 42" />
+                        <path d="M 18 69 L 82 69" />
+                        <path d="M 24 90 L 76 90" />
+                    </g>
+                    <g stroke="#fde68a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                        <path d="M 50 98 L 50 15" />
+                        <path d="M 20 15 L 80 15" />
+                        <path d="M 18 42 L 82 42" />
+                        <path d="M 18 69 L 82 69" />
+                        <path d="M 24 90 L 76 90" />
+                    </g>
+                    <!-- Центральна площа-стадіон -->
+                    <circle cx="50" cy="54" r="11" fill="#15803d" stroke="#ffffff" stroke-width="0.9" />
+                    <circle cx="50" cy="54" r="3.2" fill="none" stroke="#ffffff" stroke-width="0.7" />
+                    <line x1="39" y1="54" x2="61" y2="54" stroke="#ffffff" stroke-width="0.7" />
+                </svg>
+                <div style="position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); font-size:1.35rem; pointer-events:none; z-index:2; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6));">⚽</div>
+                <div style="position:absolute; left:50%; top:14%; transform:translate(-50%,-50%); font-size:1.1rem; pointer-events:none; z-index:2;">🌲🌳</div>
+                <div style="position:absolute; left:50%; top:78%; transform:translate(-50%,-50%); font-size:1.05rem; pointer-events:none; z-index:2;">🚩🏟️🚩</div>
+            `;
+
             const t = mgrState.activeTimer;
 
             for (let i = 0; i < 8; i++) {
+                const pos = VILLAGE_COORDS[i];
                 const slot = mgrState.plots[i];
                 const isBuildingThis = t && t.plotIdx === i;
                 const card = document.createElement('div');
                 card.className = 'plot-card' + (slot ? ' built' : '') + (isBuildingThis ? ' building-now' : '');
+                card.style.left = `${pos.x}%`;
+                card.style.top = `${pos.y}%`;
 
                 if (isBuildingThis) {
                     const meta = BUILDINGS_META[t.buildId];
                     const leftSec = Math.max(0, (Number(t.finishAt) - Date.now()) / 1000);
                     card.innerHTML = `
-                        <span class="plot-lvl-badge" style="background:#eab308; color:#000;">⏳ Будується</span>
-                        <div class="plot-icon">${meta.icon}</div>
-                        <div class="plot-name">${meta.name} → Ур.${t.targetLvl}</div>
-                        <div class="plot-sub" style="color:#facc15;">Залишилось: ${formatDuration(leftSec)}</div>
+                        <span class="plot-lvl-badge" style="background:#eab308; color:#000;">⏳</span>
+                        <div class="plot-roof" style="background:${ROOF_COLORS[t.buildId] || '#334155'};">${meta.icon}</div>
+                        <div class="plot-name">${meta.name}</div>
+                        <div class="plot-sub" style="color:#facc15;">${formatDuration(leftSec)}</div>
                     `;
                 } else if (slot) {
                     const meta = BUILDINGS_META[slot.id];
                     card.innerHTML = `
-                        <span class="plot-lvl-badge">Ур. ${slot.lvl}</span>
-                        <div class="plot-icon">${meta.icon}</div>
+                        <span class="plot-lvl-badge">Ур.${slot.lvl}</span>
+                        <div class="plot-roof" style="background:${ROOF_COLORS[slot.id] || '#0284c7'};">${meta.icon}</div>
                         <div class="plot-name">${meta.name}</div>
-                        <div class="plot-sub">Натисни для дій</div>
+                        <div class="plot-sub">Відкрити</div>
                     `;
                 } else {
                     card.innerHTML = `
                         <div class="plot-plus">+</div>
-                        <div class="plot-name">Вільна ділянка #${i + 1}</div>
-                        <div class="plot-sub">Натисни, щоб збудувати</div>
+                        <div class="plot-name">Ділянка #${i + 1}</div>
+                        <div class="plot-sub">Збудувати</div>
                     `;
                 }
 
                 card.onclick = () => openPlotModal(i);
-                grid.appendChild(card);
+                container.appendChild(card);
             }
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
