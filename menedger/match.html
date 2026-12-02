@@ -68,10 +68,10 @@
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 9                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 2 з 9                     ║ -->
-<!-- ║   menedger/match.html (2/9): Стилі лави, карток та HTML      ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 9                     ║ */
+/* ║   menedger/match.html (2/9): Стилі лави, карток та HTML      ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         .card-box {
             background: rgba(15, 23, 42, 0.95); border: 1.5px solid rgba(56, 189, 248, 0.35);
             border-radius: 18px; padding: 12px; margin-bottom: 10px;
@@ -294,6 +294,8 @@
 /* ║                    ПОЧАТОК ЧАСТИНИ 4 з 9                     ║ */
 /* ║   menedger/match.html (4/9): Спаринги, фінал та нагороди     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+        const MAX_DAILY_BOT_MATCHES = 10;
+
         const BOT_CLUBS = [
             { name: '🤖 FC Robo-Kyiv', minOvr: 38, maxOvr: 55 },
             { name: '🦾 Cyber United', minOvr: 50, maxOvr: 70 },
@@ -305,54 +307,70 @@
             if (!myClan) return alert('⚠️ Спершу вступи в клан або створи свій!');
             const todayKey = new Date().toISOString().slice(0, 10);
             const usedCount = (myClan.botMatchesDate === todayKey ? Number(myClan.botMatchesCount) || 0 : 0);
-            if (usedCount >= 5) return alert('⏳ На сьогодні ліміт тренувальних спарингів (5/5) вичерпано!');
+            if (usedCount >= MAX_DAILY_BOT_MATCHES) {
+                return alert(`⏳ На сьогодні ліміт тренувальних спарингів (${MAX_DAILY_BOT_MATCHES}/${MAX_DAILY_BOT_MATCHES}) вичерпано!`);
+            }
 
-            const tpl = modeIdx === -1
-                ? BOT_CLUBS[Math.floor(Math.random() * BOT_CLUBS.length)]
-                : (BOT_CLUBS[modeIdx] || BOT_CLUBS[0]);
-            const botOvr = Math.floor(tpl.minOvr + Math.random() * (tpl.maxOvr - tpl.minOvr + 1));
+            const startBtn = document.getElementById('btn-start-bot-match');
+            if (startBtn) {
+                startBtn.disabled = true;
+                startBtn.textContent = '⏳ Створення матчу...';
+            }
 
-            if (!confirm(`Розпочати тренувальний матч проти «${tpl.name}» (OVR ${tpl.minOvr}–${tpl.maxOvr})?\n\n⏱️ Тривалість: 2 тайми по 5 хв + 1 хв перерва.`)) return;
+            try {
+                const tpl = modeIdx === -1
+                    ? BOT_CLUBS[Math.floor(Math.random() * BOT_CLUBS.length)]
+                    : (BOT_CLUBS[modeIdx] || BOT_CLUBS[0]);
+                const botOvr = Math.floor(tpl.minOvr + Math.random() * (tpl.maxOvr - tpl.minOvr + 1));
 
-            const healthyMembers = sortPidsByPosition(
-                Object.keys(myClan.members || {}).filter(pid => (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) === 0)
-            );
-            const initialLineup = {};
-            healthyMembers.slice(0, 7).forEach((pid, idx) => { initialLineup[idx] = pid; });
+                const allMembers = Object.keys(myClan.members || {});
+                const healthyMembers = sortPidsByPosition(
+                    allMembers.filter(pid => (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) === 0)
+                );
+                const rosterForMatch = healthyMembers.length ? healthyMembers : allMembers;
+                const initialLineup = {};
+                rosterForMatch.slice(0, 7).forEach((pid, idx) => { initialLineup[idx] = pid; });
 
-            const matchId = 'bot_' + Date.now();
-            const matchObj = {
-                id: matchId,
-                isBotMatch: true,
-                homeClanId: myClan.id,
-                homeClanName: `${myClan.emblem} ${myClan.name}`,
-                awayClanId: 'bot_team',
-                awayClanName: `${tpl.name} (OVR ${botOvr})`,
-                botOvr,
-                createdAt: Date.now(),
-                startAt: Date.now(),
-                status: 'live',
-                homeScore: 0,
-                awayScore: 0,
-                maxHomeLead: 0,
-                maxAwayLead: 0,
-                lastTickIdx: -1,
-                fromX: 50, fromY: 50,
-                ballX: 50, ballY: 50,
-                ballHolderName: healthyMembers[0] ? cleanNick(healthyMembers[0]) : '',
-                ballHolderIsAway: false,
-                moveType: 'kickoff',
-                events: [{ min: 1, text: `🏁 Матч проти ${tpl.name} (сила OVR ${botOvr}) розпочався з центру поля!`, type: 'info' }],
-                impact: {},
-                home: { formation: '2-3-1', lineup: initialLineup, confirmed: { [myId]: true }, yellowCards: {}, redCards: {}, injured: {}, pendingSub: null },
-                away: { formation: '2-3-1', lineup: {}, confirmed: {}, yellowCards: {}, redCards: {}, injured: {} }
-            };
+                const matchId = 'bot_' + Date.now();
+                const matchObj = {
+                    id: matchId,
+                    isBotMatch: true,
+                    homeClanId: myClan.id,
+                    homeClanName: `${myClan.emblem} ${myClan.name}`,
+                    awayClanId: 'bot_team',
+                    awayClanName: `${tpl.name} (OVR ${botOvr})`,
+                    botOvr,
+                    createdAt: Date.now(),
+                    startAt: Date.now(),
+                    status: 'live',
+                    homeScore: 0,
+                    awayScore: 0,
+                    maxHomeLead: 0,
+                    maxAwayLead: 0,
+                    lastTickIdx: -1,
+                    fromX: 50, fromY: 50,
+                    ballX: 50, ballY: 50,
+                    ballHolderName: rosterForMatch[0] ? cleanNick(rosterForMatch[0]) : '',
+                    ballHolderIsAway: false,
+                    moveType: 'kickoff',
+                    events: [{ min: 1, text: `🏁 Матч проти ${tpl.name} (сила OVR ${botOvr}) розпочався з центру поля!`, type: 'info' }],
+                    impact: {},
+                    home: { formation: '2-3-1', lineup: initialLineup, confirmed: { [myId]: true }, yellowCards: {}, redCards: {}, injured: {}, pendingSub: null },
+                    away: { formation: '2-3-1', lineup: {}, confirmed: {}, yellowCards: {}, redCards: {}, injured: {} }
+                };
 
-            await Promise.all([
-                fbRequest('PUT', `/clan_matches/${matchId}.json`, matchObj),
-                fbRequest('PATCH', `/clans/${myClan.id}.json`, { botMatchesDate: todayKey, botMatchesCount: usedCount + 1 })
-            ]);
-            await loadMatchPage(true);
+                await Promise.all([
+                    fbRequest('PUT', `/clan_matches/${matchId}.json`, matchObj),
+                    fbRequest('PATCH', `/clans/${myClan.id}.json`, { botMatchesDate: todayKey, botMatchesCount: usedCount + 1 })
+                ]);
+                await loadMatchPage(true);
+            } catch (err) {
+                alert('❌ Не вдалося запустити матч: ' + (err?.message || 'помилка мережі'));
+                if (startBtn) {
+                    startBtn.disabled = false;
+                    startBtn.textContent = '⚽ Розпочати тренувальний матч зараз';
+                }
+            }
         }
 
         async function finalizeMatchAndRewards(m) {
@@ -970,8 +988,14 @@
 
         function renderNoLiveMatchScreen(prepMatch) {
             const root = document.getElementById('match-root');
+            const prevSelVal = document.getElementById('bot-difficulty-sel')?.value ?? '-1';
             const myRole = myClan?.members?.[myId]?.role || 'member';
             const isStaff = myRole === 'owner' || myRole === 'vice';
+
+            const todayKey = new Date().toISOString().slice(0, 10);
+            const usedToday = myClan && myClan.botMatchesDate === todayKey ? (Number(myClan.botMatchesCount) || 0) : 0;
+            const leftToday = Math.max(0, MAX_DAILY_BOT_MATCHES - usedToday);
+            const limitColor = leftToday > 2 ? '#4ade80' : (leftToday > 0 ? '#facc15' : '#f87171');
 
             let prepBanner = '';
             if (prepMatch) {
@@ -988,20 +1012,24 @@
             root.innerHTML = `
                 ${prepBanner}
                 <div class="card-box">
-                    <div style="font-weight:900; font-size:0.96rem; color:#4ade80; margin-bottom:6px;">🤖 Тренувальний матч проти Бота</div>
-                    <div style="font-size:0.76rem; color:#94a3b8; line-height:1.4; margin-bottom:10px;">
-                        Живий 2D-матч (2 тайми по 5 хв + 1 хв перерва) зі стандартами, замінами у паузах та нагородою <b>+5 💎</b>.
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                        <div style="font-weight:900; font-size:0.96rem; color:#4ade80;">🤖 Тренувальний матч проти Бота</div>
+                        ${myClan ? `<div style="background:#0b1324; border:1px solid ${limitColor}; color:${limitColor}; padding:3px 9px; border-radius:10px; font-size:0.74rem; font-weight:900;">Сьогодні: ${usedToday} / ${MAX_DAILY_BOT_MATCHES}</div>` : ''}
                     </div>
-                    ${myClan ? (isStaff ? `
+                    <div style="font-size:0.76rem; color:#94a3b8; line-height:1.4; margin-bottom:10px;">
+                        Живий 2D-матч (2 тайми по 5 хв + 1 хв перерва) зі стандартами, замінами у паузах та нагородою <b>+5 💎</b>. Залишилось спарингів на сьогодні: <b style="color:${limitColor};">${leftToday}</b>.
+                    </div>
+                    ${myClan ? (isStaff ? (leftToday > 0 ? `
                         <select id="bot-difficulty-sel">
-                            <option value="-1">🎲 Випадкова команда (OVR 38–92)</option>
-                            <option value="0">🤖 FC Robo-Kyiv (Легкий • OVR 38–55)</option>
-                            <option value="1">🦾 Cyber United (Середній • OVR 50–70)</option>
-                            <option value="2">⚡ Turbo Strikers (Сильний • OVR 62–82)</option>
-                            <option value="3">👑 AI Galacticos (Еліта • OVR 75–92)</option>
+                            <option value="-1" ${prevSelVal === '-1' ? 'selected' : ''}>🎲 Випадкова команда (OVR 38–92)</option>
+                            <option value="0" ${prevSelVal === '0' ? 'selected' : ''}>🤖 FC Robo-Kyiv (Легкий • OVR 38–55)</option>
+                            <option value="1" ${prevSelVal === '1' ? 'selected' : ''}>🦾 Cyber United (Середній • OVR 50–70)</option>
+                            <option value="2" ${prevSelVal === '2' ? 'selected' : ''}>⚡ Turbo Strikers (Сильний • OVR 62–82)</option>
+                            <option value="3" ${prevSelVal === '3' ? 'selected' : ''}>👑 AI Galacticos (Еліта • OVR 75–92)</option>
                         </select>
                         <button type="button" class="btn btn-green" id="btn-start-bot-match">⚽ Розпочати тренувальний матч зараз</button>
-                    ` : `<div style="font-size:0.78rem; color:#facc15; font-weight:800;">Запустити спаринг може Засновник або Заступник клану.</div>`)
+                    ` : `<div style="font-size:0.8rem; color:#f87171; font-weight:800; text-align:center; padding:8px; background:#0b1324; border-radius:10px;">⏳ Денний ліміт тренувань (${MAX_DAILY_BOT_MATCHES}/${MAX_DAILY_BOT_MATCHES}) вичерпано. Нові спроби з'являться завтра!</div>`)
+                    : `<div style="font-size:0.78rem; color:#facc15; font-weight:800;">Запустити спаринг може Засновник або Заступник клану.</div>`)
                     : `<div style="font-size:0.78rem; color:#f87171; font-weight:800;">Спершу вступи в клан у розділі «🛡️ Клани».</div>`}
                 </div>
             `;
