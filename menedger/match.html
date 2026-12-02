@@ -535,6 +535,94 @@
 /* ║                    КІНЕЦЬ ЧАСТИНИ 5.1 з 7                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                  ПОЧАТОК ЧАСТИНИ 5.1-Б з 7                   ║ */
+/* ║   menedger/match.html (5.1-Б): Початок тіку, перерва і зони  ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        async function processMatchSimulationTick(m) {
+            if (!m || m.status === 'finished' || isTickSyncing) return m;
+            const now = Date.now();
+            const startAt = Number(m.startAt) || now;
+            const elapsed = now - startAt;
+            if (elapsed < 0) return m;
+
+            if (elapsed >= TOTAL_MS) return await finalizeMatchAndRewards(m);
+
+            if (elapsed >= HALF_MS && elapsed < HALF_MS + BREAK_MS) {
+                if (m.phase !== 'break') {
+                    isTickSyncing = true;
+                    try {
+                        m.phase = 'break';
+                        m.fromX = 50; m.fromY = 50; m.ballX = 50; m.ballY = 50;
+                        m.ballHolderName = '';
+                        m.bannerText = '⏸️ ПЕРЕРВА (1 хв) — час змінити тактику та зробити заміни!';
+                        m.events = (m.events || []).concat({ min: 45, text: '⏸️ Перерва! Тренери можуть змінити схему та провести заміни.', type: 'sub' });
+                        await fbRequest('PATCH', `/clan_matches/${m.id}.json`, {
+                            phase: 'break', fromX: 50, fromY: 50, ballX: 50, ballY: 50, ballHolderName: '', bannerText: m.bannerText, events: m.events
+                        });
+                    } finally { isTickSyncing = false; }
+                }
+                return m;
+            }
+
+            const activePlayMs = elapsed < HALF_MS ? elapsed : (elapsed - BREAK_MS);
+            const tickIdx = Math.floor(activePlayMs / 5000);
+            if (tickIdx <= (Number(m.lastTickIdx) ?? -1)) return m;
+
+            isTickSyncing = true;
+            try {
+                const gameMin = Math.min(90, Math.max(1, Math.round((activePlayMs / (HALF_MS * 2)) * 90)));
+                const extraFocusEvents = [];
+
+                const sideHome = evaluateFocusChecks(m.home, gameMin, now, extraFocusEvents);
+                const sideAway = m.isBotMatch ? (m.away || {}) : evaluateFocusChecks(m.away, gameMin, now, extraFocusEvents);
+
+                const homeClanObj = allClans[m.homeClanId] || myClan;
+                const awayClanObj = m.isBotMatch ? null : allClans[m.awayClanId];
+
+                const homeRat = calcTeamRatings(sideHome, homeClanObj, gameMin);
+                const awayRedCount = Object.keys(sideAway?.redCards || {}).length;
+                const awayManRatio = Math.pow(Math.max(1, 7 - awayRedCount) / 7, 1.35);
+                const awayRat = m.isBotMatch
+                    ? { att: m.botOvr * awayManRatio, mid: m.botOvr * awayManRatio, def: m.botOvr * awayManRatio, gk: m.botOvr, activeIds: [], redCount: awayRedCount, missingCount: awayRedCount }
+                    : calcTeamRatings(sideAway, awayClanObj, gameMin);
+
+                const homeAdvantageBoost = Math.pow(1.38, Math.max(0, awayRat.missingCount - homeRat.missingCount));
+                const awayAdvantageBoost = Math.pow(1.38, Math.max(0, homeRat.missingCount - awayRat.missingCount));
+
+                const homePower = (homeRat.att + homeRat.mid * 0.9 + homeRat.def * 0.6) * homeAdvantageBoost;
+                const awayPower = (awayRat.att + awayRat.mid * 0.9 + awayRat.def * 0.6) * awayAdvantageBoost;
+                const homeWinBallProb = homePower / (homePower + awayPower || 1);
+
+                const prevX = Number(m.ballX) || 50;
+                const prevY = Number(m.ballY) || 50;
+                const curZone = getZoneFromX(prevX);
+                const wasHomePossession = !m.ballHolderIsAway;
+
+                let isHomeAttack = wasHomePossession;
+                let nextZone = curZone;
+                let isTurnover = false;
+
+                if (wasHomePossession) {
+                    if (curZone === 5) {
+                        if (Math.random() < homeWinBallProb * 0.45) { isHomeAttack = true; nextZone = 5; }
+                        else { isHomeAttack = false; nextZone = 4; isTurnover = true; }
+                    } else {
+                        if (Math.random() < homeWinBallProb * 1.15) { isHomeAttack = true; nextZone = Math.min(5, curZone + 1); }
+                        else { isHomeAttack = false; nextZone = curZone; isTurnover = true; }
+                    }
+                } else {
+                    if (curZone === 1) {
+                        if (Math.random() < (1 - homeWinBallProb) * 0.45) { isHomeAttack = false; nextZone = 1; }
+                        else { isHomeAttack = true; nextZone = 2; isTurnover = true; }
+                    } else {
+                        if (Math.random() < (1 - homeWinBallProb) * 1.15) { isHomeAttack = false; nextZone = Math.max(1, curZone - 1); }
+                        else { isHomeAttack = true; nextZone = curZone; isTurnover = true; }
+                    }
+                }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   КІНЕЦЬ ЧАСТИНИ 5.1-Б з 7                   ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                  ПОЧАТОК ЧАСТИНИ 5.2.1 з 7                   ║ */
 /* ║   menedger/match.html (5.2.1): Голи, сейви та кутові удари   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
