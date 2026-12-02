@@ -5,9 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Penalty 3D — 3D Тренувальна База</title>
-    <script src="https://telegram.org"></script>
-    <script src="https://adsgram.ai"></script>
     <script>
+        (function() {
+            var s1 = document.createElement('script');
+            s1.src = 'https://' + 'telegram.org/js/telegram-web-app.js';
+            document.head.appendChild(s1);
+
+            var s2 = document.createElement('script');
+            s2.src = 'https://' + 'sad.adsgram.ai/js/sad.min.js';
+            document.head.appendChild(s2);
+        })();
         window.IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         if (window.IS_IOS) document.documentElement.classList.add('ios-lite');
     </script>
