@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Penalty 3D — 3D Тренувальна База</title>
     <script src="https://telegram.org"></script>
+    <script src="https://adsgram.ai"></script>
     <script>
         window.IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         if (window.IS_IOS) document.documentElement.classList.add('ios-lite');
@@ -782,16 +783,38 @@
             modalEl.classList.add('show');
         }
 /* === КІНЕЦЬ ЧАСТИНИ 7 з 8 === */
-/* === ЧАСТИНА 8 з 8: Реклама, трафік авто, таймер та старт === */
-        document.getElementById('btn-watch-ad').onclick = () => {
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 8 з 8                     ║ -->
+<!-- ║   menedger/index.html (8/8): Adsgram 63236, авто та старт    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+        const adsgramController = window.Adsgram ? window.Adsgram.init({ blockId: '63236' }) : null;
+
+        document.getElementById('btn-watch-ad').onclick = async () => {
             const btn = document.getElementById('btn-watch-ad');
-            btn.disabled = true; btn.textContent = '⏳ Реклама...';
-            setTimeout(async () => {
-                mgrState.crystals += 15;
-                await saveManagerState(); renderHUD();
-                btn.disabled = false; btn.textContent = '📺 +15 💎 Реклама';
-                alert('🎉 Нараховано +15 💎 кристалів!');
-            }, 1000);
+            if (!adsgramController) {
+                alert('⚠️ Реклама доступна лише під час запуску гри всередині Telegram Mini App!');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Завантаження...';
+
+            try {
+                const res = await adsgramController.show();
+                if (res && res.done) {
+                    mgrState.crystals = (Number(mgrState.crystals) || 0) + 15;
+                    await saveManagerState();
+                    renderHUD();
+                    alert('🎉 Дякуємо за перегляд! Нараховано +15 💎 кристалів!');
+                } else {
+                    alert('⚠️ Потрібно додивитися відео до кінця, щоб отримати +15 💎.');
+                }
+            } catch (err) {
+                alert('⏳ Зараз немає доступних рекламних роликів або перегляд було скасовано. Спробуй трохи пізніше!');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '📺 +15 💎 Реклама';
+            }
         };
 
         const trafficCars = [];
@@ -869,4 +892,6 @@
     </script>
 </body>
 </html>
-<!-- === КІНЕЦЬ ЧАСТИНИ 8 з 8 === -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 8 з 8                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
