@@ -1,0 +1,811 @@
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 6                     ║ -->
+<!-- ║   menedger/index.html (1/6): Стилі HUD та футбольної бази    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Penalty 3D — Футбольна База (Менеджер)</title>
+    <script src="https://telegram.org"></script>
+    <script>
+        window.IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (window.IS_IOS) document.documentElement.classList.add('ios-lite');
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #064e3b 0%, #06281e 55%, #030712 100%);
+            color: #f8fafc;
+            padding: 12px 12px 84px;
+        }
+        .wrap { max-width: 640px; margin: 0 auto; }
+
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            margin-bottom: 10px;
+        }
+        .nav-pill {
+            text-decoration: none;
+            background: rgba(15, 23, 42, 0.9);
+            color: #f8fafc; padding: 8px 12px; border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-weight: 800; font-size: 0.82rem;
+            display: inline-flex; align-items: center; gap: 5px;
+            cursor: pointer;
+        }
+        .crystals-pill {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(59, 130, 246, 0.25));
+            border: 1.5px solid #38bdf8;
+            color: #7dd3fc;
+            padding: 7px 13px; border-radius: 18px;
+            font-weight: 900; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        .player-card {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 20px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+        }
+        .pc-head {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            margin-bottom: 10px;
+        }
+        .pc-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .pc-ava {
+            width: 42px; height: 42px; border-radius: 50%;
+            background: #1e293b; border: 2px solid #38bdf8;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; font-weight: 900; overflow: hidden; flex-shrink: 0;
+        }
+        .pc-ava img { width: 100%; height: 100%; object-fit: cover; }
+        .pc-nick { font-size: 0.95rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pc-lvl-row { font-size: 0.72rem; color: #94a3b8; font-weight: 700; margin-top: 2px; }
+        .ovr-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff; padding: 6px 11px; border-radius: 14px;
+            text-align: center; flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+        .ovr-num { font-size: 1.15rem; font-weight: 900; line-height: 1; }
+        .ovr-lbl { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.5px; }
+
+        .bars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .stat-bar-box {
+            background: rgba(7, 19, 38, 0.85);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 7px 9px;
+        }
+        .sb-top { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 800; margin-bottom: 4px; }
+        .sb-track { height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+        .sb-fill { height: 100%; border-radius: 99px; transition: width 0.35s; }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 6                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 6                     ║ */
+/* ║   menedger/index.html (2/6): Стилі ділянок бази та модалок   ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        .base-campus {
+            position: relative;
+            background:
+                repeating-linear-gradient(0deg, rgba(22, 101, 52, 0.45) 0px, rgba(22, 101, 52, 0.45) 36px, rgba(21, 128, 61, 0.45) 36px, rgba(21, 128, 61, 0.45) 72px),
+                radial-gradient(circle at center, #15803d 0%, #064e3b 100%);
+            border: 2.5px solid rgba(255, 255, 255, 0.25);
+            border-radius: 24px;
+            padding: 14px;
+            box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.45), 0 14px 30px rgba(0, 0, 0, 0.5);
+        }
+        .campus-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 12px; padding-bottom: 8px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+        }
+        .campus-title { font-size: 0.9rem; font-weight: 900; color: #ecfdf5; text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+
+        .ad-crystals-btn {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border: 1.5px solid #7dd3fc;
+            color: #fff; font-weight: 900; font-size: 0.74rem;
+            padding: 6px 10px; border-radius: 12px;
+            cursor: pointer; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.45);
+        }
+        .ad-crystals-btn:active { transform: scale(0.95); }
+
+        .plots-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .plot-card {
+            background: rgba(15, 23, 42, 0.86);
+            border: 2px dashed rgba(255, 255, 255, 0.28);
+            border-radius: 18px;
+            padding: 12px 10px;
+            min-height: 112px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; cursor: pointer;
+            transition: transform 0.15s, border-color 0.2s;
+            position: relative;
+        }
+        .plot-card:active { transform: scale(0.96); }
+        .plot-card.built {
+            border-style: solid;
+            border-color: rgba(56, 189, 248, 0.55);
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.92));
+        }
+        .plot-card.building-now {
+            border-style: solid;
+            border-color: #facc15;
+            background: linear-gradient(145deg, rgba(66, 32, 6, 0.85), rgba(15, 23, 42, 0.95));
+        }
+        .plot-plus {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; font-weight: 900; color: #fff;
+            margin-bottom: 6px;
+        }
+        .plot-lvl-badge {
+            position: absolute; top: 7px; right: 7px;
+            background: #0284c7; color: #fff;
+            font-size: 0.65rem; font-weight: 900;
+            padding: 2px 7px; border-radius: 8px;
+        }
+        .plot-icon { font-size: 1.9rem; margin-bottom: 4px; }
+        .plot-name { font-size: 0.8rem; font-weight: 900; color: #f8fafc; }
+        .plot-sub { font-size: 0.66rem; color: #94a3b8; margin-top: 2px; font-weight: 700; }
+
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(3, 7, 18, 0.85);
+            z-index: 100; align-items: flex-end; justify-content: center;
+            padding: 12px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-sheet {
+            width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto;
+            background: #0f172a; border: 1.5px solid #38bdf8;
+            border-radius: 22px; padding: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        }
+        .ms-head {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 10px; margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+        .ms-close {
+            background: #1e293b; border: none; color: #fff;
+            width: 32px; height: 32px; border-radius: 10px;
+            font-weight: 900; cursor: pointer;
+        }
+        .action-row {
+            background: #0b1324; border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px; padding: 11px; margin-bottom: 9px;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .act-btn {
+            padding: 8px 12px; border-radius: 11px; border: none;
+            font-weight: 900; font-size: 0.78rem; cursor: pointer; white-space: nowrap;
+        }
+        .act-btn.blue { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+        .act-btn.green { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+        .act-btn.amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+        .act-btn.locked { background: #1e293b; color: #64748b; cursor: not-allowed; }
+
+        .bottom-dock {
+            position: fixed; bottom: 10px; left: 12px; right: 12px;
+            max-width: 616px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            z-index: 50;
+        }
+        .dock-btn {
+            text-decoration: none;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            color: #f8fafc; padding: 10px 6px; border-radius: 16px;
+            text-align: center; font-weight: 900; font-size: 0.78rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+        }
+        .dock-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; }
+    </style>
+</head>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 6                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 6                     ║ -->
+<!-- ║       menedger/index.html (3/6): Розмітка бази та модалки    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<body>
+    <div class="wrap">
+        <div class="top-bar">
+            <a href="../index.html" class="nav-pill">⚽ Пенальті</a>
+            <div class="crystals-pill">💎 <span id="ui-crystals">0</span></div>
+        </div>
+
+        <div class="player-card">
+            <div class="pc-head">
+                <div class="pc-user">
+                    <div class="pc-ava" id="ui-ava">⚽</div>
+                    <div>
+                        <div class="pc-nick" id="ui-nick">Гравець</div>
+                        <div class="pc-lvl-row">⭐ Рівень <b id="ui-lvl" style="color:#38bdf8;">1</b> • XP: <span id="ui-xp">0/100</span></div>
+                    </div>
+                </div>
+                <div class="ovr-badge">
+                    <div class="ovr-num" id="ui-ovr">40</div>
+                    <div class="ovr-lbl">OVR</div>
+                </div>
+            </div>
+
+            <div class="bars-grid">
+                <div class="stat-bar-box">
+                    <div class="sb-top">
+                        <span>⚡ Енергія / Ситість</span>
+                        <span id="ui-energy-txt" style="color:#4ade80;">100%</span>
+                    </div>
+                    <div class="sb-track">
+                        <div class="sb-fill" id="ui-energy-bar" style="width:100%; background:linear-gradient(90deg, #16a34a, #4ade80);"></div>
+                    </div>
+                </div>
+
+                <div class="stat-bar-box">
+                    <div class="sb-top">
+                        <span>😎 Настрій / Мораль</span>
+                        <span id="ui-morale-txt" style="color:#facc15;">80%</span>
+                    </div>
+                    <div class="sb-track">
+                        <div class="sb-fill" id="ui-morale-bar" style="width:80%; background:linear-gradient(90deg, #eab308, #facc15);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="base-campus">
+            <div class="campus-header">
+                <div class="campus-title">🏟️ Тренувальна База (8 ділянок)</div>
+                <button type="button" class="ad-crystals-btn" id="btn-watch-ad">📺 +15 💎 Реклама</button>
+            </div>
+            <div class="plots-grid" id="plots-grid"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="base-modal">
+        <div class="modal-sheet">
+            <div class="ms-head">
+                <h3 id="modal-title" style="font-size:1rem; font-weight:900; color:#38bdf8;">Ділянка</h3>
+                <button type="button" class="ms-close" id="modal-close-btn">✕</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <div class="bottom-dock">
+        <a href="index.html" class="dock-btn active">🏗️ База</a>
+        <a href="clans.html" class="dock-btn">🛡️ Клани</a>
+        <a href="match.html" class="dock-btn">⚽ Матч</a>
+    </div>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 3 з 6                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 4 з 6                     ║ -->
+<!-- ║   menedger/index.html (4/6): Будівлі, навики, їжа та БД      ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+    <script type="module">
+        const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
+        const FIREBASE_DB_URL = 'https://' + DB_HOST;
+
+        function fbRequest(method, path, bodyObj = null) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open(method, `${FIREBASE_DB_URL}${path}`, true);
+                xhr.timeout = 8000;
+                xhr.onload = () => {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        try { resolve(xhr.responseText ? JSON.parse(xhr.responseText) : null); }
+                        catch (e) { resolve(null); }
+                    } else {
+                        reject(new Error(`HTTP ${xhr.status}`));
+                    }
+                };
+                xhr.onerror = () => reject(new Error('Помилка мережі'));
+                xhr.ontimeout = () => reject(new Error('Таймаут Firebase'));
+                xhr.send(bodyObj ? JSON.stringify(bodyObj) : null);
+            });
+        }
+
+        const BUILDINGS_META = {
+            canteen: {
+                id: 'canteen', icon: '🍽️', name: 'Їдальня',
+                desc: 'Годування гравця для відновлення ⚡ Енергії',
+                reqLvl: 1, baseCost: 10, baseSec: 30,
+                type: 'food'
+            },
+            track: {
+                id: 'track', icon: '🏃', name: 'Біговий манеж',
+                desc: 'Відкриває прокачку Швидкості (PAC) та Витривалості (STA)',
+                reqLvl: 1, baseCost: 15, baseSec: 45,
+                type: 'skills', skills: ['pac', 'sta']
+            },
+            pitch: {
+                id: 'pitch', icon: '⚽', name: 'Тренувальне поле',
+                desc: 'Відкриває прокачку Пасу (PAS) та Дриблінгу (DRI)',
+                reqLvl: 2, reqBuild: { id: 'track', lvl: 1 }, baseCost: 25, baseSec: 120,
+                type: 'skills', skills: ['pas', 'dri']
+            },
+            gym: {
+                id: 'gym', icon: '🏋️', name: 'Тренажерний зал',
+                desc: 'Відкриває прокачку Удару (SHO) та Фізики (PHY)',
+                reqLvl: 3, reqBuild: { id: 'canteen', lvl: 2 }, baseCost: 40, baseSec: 300,
+                type: 'skills', skills: ['sho', 'phy']
+            },
+            club: {
+                id: 'club', icon: '🍸', name: 'Зона відпочинку',
+                desc: 'Відпочинок і розваги для підняття 😎 Моралі',
+                reqLvl: 3, baseCost: 35, baseSec: 240,
+                type: 'relax'
+            },
+            tactics: {
+                id: 'tactics', icon: '🛡️', name: 'Тактичний центр',
+                desc: 'Відкриває прокачку Відбору (DEF) та Воротарства (GK)',
+                reqLvl: 4, reqBuild: { id: 'pitch', lvl: 2 }, baseCost: 60, baseSec: 600,
+                type: 'skills', skills: ['def', 'gk']
+            },
+            personal: {
+                id: 'personal', icon: '🎯', name: 'Індивід. тренування',
+                desc: 'Персональні заняття з тренером для швидкого XP і росту LVL',
+                reqLvl: 5, baseCost: 85, baseSec: 900,
+                type: 'personal'
+            },
+            medcenter: {
+                id: 'medcenter', icon: '🏥', name: 'Медцентр',
+                desc: 'Зменшує втому гравця в 20-хвилинних матчах',
+                reqLvl: 6, baseCost: 120, baseSec: 1200,
+                type: 'passive'
+            }
+        };
+
+        const SKILLS_LABELS = {
+            pac: '⚡ Швидкість (PAC)',
+            sta: '🔋 Витривалість (STA)',
+            pas: '🎯 Пас (PAS)',
+            dri: '🕺 Дриблінг (DRI)',
+            sho: '💥 Сила удару (SHO)',
+            phy: '💪 Фізика (PHY)',
+            def: '🛡️ Відбір (DEF)',
+            gk: '🧤 Воротарство (GK)'
+        };
+
+        const FOOD_MENU = [
+            { id: 'f1', name: '🥗 Спортивний салат', energy: 25, costCrystals: 2, minLvl: 1 },
+            { id: 'f2', name: '🍝 Паста чемпіонів', energy: 55, costCrystals: 4, minLvl: 2 },
+            { id: 'f3', name: '🥩 Стейк + Протеїн', energy: 100, costCrystals: 7, minLvl: 3 }
+        ];
+
+        const RELAX_MENU = [
+            { id: 'r1', name: '🎮 Ігрова кімната', morale: 20, costCrystals: 2, minLvl: 1 },
+            { id: 'r2', name: '🧖‍♂️ SPA та сауна', morale: 45, costCrystals: 4, minLvl: 2 },
+            { id: 'r3', name: '🥂 VIP-вечірка в клубі', morale: 85, costCrystals: 7, minLvl: 3 }
+        ];
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 6                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 6                     ║ */
+/* ║   menedger/index.html (5/6): Таймери, XP, OVR та ділянки     ║ -->
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        function resolveMyId() {
+            const tgObj = window.Telegram && window.Telegram.WebApp;
+            if (tgObj) {
+                tgObj.ready();
+                tgObj.expand();
+                const u = tgObj.initDataUnsafe && tgObj.initDataUnsafe.user;
+                if (u && u.id) {
+                    const id = 'tg_' + String(u.id);
+                    localStorage.setItem('tg_player_id', id);
+                    return id;
+                }
+            }
+            return localStorage.getItem('tg_player_id') || 'web_guest';
+        }
+
+        const myId = resolveMyId();
+
+        let mgrState = {
+            crystals: 30,
+            xp: 0,
+            energy: 100,
+            morale: 80,
+            skills: { pac: 40, sta: 40, pas: 40, dri: 40, sho: 40, phy: 40, def: 40, gk: 40 },
+            plots: [null, null, null, null, null, null, null, null],
+            activeTimer: null // { plotIdx, buildId, targetLvl, finishAt }
+        };
+
+        function getPlayerLevel(xp) {
+            return Math.floor(Math.sqrt((Number(xp) || 0) / 50)) + 1;
+        }
+
+        function getNextLevelXp(lvl) {
+            return Math.pow(lvl, 2) * 50;
+        }
+
+        function calcOVR(skills) {
+            const vals = Object.values(skills || {});
+            if (!vals.length) return 40;
+            const sum = vals.reduce((a, b) => a + (Number(b) || 40), 0);
+            return Math.round(sum / vals.length);
+        }
+
+        function getUpgradeCost(meta, nextLvl) {
+            return Math.round(meta.baseCost * Math.pow(1.65, nextLvl - 1));
+        }
+
+        function getUpgradeDurationSec(meta, nextLvl) {
+            return Math.round(meta.baseSec * Math.pow(1.9, nextLvl - 1));
+        }
+
+        function formatDuration(sec) {
+            const s = Math.max(0, Math.ceil(sec));
+            if (s < 60) return `${s} сек`;
+            const m = Math.floor(s / 60);
+            const remS = s % 60;
+            if (m < 60) return remS > 0 ? `${m} хв ${remS} с` : `${m} хв`;
+            const h = Math.floor(m / 60);
+            const remM = m % 60;
+            return `${h} год ${remM} хв`;
+        }
+
+        async function saveManagerState() {
+            const ovr = calcOVR(mgrState.skills);
+            const lvl = getPlayerLevel(mgrState.xp);
+            localStorage.setItem('mgr_state_cache', JSON.stringify(mgrState));
+            await fbRequest('PATCH', `/players/${myId}.json`, {
+                crystals: mgrState.crystals,
+                ovr,
+                mgrLevel: lvl,
+                manager: mgrState,
+                updatedAt: Date.now()
+            }).catch(() => {});
+        }
+
+        function checkCompletedTimer() {
+            const t = mgrState.activeTimer;
+            if (!t) return false;
+            if (Date.now() >= Number(t.finishAt)) {
+                mgrState.plots[t.plotIdx] = { id: t.buildId, lvl: t.targetLvl };
+                mgrState.xp += 35 * t.targetLvl;
+                mgrState.activeTimer = null;
+                saveManagerState();
+                return true;
+            }
+            return false;
+        }
+
+        function renderHUD() {
+            const nick = localStorage.getItem('player_nick') || localStorage.getItem('tg_player_name') || 'Гравець';
+            const ava = localStorage.getItem('player_avatar') || localStorage.getItem('tg_photo_url') || '⚽';
+            document.getElementById('ui-nick').textContent = nick;
+            const avaEl = document.getElementById('ui-ava');
+            if (ava.startsWith('http') || ava.startsWith('data:image')) {
+                avaEl.innerHTML = `<img src="${ava}" alt="ava" onerror="this.parentElement.textContent='⚽'">`;
+            } else {
+                avaEl.textContent = ava;
+            }
+
+            const lvl = getPlayerLevel(mgrState.xp);
+            const nextXp = getNextLevelXp(lvl);
+            const ovr = calcOVR(mgrState.skills);
+
+            document.getElementById('ui-crystals').textContent = String(mgrState.crystals);
+            document.getElementById('ui-lvl').textContent = String(lvl);
+            document.getElementById('ui-xp').textContent = `${mgrState.xp}/${nextXp}`;
+            document.getElementById('ui-ovr').textContent = String(ovr);
+
+            const en = Math.min(100, Math.max(0, Number(mgrState.energy) || 0));
+            const mo = Math.min(100, Math.max(0, Number(mgrState.morale) || 0));
+            document.getElementById('ui-energy-txt').textContent = `${en}%`;
+            document.getElementById('ui-energy-bar').style.width = `${en}%`;
+            document.getElementById('ui-morale-txt').textContent = `${mo}%`;
+            document.getElementById('ui-morale-bar').style.width = `${mo}%`;
+        }
+
+        function renderPlots() {
+            const grid = document.getElementById('plots-grid');
+            grid.innerHTML = '';
+            const t = mgrState.activeTimer;
+
+            for (let i = 0; i < 8; i++) {
+                const slot = mgrState.plots[i];
+                const isBuildingThis = t && t.plotIdx === i;
+                const card = document.createElement('div');
+                card.className = 'plot-card' + (slot ? ' built' : '') + (isBuildingThis ? ' building-now' : '');
+
+                if (isBuildingThis) {
+                    const meta = BUILDINGS_META[t.buildId];
+                    const leftSec = Math.max(0, (Number(t.finishAt) - Date.now()) / 1000);
+                    card.innerHTML = `
+                        <span class="plot-lvl-badge" style="background:#eab308; color:#000;">⏳ Будується</span>
+                        <div class="plot-icon">${meta.icon}</div>
+                        <div class="plot-name">${meta.name} → Ур.${t.targetLvl}</div>
+                        <div class="plot-sub" style="color:#facc15;">Залишилось: ${formatDuration(leftSec)}</div>
+                    `;
+                } else if (slot) {
+                    const meta = BUILDINGS_META[slot.id];
+                    card.innerHTML = `
+                        <span class="plot-lvl-badge">Ур. ${slot.lvl}</span>
+                        <div class="plot-icon">${meta.icon}</div>
+                        <div class="plot-name">${meta.name}</div>
+                        <div class="plot-sub">Натисни для дій</div>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <div class="plot-plus">+</div>
+                        <div class="plot-name">Вільна ділянка #${i + 1}</div>
+                        <div class="plot-sub">Натисни, щоб збудувати</div>
+                    `;
+                }
+
+                card.onclick = () => openPlotModal(i);
+                grid.appendChild(card);
+            }
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 5 з 6                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║ */
+/* ║   menedger/index.html (6/7): Будівництво та покращення       ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        const modalEl = document.getElementById('base-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        document.getElementById('modal-close-btn').onclick = () => modalEl.classList.remove('show');
+        modalEl.onclick = (e) => { if (e.target === modalEl) modalEl.classList.remove('show'); };
+
+        function startConstruction(plotIdx, buildId, targetLvl) {
+            if (mgrState.activeTimer) {
+                alert('⏳ Зараз вже триває будівництво іншої споруди! Дочекайся завершення.');
+                return;
+            }
+            const meta = BUILDINGS_META[buildId];
+            const cost = getUpgradeCost(meta, targetLvl);
+            if (mgrState.crystals < cost) {
+                alert(`💎 Не вистачає кристалів! Потрібно ${cost} 💎. Натисни «📺 +15 💎 Реклама».`);
+                return;
+            }
+            const durSec = getUpgradeDurationSec(meta, targetLvl);
+            mgrState.crystals -= cost;
+            mgrState.activeTimer = {
+                plotIdx,
+                buildId,
+                targetLvl,
+                finishAt: Date.now() + durSec * 1000
+            };
+            saveManagerState();
+            renderHUD();
+            renderPlots();
+            modalEl.classList.remove('show');
+        }
+
+        function openPlotModal(plotIdx) {
+            const slot = mgrState.plots[plotIdx];
+            const myLvl = getPlayerLevel(mgrState.xp);
+            modalBody.innerHTML = '';
+
+            if (!slot) {
+                modalTitle.textContent = `🏗️ Будівництво (Ділянка #${plotIdx + 1})`;
+                const builtIds = mgrState.plots.filter(Boolean).map(p => p.id);
+
+                Object.values(BUILDINGS_META).forEach(meta => {
+                    if (builtIds.includes(meta.id)) return;
+                    const cost = getUpgradeCost(meta, 1);
+                    const dur = formatDuration(getUpgradeDurationSec(meta, 1));
+
+                    let lockReason = '';
+                    if (myLvl < meta.reqLvl) lockReason = `Потрібен LVL ${meta.reqLvl}`;
+                    else if (meta.reqBuild) {
+                        const reqSlot = mgrState.plots.find(p => p && p.id === meta.reqBuild.id);
+                        if (!reqSlot || reqSlot.lvl < meta.reqBuild.lvl) {
+                            lockReason = `Потрібно: ${BUILDINGS_META[meta.reqBuild.id].name} Ур.${meta.reqBuild.lvl}`;
+                        }
+                    }
+
+                    const row = document.createElement('div');
+                    row.className = 'action-row';
+                    row.innerHTML = `
+                        <div>
+                            <div style="font-weight:900; font-size:0.86rem;">${meta.icon} ${meta.name}</div>
+                            <div style="font-size:0.7rem; color:#94a3b8; margin-top:2px;">${meta.desc}</div>
+                            <div style="font-size:0.68rem; color:#38bdf8; margin-top:3px;">⏱️ Час: ${dur}</div>
+                        </div>
+                        <button type="button" class="act-btn ${lockReason ? 'locked' : 'green'}">
+                            ${lockReason || `💎 ${cost}`}
+                        </button>
+                    `;
+                    if (!lockReason) {
+                        row.querySelector('button').onclick = () => startConstruction(plotIdx, meta.id, 1);
+                    }
+                    modalBody.appendChild(row);
+                });
+                modalEl.classList.add('show');
+                return;
+            }
+
+            const meta = BUILDINGS_META[slot.id];
+            const nextLvl = slot.lvl + 1;
+            const upgCost = getUpgradeCost(meta, nextLvl);
+            const upgDur = formatDuration(getUpgradeDurationSec(meta, nextLvl));
+            modalTitle.textContent = `${meta.icon} ${meta.name} (Рівень ${slot.lvl})`;
+
+            const upgBox = document.createElement('div');
+            upgBox.className = 'action-row';
+            upgBox.style.borderColor = '#38bdf8';
+            upgBox.innerHTML = `
+                <div>
+                    <div style="font-weight:900; font-size:0.84rem; color:#7dd3fc;">⬆️ Покращити до Ур. ${nextLvl}</div>
+                    <div style="font-size:0.68rem; color:#94a3b8;">Макс. скіли до ${Math.min(99, 25 + nextLvl * 12)} • ⏱️ ${upgDur}</div>
+                </div>
+                <button type="button" class="act-btn blue">💎 ${upgCost}</button>
+            `;
+            upgBox.querySelector('button').onclick = () => startConstruction(plotIdx, slot.id, nextLvl);
+            modalBody.appendChild(upgBox);
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 6 з 7                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 7                     ║ */
+/* ║   menedger/index.html (7/7): Дії в будівлях, реклама, старт  ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+            if (meta.type === 'food') {
+                FOOD_MENU.forEach(item => {
+                    const locked = slot.lvl < item.minLvl;
+                    const r = document.createElement('div');
+                    r.className = 'action-row';
+                    r.innerHTML = `
+                        <div>
+                            <div style="font-weight:900; font-size:0.84rem;">${item.name}</div>
+                            <div style="font-size:0.7rem; color:#4ade80;">+${item.energy}% ⚡ Енергії</div>
+                        </div>
+                        <button type="button" class="act-btn ${locked ? 'locked' : 'green'}">${locked ? `Потрібна Їдальня Ур.${item.minLvl}` : `💎 ${item.costCrystals}`}</button>
+                    `;
+                    if (!locked) {
+                        r.querySelector('button').onclick = () => {
+                            if (mgrState.crystals < item.costCrystals) return alert('Не вистачає 💎!');
+                            mgrState.crystals -= item.costCrystals;
+                            mgrState.energy = Math.min(100, (mgrState.energy || 0) + item.energy);
+                            mgrState.xp += 10;
+                            saveManagerState(); renderHUD(); openPlotModal(plotIdx);
+                        };
+                    }
+                    modalBody.appendChild(r);
+                });
+            } else if (meta.type === 'relax') {
+                RELAX_MENU.forEach(item => {
+                    const locked = slot.lvl < item.minLvl;
+                    const r = document.createElement('div');
+                    r.className = 'action-row';
+                    r.innerHTML = `
+                        <div>
+                            <div style="font-weight:900; font-size:0.84rem;">${item.name}</div>
+                            <div style="font-size:0.7rem; color:#facc15;">+${item.morale}% 😎 Моралі</div>
+                        </div>
+                        <button type="button" class="act-btn ${locked ? 'locked' : 'amber'}">${locked ? `Потрібен Клуб Ур.${item.minLvl}` : `💎 ${item.costCrystals}`}</button>
+                    `;
+                    if (!locked) {
+                        r.querySelector('button').onclick = () => {
+                            if (mgrState.crystals < item.costCrystals) return alert('Не вистачає 💎!');
+                            mgrState.crystals -= item.costCrystals;
+                            mgrState.morale = Math.min(100, (mgrState.morale || 0) + item.morale);
+                            mgrState.xp += 10;
+                            saveManagerState(); renderHUD(); openPlotModal(plotIdx);
+                        };
+                    }
+                    modalBody.appendChild(r);
+                });
+            } else if (meta.type === 'skills') {
+                const cap = Math.min(99, 25 + slot.lvl * 12);
+                meta.skills.forEach(sk => {
+                    const curVal = Number(mgrState.skills[sk]) || 40;
+                    const skCost = Math.max(3, Math.floor((curVal - 30) / 4));
+                    const atCap = curVal >= cap;
+                    const r = document.createElement('div');
+                    r.className = 'action-row';
+                    r.innerHTML = `
+                        <div>
+                            <div style="font-weight:900; font-size:0.84rem;">${SKILLS_LABELS[sk]}: <b style="color:#38bdf8;">${curVal}</b> / ${cap}</div>
+                            <div style="font-size:0.68rem; color:#94a3b8;">Витрачає 10% ⚡ Енергії та дає +15 XP</div>
+                        </div>
+                        <button type="button" class="act-btn ${atCap ? 'locked' : 'green'}">${atCap ? 'Макс. для Ур.' : `+1 (💎 ${skCost})`}</button>
+                    `;
+                    if (!atCap) {
+                        r.querySelector('button').onclick = () => {
+                            if (mgrState.energy < 10) return alert('⚡ Гравець голодний! Погодуй його в Їдальні.');
+                            if (mgrState.crystals < skCost) return alert('💎 Не вистачає кристалів!');
+                            mgrState.crystals -= skCost;
+                            mgrState.energy -= 10;
+                            mgrState.skills[sk] = curVal + 1;
+                            mgrState.xp += 15;
+                            saveManagerState(); renderHUD(); openPlotModal(plotIdx);
+                        };
+                    }
+                    modalBody.appendChild(r);
+                });
+            } else if (meta.type === 'personal') {
+                const r = document.createElement('div');
+                r.className = 'action-row';
+                r.innerHTML = `
+                    <div>
+                        <div style="font-weight:900; font-size:0.84rem;">🔥 Інтенсив з персональним тренером</div>
+                        <div style="font-size:0.68rem; color:#4ade80;">+${40 * slot.lvl} XP до рівня гравця (витрачає 20% ⚡)</div>
+                    </div>
+                    <button type="button" class="act-btn amber">💎 5</button>
+                `;
+                r.querySelector('button').onclick = () => {
+                    if (mgrState.energy < 20) return alert('⚡ Мало енергії! Зайди в Їдальню.');
+                    if (mgrState.crystals < 5) return alert('💎 Потрібно 5 кристалів!');
+                    mgrState.crystals -= 5;
+                    mgrState.energy -= 20;
+                    mgrState.xp += 40 * slot.lvl;
+                    saveManagerState(); renderHUD(); openPlotModal(plotIdx);
+                };
+                modalBody.appendChild(r);
+            }
+
+            modalEl.classList.add('show');
+        }
+
+        document.getElementById('btn-watch-ad').onclick = async () => {
+            const btn = document.getElementById('btn-watch-ad');
+            btn.disabled = true;
+            btn.textContent = '⏳ Реклама...';
+            setTimeout(async () => {
+                mgrState.crystals += 15;
+                await saveManagerState();
+                renderHUD();
+                btn.disabled = false;
+                btn.textContent = '📺 +15 💎 Реклама';
+                alert('🎉 Дякуємо за перегляд! Нараховано +15 💎 кристалів.');
+            }, 1200);
+        };
+
+        async function initManagerBase() {
+            try {
+                const cached = JSON.parse(localStorage.getItem('mgr_state_cache') || 'null');
+                if (cached) mgrState = { ...mgrState, ...cached };
+            } catch (e) {}
+
+            const pData = await fbRequest('GET', `/players/${myId}.json`).catch(() => null);
+            if (pData) {
+                if (pData.manager) mgrState = { ...mgrState, ...pData.manager };
+                if (typeof pData.crystals === 'number') mgrState.crystals = pData.crystals;
+            }
+
+            checkCompletedTimer();
+            renderHUD();
+            renderPlots();
+
+            setInterval(() => {
+                if (mgrState.activeTimer) {
+                    const done = checkCompletedTimer();
+                    renderPlots();
+                    if (done) renderHUD();
+                }
+            }, 1000);
+        }
+
+        initManagerBase();
+    </script>
+</body>
+</html>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 7 з 7                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
