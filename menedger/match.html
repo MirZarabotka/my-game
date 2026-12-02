@@ -32,7 +32,7 @@
         .scoreboard {
             background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
             border: 1.5px solid rgba(56, 189, 248, 0.45);
-            border-radius: 20px; padding: 14px 12px; margin-bottom: 10px;
+            border-radius: 20px; padding: 12px; margin-bottom: 10px;
             box-shadow: 0 10px 26px rgba(0,0,0,0.5);
         }
         html.ios-lite .scoreboard { box-shadow: none; background: #0f172a; }
@@ -45,42 +45,56 @@
 
         .sb-teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center; }
         .sb-tname { font-size: 0.9rem; font-weight: 900; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sb-cards-row { font-size: 0.68rem; color: #94a3b8; margin-top: 3px; font-weight: 800; }
         .sb-score {
             background: #071326; border: 1.5px solid #38bdf8; border-radius: 14px;
             padding: 6px 14px; font-size: 1.45rem; font-weight: 900; color: #facc15; letter-spacing: 2px;
         }
 
         .pitch-tracker {
-            position: relative; width: 100%; height: 175px;
+            position: relative; width: 100%; height: 200px;
             background: repeating-linear-gradient(90deg, #15803d 0px, #15803d 32px, #166534 32px, #166534 64px);
-            border: 2px solid rgba(255, 255, 255, 0.65);
+            border: 2px solid rgba(255, 255, 255, 0.7);
             border-radius: 18px; margin-bottom: 10px; overflow: hidden;
             box-shadow: inset 0 0 24px rgba(0,0,0,0.45);
         }
-        .pitch-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.55); transform: translateX(-50%); }
-        .pitch-circle { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; border: 2px solid rgba(255,255,255,0.55); border-radius: 50%; transform: translate(-50%, -50%); }
-        .pitch-box-l { position: absolute; left: 0; top: 24%; bottom: 24%; width: 15%; border: 2px solid rgba(255,255,255,0.55); border-left: none; }
-        .pitch-box-r { position: absolute; right: 0; top: 24%; bottom: 24%; width: 15%; border: 2px solid rgba(255,255,255,0.55); border-right: none; }
+        .pitch-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 
-        .ball-marker {
+        .ball-holder-wrap {
             position: absolute; top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 1.35rem; transition: left 0.7s ease, top 0.7s ease;
-            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.75)); z-index: 4;
+            display: flex; flex-direction: column; align-items: center;
+            transition: left 0.55s ease, top 0.55s ease;
+            z-index: 4; pointer-events: none;
         }
+        .ball-marker { font-size: 1.3rem; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.85)); line-height: 1; }
+        .ball-player-tag {
+            margin-top: 2px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid #facc15;
+            color: #fef08a;
+            font-size: 0.64rem;
+            font-weight: 900;
+            padding: 1px 6px;
+            border-radius: 7px;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.75);
+        }
+        .ball-player-tag.away { border-color: #f87171; color: #fecaca; }
+
         .attack-banner {
             position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.92); border: 1px solid #38bdf8;
+            background: rgba(15, 23, 42, 0.94); border: 1.5px solid #38bdf8;
             padding: 4px 12px; border-radius: 10px; font-size: 0.74rem; font-weight: 900;
-            color: #fff; white-space: nowrap; z-index: 5;
+            color: #fff; white-space: nowrap; z-index: 5; max-width: 94%; overflow: hidden; text-overflow: ellipsis;
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 2 з 7                     ║ -->
-<!-- ║   menedger/match.html (2/7): Стилі замін, стрічки та HTML    ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 2.1 з 7                    ║ */
+/* ║   menedger/match.html (2.1): Стилі карток, кнопок і стрічки  ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         .card-box {
             background: rgba(15, 23, 42, 0.95); border: 1.5px solid rgba(56, 189, 248, 0.35);
             border-radius: 18px; padding: 12px; margin-bottom: 10px;
@@ -99,21 +113,29 @@
         .btn { width: 100%; padding: 10px; border-radius: 12px; border: none; font-weight: 900; font-size: 0.84rem; cursor: pointer; }
         .btn:active { transform: scale(0.97); }
         .btn-green { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
-        .btn-blue { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
         .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
         select {
             width: 100%; background: #0b1324; border: 1px solid rgba(255,255,255,0.18);
             border-radius: 11px; padding: 8px 10px; color: #f8fafc; font-size: 0.82rem; margin-bottom: 8px;
         }
 
-        .feed-list { max-height: 250px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 6px; }
+        .feed-list { max-height: 270px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 6px; }
         .feed-item {
             background: #0b1324; border-left: 3px solid #38bdf8;
             border-radius: 10px; padding: 7px 10px; font-size: 0.78rem; line-height: 1.35;
         }
-        .feed-item.goal { border-left-color: #22c55e; background: rgba(34, 197, 94, 0.14); font-weight: 800; }
-        .feed-item.sub { border-left-color: #facc15; background: rgba(250, 204, 21, 0.12); }
-
+        .feed-item.goal { border-left-color: #22c55e; background: rgba(34, 197, 94, 0.16); font-weight: 800; }
+        .feed-item.danger { border-left-color: #f97316; background: rgba(249, 115, 22, 0.12); }
+        .feed-item.card-y { border-left-color: #facc15; background: rgba(250, 204, 21, 0.14); }
+        .feed-item.card-r { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.18); font-weight: 800; }
+        .feed-item.sub { border-left-color: #a855f7; background: rgba(168, 85, 247, 0.14); }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 2.1 з 7                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 2.2 з 7                    ║ */
+/* ║   menedger/match.html (2.2): Нижня навігація та HTML-каркас  ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         .bottom-dock {
             position: fixed; bottom: 10px; left: 10px; right: 10px; max-width: 620px; margin: 0 auto;
             display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; z-index: 50;
@@ -146,11 +168,11 @@
         <a href="match.html" class="dock-btn active">⚽ Матч</a>
     </div>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 7                     ║ -->
+<!-- ║                    КІНЕЦЬ ЧАСТИНИ 2.2 з 7                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ -->
-<!-- ║   menedger/match.html (3/7): Firebase та сила ліній команд   ║ -->
+<!-- ║   menedger/match.html (3/7): Тайм 5 хв та сила ліній команд  ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
         const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
@@ -188,8 +210,8 @@
         }
 
         const myId = resolveMyId();
-        const HALF_MS = 10 * 60 * 1000;   // 10 хв тайм
-        const BREAK_MS = 2 * 60 * 1000;   // 2 хв перерва
+        const HALF_MS = 5 * 60 * 1000;    // 5 хв тайм
+        const BREAK_MS = 1 * 60 * 1000;   // 1 хв перерва
         const TOTAL_MS = HALF_MS * 2 + BREAK_MS;
 
         let allPlayers = {};
@@ -205,7 +227,11 @@
         function calcTeamRatings(sideObj, clanObj, minuteGame) {
             const lineupIds = Object.values((sideObj && sideObj.lineup) || {}).filter(Boolean);
             const fallbackIds = Object.keys((clanObj && clanObj.members) || {}).slice(0, 7);
-            const activeIds = lineupIds.length ? lineupIds : fallbackIds;
+            const rawIds = lineupIds.length ? lineupIds : fallbackIds;
+
+            const redCards = (sideObj && sideObj.redCards) || {};
+            const injured = (sideObj && sideObj.injured) || {};
+            const activeIds = rawIds.filter(pid => !redCards[pid]);
 
             let att = 40, mid = 40, def = 40, gk = 40;
             if (activeIds.length) {
@@ -216,23 +242,25 @@
                     const morale = Number(p.manager?.morale) || 80;
                     const sta = Number(sk.sta) || 40;
 
-                    // Бонус Медцентру зменшує втому гравця у 2-му таймі
                     const medPlot = (p.manager?.plots || []).find(pl => pl && pl.id === 'medcenter');
                     const medLvl = medPlot ? (Number(medPlot.lvl) || 1) : 0;
                     const fatigueReduction = Math.min(0.8, medLvl * 0.08);
 
                     const rawFatigue = minuteGame > 45 ? Math.max(0, (100 - sta) * 0.0025 * ((minuteGame - 45) / 45)) : 0;
                     const fatiguePenalty = rawFatigue * (1 - fatigueReduction);
-                    const mult = (0.9 + (morale / 100) * 0.15) * (1 - fatiguePenalty);
+                    const injuryPenalty = injured[pid] ? 0.65 : 1.0;
+                    const mult = (0.9 + (morale / 100) * 0.15) * (1 - fatiguePenalty) * injuryPenalty;
 
                     sumAtt += ((Number(sk.sho) || 40) * 0.55 + (Number(sk.pac) || 40) * 0.45) * mult;
                     sumMid += ((Number(sk.pas) || 40) * 0.5 + (Number(sk.dri) || 40) * 0.5) * mult;
                     sumDef += ((Number(sk.def) || 40) * 0.6 + (Number(sk.phy) || 40) * 0.4) * mult;
                     if (idx === 0) sumGk = (Number(sk.gk) || 40) * mult;
                 });
-                att = sumAtt / activeIds.length;
-                mid = sumMid / activeIds.length;
-                def = sumDef / activeIds.length;
+
+                const manPowerRatio = activeIds.length / Math.max(1, rawIds.length);
+                att = (sumAtt / activeIds.length) * manPowerRatio;
+                mid = (sumMid / activeIds.length) * manPowerRatio;
+                def = (sumDef / activeIds.length) * manPowerRatio;
                 gk = sumGk || def;
             }
 
@@ -247,8 +275,8 @@
 /* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 7                     ║ -->
-/* ║   menedger/match.html (4/7): Спаринги з ботами та нагороди   ║ -->
+/* ║                   ПОЧАТОК ЧАСТИНИ 4.1 з 7                    ║ */
+/* ║   menedger/match.html (4.1): Запуск спарингів проти ботів    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const BOT_CLUBS = [
             { name: '🤖 FC Robo-Kyiv', minOvr: 38, maxOvr: 55 },
@@ -268,7 +296,7 @@
                 : (BOT_CLUBS[modeIdx] || BOT_CLUBS[0]);
             const botOvr = Math.floor(tpl.minOvr + Math.random() * (tpl.maxOvr - tpl.minOvr + 1));
 
-            if (!confirm(`Розпочати тренувальний матч проти «${tpl.name}» (орієнтовна сила OVR ${tpl.minOvr}–${tpl.maxOvr})?\n\n⏱️ Тривалість: 2 тайми по 10 хв + 2 хв перерва.`)) return;
+            if (!confirm(`Розпочати тренувальний матч проти «${tpl.name}» (OVR ${tpl.minOvr}–${tpl.maxOvr})?\n\n⏱️ Тривалість: 2 тайми по 5 хв + 1 хв перерва.`)) return;
 
             const memberIds = Object.keys(myClan.members || {});
             const initialLineup = {};
@@ -288,14 +316,19 @@
                 status: 'live',
                 homeScore: 0,
                 awayScore: 0,
+                maxHomeLead: 0,
+                maxAwayLead: 0,
                 lastTickIdx: -1,
-                ballX: 50,
-                ballY: 50,
+                fromX: 50, fromY: 50,
+                ballX: 50, ballY: 50,
+                ballHolderName: memberIds[0] ? cleanNick(memberIds[0]) : '',
+                ballHolderIsAway: false,
+                moveType: 'pass',
                 bannerText: '⚽ Стартовий свисток! Матч розпочався!',
                 events: [{ min: 1, text: `🏁 Матч проти ${tpl.name} (сила OVR ${botOvr}) розпочався!`, type: 'info' }],
                 impact: {},
-                home: { formation: '2-3-1', lineup: initialLineup, confirmed: { [myId]: true }, pendingSub: null },
-                away: { formation: '2-3-1', lineup: {}, confirmed: {} }
+                home: { formation: '2-3-1', lineup: initialLineup, confirmed: { [myId]: true }, yellowCards: {}, redCards: {}, injured: {}, pendingSub: null },
+                away: { formation: '2-3-1', lineup: {}, confirmed: {}, yellowCards: {}, redCards: {}, injured: {} }
             };
 
             await Promise.all([
@@ -307,45 +340,98 @@
             ]);
             await loadMatchPage();
         }
-
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 4.1 з 7                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 4.2 з 7                    ║ */
+/* ║   menedger/match.html (4.2): Фінал матчу, мораль і нагороди  ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         async function finalizeMatchAndRewards(m) {
             if (m.status === 'finished') return m;
             const hScore = Number(m.homeScore) || 0;
             const aScore = Number(m.awayScore) || 0;
+            const maxHLead = Number(m.maxHomeLead) || 0;
+            const maxALead = Number(m.maxAwayLead) || 0;
+
             const isHomeWin = hScore > aScore;
+            const isAwayWin = aScore > hScore;
+
+            let homeMoraleDelta = isHomeWin ? 10 : (hScore === aScore ? 2 : -10);
+            let awayMoraleDelta = isAwayWin ? 10 : (hScore === aScore ? 2 : -10);
+
+            if (isHomeWin && maxALead >= 2) homeMoraleDelta = 18;
+            if (isAwayWin && maxHLead >= 2) homeMoraleDelta = -22;
+            if (isAwayWin && maxHLead >= 2) awayMoraleDelta = 18;
+            if (isHomeWin && maxALead >= 2) awayMoraleDelta = -22;
+
+            let moraleNote = '';
+            if (homeMoraleDelta <= -20) moraleNote = ` 💔 Гравці ${m.homeClanName} пригнічені після втраченої перемоги (${homeMoraleDelta}% 😎 Моралі)!`;
+            else if (homeMoraleDelta >= 18) moraleNote = ` 🔥 Неймовірний камбек ${m.homeClanName} (+${homeMoraleDelta}% 😎 Моралі)!`;
 
             const finalEvents = [...(m.events || []), {
                 min: 90,
-                text: `🏁 ФІНАЛЬНИЙ СВИСТОК! Підсумковий рахунок ${hScore}:${aScore}.`,
+                text: `🏁 ФІНАЛЬНИЙ СВИСТОК! Підсумковий рахунок ${hScore}:${aScore}.${moraleNote}`,
                 type: 'goal'
             }];
 
             await fbRequest('PATCH', `/clan_matches/${m.id}.json`, {
                 status: 'finished',
                 phase: 'finished',
+                ballHolderName: '',
                 bannerText: `🏁 Матч завершено (${hScore}:${aScore})`,
                 events: finalEvents
             });
 
+            const homeMembers = allClans[m.homeClanId]?.members || {};
             const impactEntries = Object.entries(m.impact || {});
             for (const [pid, pts] of impactEntries) {
                 if (Number(pts) <= 0) continue;
                 const pObj = allPlayers[pid];
                 if (!pObj) continue;
+
+                const isHomePlayer = Boolean(homeMembers[pid]);
+                const deltaM = isHomePlayer ? homeMoraleDelta : awayMoraleDelta;
+                const curMorale = Number(pObj.manager?.morale) || 80;
+                const nextMorale = Math.min(100, Math.max(5, curMorale + deltaM));
+
                 const rewardCrystals = m.isBotMatch ? (isHomeWin ? 5 : 2) : Math.max(3, Math.min(25, Math.round(Number(pts) / 3)));
                 const curC = Number(pObj.crystals) || 0;
-                await fbRequest('PATCH', `/players/${pid}.json`, { crystals: curC + rewardCrystals }).catch(() => {});
+
+                const patchPlayer = { crystals: curC + rewardCrystals };
+                if (pObj.manager) patchPlayer.manager = { ...pObj.manager, morale: nextMorale };
+                await fbRequest('PATCH', `/players/${pid}.json`, patchPlayer).catch(() => {});
             }
 
             return { ...m, status: 'finished', phase: 'finished', events: finalEvents };
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 7                     ║ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 4.2 з 7                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║ -->
-/* ║   menedger/match.html (5/7): Симуляція подій, голів і сейвів ║ -->
+/* ║                   ПОЧАТОК ЧАСТИНИ 5.1 з 7                    ║ */
+/* ║   menedger/match.html (5.1): Зв'язки гравців і фази матчу   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+        const BOT_NAMES_POOL = ['Марко', 'Лукас', 'Дієго', 'Алекс', 'Карлос', 'Роберто', 'Тімо'];
+
+        function pickTwoActors(ids, isHomeAttack) {
+            if (!ids || !ids.length) {
+                const n1 = isHomeAttack ? 'Нападник' : BOT_NAMES_POOL[Math.floor(Math.random() * BOT_NAMES_POOL.length)];
+                let n2 = isHomeAttack ? 'Партнер' : BOT_NAMES_POOL[Math.floor(Math.random() * BOT_NAMES_POOL.length)];
+                if (n2 === n1) n2 = 'Форвард';
+                return { p1Id: null, p1Name: n1, p2Id: null, p2Name: n2 };
+            }
+            const p1Id = ids[Math.floor(Math.random() * ids.length)];
+            const others = ids.filter(id => id !== p1Id);
+            const p2Id = others.length ? others[Math.floor(Math.random() * others.length)] : p1Id;
+            return {
+                p1Id,
+                p1Name: cleanNick(p1Id),
+                p2Id,
+                p2Name: cleanNick(p2Id)
+            };
+        }
+
         async function processMatchSimulationTick(m) {
             if (!m || m.status === 'finished') return m;
             const now = Date.now();
@@ -353,25 +439,24 @@
             const elapsed = now - startAt;
             if (elapsed < 0) return m;
 
-            if (elapsed >= TOTAL_MS) {
-                return await finalizeMatchAndRewards(m);
-            }
+            if (elapsed >= TOTAL_MS) return await finalizeMatchAndRewards(m);
 
             if (elapsed >= HALF_MS && elapsed < HALF_MS + BREAK_MS) {
                 if (m.phase !== 'break') {
                     m.phase = 'break';
-                    m.ballX = 50; m.ballY = 50;
-                    m.bannerText = '⏸️ ПЕРЕРВА (2 хв) — час змінити тактику та зробити заміни!';
+                    m.fromX = 50; m.fromY = 50; m.ballX = 50; m.ballY = 50;
+                    m.ballHolderName = '';
+                    m.bannerText = '⏸️ ПЕРЕРВА (1 хв) — час змінити тактику та зробити заміни!';
                     m.events = (m.events || []).concat({ min: 45, text: '⏸️ Перерва! Тренери можуть змінити схему та провести заміни.', type: 'sub' });
                     await fbRequest('PATCH', `/clan_matches/${m.id}.json`, {
-                        phase: 'break', ballX: 50, ballY: 50, bannerText: m.bannerText, events: m.events
+                        phase: 'break', fromX: 50, fromY: 50, ballX: 50, ballY: 50, ballHolderName: '', bannerText: m.bannerText, events: m.events
                     });
                 }
                 return m;
             }
 
             const activePlayMs = elapsed < HALF_MS ? elapsed : (elapsed - BREAK_MS);
-            const tickIdx = Math.floor(activePlayMs / 15000);
+            const tickIdx = Math.floor(activePlayMs / 5000);
             if (tickIdx <= (Number(m.lastTickIdx) ?? -1)) return m;
 
             const gameMin = Math.min(90, Math.max(1, Math.round((activePlayMs / (HALF_MS * 2)) * 90)));
@@ -385,69 +470,157 @@
 
             const homePower = homeRat.att + homeRat.mid * 0.8 + homeRat.def * 0.6;
             const awayPower = awayRat.att + awayRat.mid * 0.8 + awayRat.def * 0.6;
-            const homeBallChance = homePower / (homePower + awayPower || 1);
-            const isHomeAttack = Math.random() < homeBallChance;
+            const isHomeAttack = Math.random() < (homePower / (homePower + awayPower || 1));
 
-            const actorId = isHomeAttack
-                ? homeRat.activeIds[Math.floor(Math.random() * homeRat.activeIds.length)]
-                : awayRat.activeIds[Math.floor(Math.random() * awayRat.activeIds.length)];
-            const actorName = actorId ? cleanNick(actorId) : (isHomeAttack ? 'Нападник' : 'Форвард бота');
+            const attIds = isHomeAttack ? homeRat.activeIds : awayRat.activeIds;
+            const defIds = isHomeAttack ? awayRat.activeIds : homeRat.activeIds;
 
-            let evText = '';
-            let evType = 'info';
-            let bx = isHomeAttack ? (65 + Math.random() * 28) : (7 + Math.random() * 28);
-            let by = 20 + Math.random() * 60;
-            let banner = isHomeAttack ? `⚡ Атака: ${m.homeClanName}` : `⚡ Атака: ${m.awayClanName}`;
+            const { p1Id, p1Name, p2Id, p2Name } = pickTwoActors(attIds, isHomeAttack);
+            const defActorId = defIds[Math.floor(Math.random() * defIds.length)];
+            const defName = defActorId ? cleanNick(defActorId) : (isHomeAttack ? 'Захисник гостей' : 'Захисник господарів');
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 5.1 з 7                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 5.2 з 7                    ║ */
+/* ║   menedger/match.html (5.2): Голи, кутові, картки та паси    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+            const prevX = Number(m.ballX) || 50;
+            const prevY = Number(m.ballY) || 50;
+            let bx = 50, by = 50, moveType = 'pass';
+            let evText = '', evType = 'info', banner = '';
+            let holderName = p2Name;
 
             const impactMap = { ...(m.impact || {}) };
-            if (actorId) impactMap[actorId] = (Number(impactMap[actorId]) || 0) + 2;
+            if (p1Id) impactMap[p1Id] = (Number(impactMap[p1Id]) || 0) + 1;
+            if (p2Id && p2Id !== p1Id) impactMap[p2Id] = (Number(impactMap[p2Id]) || 0) + 1;
+
+            const sideHome = { ...(m.home || {}) };
+            const sideAway = { ...(m.away || {}) };
+            const defSideObj = isHomeAttack ? sideAway : sideHome;
+            const attSideObj = isHomeAttack ? sideHome : sideAway;
 
             const roll = Math.random();
-            if (roll < 0.14) {
+            if (roll < 0.12) {
+                bx = isHomeAttack ? 91 : 9;
+                by = 42 + Math.random() * 16;
+                moveType = 'shot';
                 const attVal = isHomeAttack ? homeRat.att : awayRat.att;
-                const defVal = isHomeAttack ? (awayRat.def * 0.5 + awayRat.gk * 0.5) : (homeRat.def * 0.5 + homeRat.gk * 0.5);
-                const goalProb = Math.min(0.65, Math.max(0.18, (attVal / (attVal + defVal)) * 0.85));
+                const defVal = isHomeAttack ? (awayRat.def * 0.4 + awayRat.gk * 0.6) : (homeRat.def * 0.4 + homeRat.gk * 0.6);
+                const goalProb = Math.min(0.62, Math.max(0.20, (attVal / (attVal + defVal)) * 0.85));
 
                 if (Math.random() < goalProb) {
                     if (isHomeAttack) { m.homeScore = (Number(m.homeScore) || 0) + 1; bx = 97; }
                     else { m.awayScore = (Number(m.awayScore) || 0) + 1; bx = 3; }
                     by = 50;
                     evType = 'goal';
-                    evText = `⚽ ГОООООЛ! ${actorName} влучно пробиває у кут воріт! Рахунок ${m.homeScore}:${m.awayScore}`;
-                    banner = `⚽ ГООООЛ! (${m.homeScore}:${m.awayScore})`;
-                    if (actorId) impactMap[actorId] = (Number(impactMap[actorId]) || 0) + 15;
+                    evText = p1Name !== p2Name
+                        ? `⚽ ГОООООЛ! ${p1Name} вивів ${p2Name} віч-на-віч, і той влучно пробив у кут! (${m.homeScore}:${m.awayScore})`
+                        : `⚽ ГОООООЛ! ${p2Name} на дриблінгу увірвався в штрафний і забив! (${m.homeScore}:${m.awayScore})`;
+                    banner = `⚽ ГОООООЛ! ${p2Name} (${m.homeScore}:${m.awayScore})`;
+                    if (p2Id) impactMap[p2Id] = (Number(impactMap[p2Id]) || 0) + 15;
+                    if (p1Id && p1Id !== p2Id) impactMap[p1Id] = (Number(impactMap[p1Id]) || 0) + 8;
                 } else {
-                    evText = `🧤 Сейв! Удар від ${actorName}, але воротар рятує команду!`;
-                    banner = `🧤 Сейв воротаря!`;
+                    const missTypes = [
+                        `😱 Вихід віч-на-віч! ${p1Name} віддав на ${p2Name}, але удар пройшов поруч зі стійкою — мимо!`,
+                        `🧱 СТІЙКА! ${p2Name} замикав простріл від ${p1Name}, але м'яч влучив у каркас воріт!`,
+                        `🧤 СУПЕРСЕЙВ! ${p2Name} потужно пробив після пасу ${p1Name}, та воротар врятував!`
+                    ];
+                    evType = 'danger';
+                    evText = missTypes[Math.floor(Math.random() * missTypes.length)];
+                    banner = `🔥 Удар по воротах (${p2Name})!`;
                 }
-            } else if (roll < 0.55) {
-                evText = `🔥 Небезпечний прохід! ${actorName} загострює біля штрафного майданчика.`;
-                banner = `🔥 Небезпечна атака!`;
+            } else if (roll < 0.25) {
+                const isTopFlank = Math.random() < 0.5;
+                bx = isHomeAttack ? 93 : 7;
+                by = isTopFlank ? 10 : 90;
+                moveType = 'cross';
+                evType = 'danger';
+                evText = `🚩 Кутовий! ${p1Name} подає на ближню стійку на ${p2Name}, але захисники вибивають м'яч.`;
+                banner = `🚩 Кутовий (${p1Name} ➔ ${p2Name})`;
+            } else if (roll < 0.32 && defActorId) {
+                bx = isHomeAttack ? 62 : 38;
+                by = 25 + Math.random() * 50;
+                moveType = 'foul';
+                holderName = defName;
+                const fRoll = Math.random();
+                defSideObj.yellowCards = { ...(defSideObj.yellowCards || {}) };
+                defSideObj.redCards = { ...(defSideObj.redCards || {}) };
+                attSideObj.injured = { ...(attSideObj.injured || {}) };
+
+                if (fRoll < 0.22 && p2Id && !attSideObj.injured[p2Id]) {
+                    attSideObj.injured[p2Id] = true;
+                    evType = 'card-r';
+                    evText = `🚑 ТРАВМА! ${p2Name} отримав пошкодження після жорсткого підкату — потрібна заміна!`;
+                    banner = `🚑 Травма: ${p2Name}`;
+                } else if (defSideObj.yellowCards[defActorId] || fRoll < 0.18) {
+                    defSideObj.redCards[defActorId] = true;
+                    evType = 'card-r';
+                    evText = `🟥 ЧЕРВОНА КАРТКА! ${defName} збиває ${p2Name} при виході віч-на-віч — вилучення!`;
+                    banner = `🟥 Вилучення: ${defName}`;
+                } else {
+                    defSideObj.yellowCards[defActorId] = true;
+                    evType = 'card-y';
+                    evText = `🟨 Жовта картка! ${defName} зриває швидку атаку, яку розганяв ${p2Name}.`;
+                    banner = `🟨 Жовта картка: ${defName}`;
+                }
+            } else if (roll < 0.68) {
+                const flankY = Math.random() < 0.5 ? (14 + Math.random() * 18) : (68 + Math.random() * 18);
+                bx = isHomeAttack ? (66 + Math.random() * 20) : (14 + Math.random() * 20);
+                by = flankY;
+                moveType = 'run';
+                const modes = [
+                    `⚡ Перехоплення в центрі! ${p1Name} віддав точний пас на ${p2Name} — швидка атака по флангу!`,
+                    `🏃 Стрімкий прорив! ${p1Name} обігрався в стінку з ${p2Name} біля штрафного майданчика.`,
+                    `🎯 Розрізний пас! ${p1Name} знайшов передачею ${p2Name} у вільній зоні!`
+                ];
+                evText = modes[Math.floor(Math.random() * modes.length)];
+                banner = `⚡ ${p1Name} ➔ ${p2Name}`;
             } else {
-                evText = `🔄 Контроль м'яча у центрі поля (${gameMin}'). ${actorName} шукає вільну зону.`;
+                bx = isHomeAttack ? (48 + Math.random() * 16) : (36 + Math.random() * 16);
+                by = 25 + Math.random() * 50;
+                moveType = 'pass';
+                evText = p1Name !== p2Name
+                    ? `🔄 Контроль м'яча: ${p1Name} віддав пас ${p2Name} у центрі поля.`
+                    : `🔄 ${p2Name} притримує м'яч у центрі та шукає варіанти для розвитку атаки.`;
+                banner = `⚽ М'яч у ${p2Name}`;
             }
 
-            const nextEvents = [...(m.events || []).slice(-24), { min: gameMin, text: evText, type: evType }];
+            const hS = Number(m.homeScore) || 0;
+            const aS = Number(m.awayScore) || 0;
+            const maxHLead = Math.max(Number(m.maxHomeLead) || 0, hS - aS);
+            const maxALead = Math.max(Number(m.maxAwayLead) || 0, aS - hS);
+
+            const nextEvents = [...(m.events || []).slice(-29), { min: gameMin, text: evText, type: evType }];
             const patchObj = {
                 phase: elapsed < HALF_MS ? 'half1' : 'half2',
                 lastTickIdx: tickIdx,
-                homeScore: Number(m.homeScore) || 0,
-                awayScore: Number(m.awayScore) || 0,
+                homeScore: hS,
+                awayScore: aS,
+                maxHomeLead: maxHLead,
+                maxAwayLead: maxALead,
+                fromX: Math.round(prevX),
+                fromY: Math.round(prevY),
                 ballX: Math.round(bx),
                 ballY: Math.round(by),
+                ballHolderName: holderName,
+                ballHolderIsAway: !isHomeAttack,
+                moveType,
                 bannerText: banner,
                 events: nextEvents,
-                impact: impactMap
+                impact: impactMap,
+                home: sideHome,
+                away: sideAway
             };
             await fbRequest('PATCH', `/clan_matches/${m.id}.json`, patchObj);
             return { ...m, ...patchObj };
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 5 з 7                     ║ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 5.2 з 7                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ -->
-/* ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║ -->
-/* ║   menedger/match.html (6/7): Лобі ботів та інтерфейс матчу   ║ -->
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 6.1 з 7                    ║ */
+/* ║   menedger/match.html (6.1): Лобі ботів та таймери матчу     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function renderNoLiveMatchScreen(prepMatch) {
             const root = document.getElementById('match-root');
@@ -473,7 +646,7 @@
                 <div class="card-box">
                     <div style="font-weight:900; font-size:0.96rem; color:#4ade80; margin-bottom:6px;">🤖 Тренувальний матч проти Бота</div>
                     <div style="font-size:0.76rem; color:#94a3b8; line-height:1.4; margin-bottom:10px;">
-                        Миттєвий спаринг (2 тайми по 10 хв + 2 хв перерва) для перевірки тактики, замін і заробітку кристалів за активність (<b>+5 💎</b> за перемогу).
+                        Миттєвий спаринг (2 тайми по 5 хв + 1 хв перерва) з реальними пасами, виходами віч-на-віч, картками та замінами (<b>+5 💎</b> за перемогу).
                     </div>
                     ${myClan ? (isStaff ? `
                         <select id="bot-difficulty-sel">
@@ -491,10 +664,7 @@
 
             const startBtn = document.getElementById('btn-start-bot-match');
             if (startBtn) {
-                startBtn.onclick = () => {
-                    const mode = Number(document.getElementById('bot-difficulty-sel').value);
-                    startBotTrainingMatch(mode);
-                };
+                startBtn.onclick = () => startBotTrainingMatch(Number(document.getElementById('bot-difficulty-sel').value));
             }
         }
 
@@ -523,11 +693,22 @@
                 const playSec = Math.floor((isSecond ? (elapsed - BREAK_MS) : elapsed) / 1000);
                 timerStr = `${String(Math.floor(playSec / 60)).padStart(2, '0')}:${String(playSec % 60).padStart(2, '0')}`;
             }
-
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 6.1 з 7                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 6.2 з 7                    ║ */
+/* ║   menedger/match.html (6.2): 2D-поле, місток та хроніка      ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
             const isHome = myClan && m.homeClanId === myClan.id;
             const isAway = myClan && m.awayClanId === myClan.id;
             const sideKey = isHome ? 'home' : (isAway ? 'away' : null);
             const sideData = sideKey ? (m[sideKey] || {}) : null;
+
+            const hY = Object.keys(m.home?.yellowCards || {}).length;
+            const hR = Object.keys(m.home?.redCards || {}).length;
+            const aY = Object.keys(m.away?.yellowCards || {}).length;
+            const aR = Object.keys(m.away?.redCards || {}).length;
 
             let subConfirmHTML = '';
             if (sideData && sideData.pendingSub && sideData.pendingSub.inPid === myId) {
@@ -547,8 +728,11 @@
 
             if (isStaff) {
                 const curForm = sideData.formation || '2-3-1';
-                const onFieldIds = Object.values(sideData.lineup || {}).filter(Boolean);
-                const benchIds = Object.keys(myClan.members || {}).filter(pid => !onFieldIds.includes(pid));
+                const injuredMap = sideData.injured || {};
+                const redMap = sideData.redCards || {};
+                const onFieldIds = Object.values(sideData.lineup || {}).filter(pid => pid && !redMap[pid]);
+                const benchIds = Object.keys(myClan.members || {}).filter(pid => !onFieldIds.includes(pid) && !redMap[pid]);
+
                 coachPanelHTML = `
                     <div class="card-box" style="border-color:#f59e0b;">
                         <div style="font-weight:900; font-size:0.86rem; color:#facc15; margin-bottom:8px;">📋 Тренерський місток (Тактика та Заміни)</div>
@@ -560,7 +744,7 @@
                         </select>
                         ${benchIds.length && onFieldIds.length ? `
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
-                                <select id="sub-out-sel" style="margin:0;">${onFieldIds.map(pid => `<option value="${pid}">З поля: ${cleanNick(pid)}</option>`).join('')}</select>
+                                <select id="sub-out-sel" style="margin:0;">${onFieldIds.map(pid => `<option value="${pid}">З поля: ${cleanNick(pid)}${injuredMap[pid] ? ' 🚑' : ''}</option>`).join('')}</select>
                                 <select id="sub-in-sel" style="margin:0;">${benchIds.map(pid => `<option value="${pid}">На поле: ${cleanNick(pid)}</option>`).join('')}</select>
                             </div>
                             <button type="button" class="btn btn-amber" id="btn-request-sub">🔄 Викликати гравця на заміну</button>
@@ -568,6 +752,14 @@
                     </div>
                 `;
             }
+
+            const fx = Number(m.fromX) || 50, fy = Number(m.fromY) || 50;
+            const bx = Number(m.ballX) || 50, by = Number(m.ballY) || 50;
+            const lineColor = m.moveType === 'shot' ? '#ef4444' : (m.moveType === 'cross' ? '#facc15' : '#38bdf8');
+            const zoneColor = bx > 60 ? 'rgba(56, 189, 248, 0.25)' : (bx < 40 ? 'rgba(239, 68, 68, 0.25)' : 'rgba(255,255,255,0.12)');
+            const holderLabel = m.ballHolderName
+                ? `<div class="ball-player-tag ${m.ballHolderIsAway ? 'away' : ''}">${m.ballHolderName}</div>`
+                : '';
 
             const feedHTML = [...(m.events || [])].reverse().map(ev => `
                 <div class="feed-item ${ev.type || ''}"><b style="color:#38bdf8;">${ev.min}'</b> ${ev.text}</div>
@@ -578,15 +770,31 @@
                 <div class="scoreboard">
                     <div class="sb-phase ${phaseClass}">${phaseLabel} • ⏱️ ${timerStr}</div>
                     <div class="sb-teams">
-                        <div class="sb-tname">${m.homeClanName}</div>
+                        <div>
+                            <div class="sb-tname">${m.homeClanName}</div>
+                            <div class="sb-cards-row">🟨 ${hY} • 🟥 ${hR}</div>
+                        </div>
                         <div class="sb-score">${m.homeScore || 0}:${m.awayScore || 0}</div>
-                        <div class="sb-tname">${m.awayClanName}</div>
+                        <div>
+                            <div class="sb-tname">${m.awayClanName}</div>
+                            <div class="sb-cards-row">🟨 ${aY} • 🟥 ${aR}</div>
+                        </div>
                     </div>
                 </div>
                 <div class="pitch-tracker">
-                    <div class="pitch-mid"></div><div class="pitch-circle"></div>
-                    <div class="pitch-box-l"></div><div class="pitch-box-r"></div>
-                    <div class="ball-marker" style="left:${m.ballX || 50}%; top:${m.ballY || 50}%;">⚽</div>
+                    <svg class="pitch-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <line x1="50" y1="0" x2="50" y2="100" stroke="rgba(255,255,255,0.55)" stroke-width="0.6" />
+                        <ellipse cx="50" cy="50" rx="9" ry="15" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.6" />
+                        <rect x="0" y="24" width="15" height="52" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.6" />
+                        <rect x="85" y="24" width="15" height="52" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.6" />
+                        <circle cx="${bx}" cy="${by}" r="13" fill="${zoneColor}" />
+                        <circle cx="${fx}" cy="${fy}" r="1.8" fill="#ffffff" />
+                        <line x1="${fx}" y1="${fy}" x2="${bx}" y2="${by}" stroke="${lineColor}" stroke-width="1.4" stroke-dasharray="2.5,1.8" />
+                    </svg>
+                    <div class="ball-holder-wrap" style="left:${bx}%; top:${by}%;">
+                        <div class="ball-marker">⚽</div>
+                        ${holderLabel}
+                    </div>
                     <div class="attack-banner">${m.bannerText || '⚽ Матч триває'}</div>
                 </div>
                 ${coachPanelHTML}
@@ -599,11 +807,11 @@
             attachMatchEvents(m, sideKey, sideData, isHome, startAt);
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 6 з 7                     ║ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 6.2 з 7                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 7 з 7                     ║ */
-/* ║   menedger/match.html (7/7): Обробники дій, цикл та фінал    ║ -->
+/* ║   menedger/match.html (7/7): Обробники дій, цикл та фінал    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function attachMatchEvents(m, sideKey, sideData, isHome, startAt) {
             const confirmSubBtn = document.getElementById('btn-confirm-sub-in');
