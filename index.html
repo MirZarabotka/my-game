@@ -219,10 +219,10 @@
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 1 з 15                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 15                    ║ */
-/* ║   Стилі бічних панелей, нижнього дока та оптимізація iOS     ║ -->
-/* ╚══════════════════════════════════════════════════════════════╝ */
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 2 з 15                    ║ -->
+<!-- ║   Стилі бічних панелей, нижнього дока та оптимізація iOS     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
         .left-icon-rail {
             position: absolute;
             left: 12px;
@@ -308,6 +308,37 @@
         .sp-title { font-size: 0.72rem; font-weight: 900; color: #f8fafc; }
         .sp-sub { font-size: 0.62rem; font-weight: 800; color: #facc15; }
 
+        .manager-center-dock {
+            position: absolute;
+            bottom: 74px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: center;
+            pointer-events: auto;
+        }
+        .manager-launch-btn {
+            width: 100%;
+            max-width: 382px;
+            text-decoration: none;
+            color: #ffffff;
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.92), rgba(16, 185, 129, 0.88));
+            backdrop-filter: blur(12px);
+            border: 1.5px solid #7dd3fc;
+            border-radius: 18px;
+            padding: 11px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 900;
+            font-size: 0.92rem;
+            letter-spacing: 0.3px;
+            box-shadow: 0 10px 26px rgba(2, 132, 199, 0.45);
+            transition: transform 0.15s;
+        }
+        .manager-launch-btn:active { transform: scale(0.96); }
+
         .bottom-dock {
             position: absolute;
             bottom: 16px;
@@ -367,6 +398,7 @@
         html.ios-lite .coins-pill,
         html.ios-lite .rail-icon-btn,
         html.ios-lite .side-pill-btn,
+        html.ios-lite .manager-launch-btn,
         html.ios-lite .bottom-nav-btn {
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
@@ -458,6 +490,13 @@
                 <span class="sp-icon">💬</span>
                 <span class="sp-title" data-i18n="chat">Чат</span>
                 <span class="duel-badge" id="chat-unread-badge">0</span>
+            </a>
+        </div>
+
+        <div class="manager-center-dock">
+            <a href="menedger/index.html" class="manager-launch-btn">
+                <span>🏟️</span>
+                <span>Футбольний Менеджер</span>
             </a>
         </div>
 
