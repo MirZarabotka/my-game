@@ -507,10 +507,9 @@
 /* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║ */
-/* ║   menedger/index.html (5/7): 2D-селище, доріжки та ділянки   ║ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 5.1 з 8                    ║ */
+/* ║   menedger/index.html (5.1): Дерева, таблички та стіни/дах   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-        
         const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
         const leavesMat = new THREE.MeshStandardMaterial({ color: 0x15803d });
         [[-11, -11], [11, -11], [-11, 11], [11, 11], [-11, 0], [11, 0], [0, -11]].forEach(([tx, tz]) => {
@@ -531,77 +530,155 @@
             { x: -7.5, z: 7.5 },  { x: 7.5, z: 7.5 }
         ];
 
-        function makeLabelSprite(text, bgColor = '#0f172a', borderColor = '#38bdf8') {
-            const c = document.createElement('canvas');
-            c.width = 256; c.height = 84;
-            const ctx = c.getContext('2d');
+        function drawLabelCanvas(canvas, text, bgColor, borderColor) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = bgColor;
-            ctx.beginPath(); ctx.roundRect(8, 8, 240, 68, 18); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(8, 8, canvas.width - 16, canvas.height - 16, 18); ctx.fill();
             ctx.strokeStyle = borderColor; ctx.lineWidth = 5; ctx.stroke();
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 26px "Segoe UI", sans-serif';
+            ctx.font = 'bold 24px "Segoe UI", sans-serif';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(text, 128, 43);
+            ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+        }
+
+        function makeLabelSprite(text, bgColor = '#0f172a', borderColor = '#38bdf8') {
+            const c = document.createElement('canvas');
+            c.width = 320; c.height = 84;
+            drawLabelCanvas(c, text, bgColor, borderColor);
             const tex = new THREE.CanvasTexture(c);
             tex.colorSpace = THREE.SRGBColorSpace;
             const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-            spr.scale.set(3.4, 1.12, 1);
+            spr.scale.set(4.1, 1.08, 1);
+            spr.userData.canvas = c;
+            spr.userData.tex = tex;
             return spr;
         }
 
-        function create3DBuildingMesh(buildId, lvl, isConstructing) {
+        function addWindowsAndDoor(group, w, h, d, wallColor, roofColor) {
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(w, h, d),
+                new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.5 })
+            );
+            body.position.y = 0.22 + h / 2;
+            group.add(body);
+
+            const trim = new THREE.Mesh(
+                new THREE.BoxGeometry(w + 0.25, 0.16, d + 0.25),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+            );
+            trim.position.y = 0.22 + h + 0.08;
+            const roof = new THREE.Mesh(
+                new THREE.ConeGeometry(Math.max(w, d) * 0.78, 0.9, 4),
+                new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.4 })
+            );
+            roof.rotation.y = Math.PI / 4;
+            roof.position.y = 0.22 + h + 0.58;
+            group.add(trim, roof);
+
+            const door = new THREE.Mesh(
+                new THREE.BoxGeometry(0.55, 0.85, 0.08),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b })
+            );
+            door.position.set(0, 0.22 + 0.42, d / 2 + 0.03);
+            group.add(door);
+
+            const winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+            [-w * 0.3, w * 0.3].forEach(wx => {
+                const winFront = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.08), winMat);
+                winFront.position.set(wx, 0.22 + h * 0.62, d / 2 + 0.03);
+                group.add(winFront);
+            });
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 5.1 з 8                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        /* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 5.2 з 8                    ║ */
+/* ║   menedger/index.html (5.2): 8 типів споруд та render3DPlots ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        function create3DBuildingMesh(buildId, lvl, isConstructing, leftSec = 0) {
             const g = new THREE.Group();
-            const scaleBoost = 1 + Math.min(0.35, (lvl - 1) * 0.06);
+            const sc = 1 + Math.min(0.28, (lvl - 1) * 0.05);
 
             const foundation = new THREE.Mesh(
-                new THREE.BoxGeometry(3.8, 0.22, 3.8),
-                new THREE.MeshStandardMaterial({ color: isConstructing ? 0xeab308 : 0x334155 })
+                new THREE.BoxGeometry(4.0, 0.22, 4.0),
+                new THREE.MeshStandardMaterial({ color: isConstructing ? 0xd97706 : 0x334155, roughness: 0.8 })
             );
             foundation.position.y = 0.11;
             g.add(foundation);
 
-            const colors = {
-                canteen: [0xf97316, 0xffedd5], track: [0x0284c7, 0xe0f2fe],
-                pitch: [0x15803d, 0xffffff], gym: [0xdc2626, 0x1e293b],
-                club: [0x9333ea, 0xf3e8ff], tactics: [0x1d4ed8, 0xdbeafe],
-                personal: [0xd97706, 0xfef3c7], medcenter: [0xf8fafc, 0xef4444]
-            };
-            const [mainCol, roofCol] = colors[buildId] || [0x3b82f6, 0xffffff];
-
-            if (buildId === 'pitch') {
-                const miniField = new THREE.Mesh(
-                    new THREE.BoxGeometry(3.4, 0.14, 2.5),
-                    new THREE.MeshStandardMaterial({ color: 0x22c55e })
+            if (buildId === 'canteen') {
+                addWindowsAndDoor(g, 2.7 * sc, 1.35 * sc, 2.1 * sc, 0xea580c, 0x7c2d12);
+                const awning = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.08, 0.9), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
+                awning.position.set(0, 1.15, 1.35);
+                g.add(awning);
+            } else if (buildId === 'track') {
+                const trackRing = new THREE.Mesh(
+                    new THREE.RingGeometry(1.05, 1.65, 28),
+                    new THREE.MeshStandardMaterial({ color: 0xdc2626, side: THREE.DoubleSide })
                 );
-                miniField.position.y = 0.25;
-                g.add(miniField);
-                [-1.55, 1.55].forEach(gx => {
-                    const goal = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.55, 1.1), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true }));
-                    goal.position.set(gx, 0.55, 0);
+                trackRing.rotation.x = -Math.PI / 2;
+                trackRing.position.y = 0.24;
+                const laneLine = new THREE.Mesh(
+                    new THREE.RingGeometry(1.33, 1.37, 28),
+                    new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+                );
+                laneLine.rotation.x = -Math.PI / 2;
+                laneLine.position.y = 0.25;
+                g.add(trackRing, laneLine);
+                addWindowsAndDoor(g, 1.5, 1.0, 1.2, 0x0284c7, 0xe0f2fe);
+            } else if (buildId === 'pitch') {
+                const miniField = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.12, 2.6), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
+                miniField.position.y = 0.26;
+                const midLine = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.13, 2.5), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+                midLine.position.y = 0.27;
+                g.add(miniField, midLine);
+                [-1.65, 1.65].forEach(gx => {
+                    const goal = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.65, 1.15), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true }));
+                    goal.position.set(gx, 0.62, 0);
                     g.add(goal);
                 });
+            } else if (buildId === 'gym') {
+                addWindowsAndDoor(g, 2.8 * sc, 1.5 * sc, 2.3 * sc, 0xb91c1c, 0x1e293b);
+                const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+                bar.rotation.z = Math.PI / 2;
+                bar.position.set(0, 0.22 + 1.5 * sc + 1.05, 0);
+                g.add(bar);
+            } else if (buildId === 'club') {
+                addWindowsAndDoor(g, 2.7 * sc, 1.45 * sc, 2.2 * sc, 0x7e22ce, 0x3b0764);
+                const neon = new THREE.Mesh(new THREE.BoxGeometry(2.8 * sc, 0.14, 2.3 * sc), new THREE.MeshBasicMaterial({ color: 0xe879f9 }));
+                neon.position.y = 0.22 + 1.45 * sc;
+                g.add(neon);
+            } else if (buildId === 'tactics') {
+                addWindowsAndDoor(g, 2.6 * sc, 1.55 * sc, 2.2 * sc, 0x1d4ed8, 0x0f172a);
+            } else if (buildId === 'personal') {
+                addWindowsAndDoor(g, 2.4 * sc, 1.45 * sc, 2.1 * sc, 0xd97706, 0x78350f);
             } else {
-                const bodyH = (1.3 + lvl * 0.14) * scaleBoost;
-                const body = new THREE.Mesh(
-                    new THREE.BoxGeometry(2.6 * scaleBoost, bodyH, 2.3 * scaleBoost),
-                    new THREE.MeshStandardMaterial({ color: mainCol, roughness: 0.55 })
-                );
-                body.position.y = 0.2 + bodyH / 2;
-                g.add(body);
+                addWindowsAndDoor(g, 2.7 * sc, 1.5 * sc, 2.2 * sc, 0xf8fafc, 0xdc2626);
+                const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, 0.1), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+                const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.1), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+                crossH.position.set(0, 1.25, 1.15 * sc);
+                crossV.position.set(0, 1.25, 1.15 * sc);
+                g.add(crossH, crossV);
+            }
 
-                const roof = new THREE.Mesh(
-                    new THREE.ConeGeometry(2.05 * scaleBoost, 0.95, 4),
-                    new THREE.MeshStandardMaterial({ color: roofCol, roughness: 0.45 })
+            if (isConstructing) {
+                const scaffold = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.3, 2.2, 3.0),
+                    new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true })
                 );
-                roof.rotation.y = Math.PI / 4;
-                roof.position.y = 0.2 + bodyH + 0.45;
-                g.add(roof);
+                scaffold.position.y = 1.25;
+                g.add(scaffold);
             }
 
             const meta = BUILDINGS_META[buildId];
-            const tag = isConstructing ? `⏳ ${meta.name}` : `${meta.icon} Ур.${lvl}`;
+            const tag = isConstructing
+                ? `⏳ ${meta.name} (${formatDuration(leftSec)})`
+                : `${meta.icon} ${meta.name} • Ур.${lvl}`;
             const spr = makeLabelSprite(tag, isConstructing ? '#713f12' : '#0f172a', isConstructing ? '#facc15' : '#38bdf8');
-            spr.position.y = 3.1;
+            spr.position.y = 3.15;
+            if (isConstructing) spr.userData.isTimerSprite = true;
             g.add(spr);
             return g;
         }
@@ -609,10 +686,12 @@
         const plotsGroup = new THREE.Group();
         scene.add(plotsGroup);
         let interactiveMeshes = [];
+        let activeTimerSprite = null;
 
         function render3DPlots() {
             plotsGroup.clear();
             interactiveMeshes = [];
+            activeTimerSprite = null;
             const t = mgrState.activeTimer;
 
             for (let i = 0; i < 8; i++) {
@@ -622,9 +701,11 @@
 
                 let obj;
                 if (isBuildingThis) {
-                    obj = create3DBuildingMesh(t.buildId, t.targetLvl, true);
+                    const leftSec = Math.max(0, (Number(t.finishAt) - Date.now()) / 1000);
+                    obj = create3DBuildingMesh(t.buildId, t.targetLvl, true, leftSec);
+                    obj.traverse(c => { if (c.userData && c.userData.isTimerSprite) activeTimerSprite = c; });
                 } else if (slot) {
-                    obj = create3DBuildingMesh(slot.id, slot.lvl, false);
+                    obj = create3DBuildingMesh(slot.id, slot.lvl, false, 0);
                 } else {
                     obj = new THREE.Group();
                     const pad = new THREE.Mesh(
@@ -654,7 +735,7 @@
             }
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 5 з 6                     ║ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 5.2 з 8                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║ */
@@ -895,6 +976,7 @@
 /* ║                    ПОЧАТОК ЧАСТИНИ 8 з 8                     ║ */
 /* ║   menedger/index.html (8/8): Навики, реклама та запуск 3D    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+                
             else if (meta.type === 'skills') {
                 const cap = Math.min(99, 25 + slot.lvl * 12);
                 meta.skills.forEach(sk => {
@@ -993,12 +1075,22 @@
             render3DPlots();
 
             setInterval(() => {
-                if (mgrState.activeTimer) {
-                    const done = checkCompletedTimer();
-                    if (done) {
-                        render3DPlots();
-                        renderHUD();
-                    }
+                const t = mgrState.activeTimer;
+                if (!t) return;
+                const done = checkCompletedTimer();
+                if (done) {
+                    render3DPlots();
+                    renderHUD();
+                } else if (activeTimerSprite && activeTimerSprite.userData.canvas) {
+                    const meta = BUILDINGS_META[t.buildId];
+                    const leftSec = Math.max(0, (Number(t.finishAt) - Date.now()) / 1000);
+                    drawLabelCanvas(
+                        activeTimerSprite.userData.canvas,
+                        `⏳ ${meta.name} (${formatDuration(leftSec)})`,
+                        '#713f12',
+                        '#facc15'
+                    );
+                    activeTimerSprite.userData.tex.needsUpdate = true;
                 }
             }, 1000);
         }
