@@ -7,6 +7,13 @@
     <title>Penalty 3D — 3D Тренувальна База</title>
     <script>
         (function() {
+            var savedHash = sessionStorage.getItem('tg_launch_hash');
+            if ((!window.location.hash || !window.location.hash.includes('tgWebAppData')) && savedHash) {
+                try { history.replaceState(null, '', window.location.pathname + window.location.search + savedHash); } catch (e) {}
+            } else if (window.location.hash && window.location.hash.includes('tgWebAppData')) {
+                sessionStorage.setItem('tg_launch_hash', window.location.hash);
+            }
+
             var s1 = document.createElement('script');
             s1.src = 'https://' + 'telegram.org/js/telegram-web-app.js';
             document.head.appendChild(s1);
