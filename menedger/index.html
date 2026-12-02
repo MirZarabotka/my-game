@@ -441,7 +441,6 @@
             return false;
         }
 
-        // Ізометрична 3D-сцена футбольного містечка
         const vpEl = document.getElementById('base-3d-canvas');
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x0b1322);
@@ -468,31 +467,26 @@
         sun.position.set(16, 28, 10);
         scene.add(sun);
 
-        // Текстура асфальтованого кварталу з дорожньою розміткою, зебрами та газонами
         function createCityGroundTexture() {
             const c = document.createElement('canvas');
             c.width = 1024; c.height = 1024;
             const ctx = c.getContext('2d');
 
-            // Темний асфальт як на референсі
             ctx.fillStyle = '#333842';
             ctx.fillRect(0, 0, 1024, 1024);
 
-            // Світло-сірі тротуарні квартали
-            ctx.fillStyle = '#64748b';
-            const blocks = [,
- ,
- ,
-                [594, 594, 390, 390]
-            ];
-            blocks.forEach(([bx, by, bw, bh]) => {
-                ctx.fillRect(bx, by, bw, bh);
-                ctx.fillStyle = '#16a34a';
-                ctx.fillRect(bx + 18, by + 18, bw - 36, bh - 36);
+            const q1 = { x: 40, y: 40, w: 390, h: 390 };
+            const q2 = { x: 594, y: 40, w: 390, h: 390 };
+            const q3 = { x: 40, y: 594, w: 390, h: 390 };
+            const q4 = { x: 594, y: 594, w: 390, h: 390 };
+
+            [q1, q2, q3, q4].forEach((b) => {
                 ctx.fillStyle = '#64748b';
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+                ctx.fillStyle = '#16a34a';
+                ctx.fillRect(b.x + 18, b.y + 18, b.w - 36, b.h - 36);
             });
 
-            // Пунктирна біла розмітка на головних проспектах
             ctx.strokeStyle = 'rgba(255,255,255,0.75)';
             ctx.lineWidth = 6;
             ctx.setLineDash([24, 22]);
@@ -502,7 +496,6 @@
             ctx.stroke();
             ctx.setLineDash([]);
 
-            // Пішохідні переходи (зебри) біля центрального перехрестя
             ctx.fillStyle = 'rgba(255,255,255,0.85)';
             for (let i = -54; i <= 54; i += 22) {
                 ctx.fillRect(512 + i - 6, 412, 12, 32);
@@ -530,7 +523,6 @@
         cityPlatform.position.y = -0.6;
         scene.add(cityPlatform);
 
-        // Центральний сквер із фонтаном на перехресті (як на скріншоті)
         const plaza = new THREE.Group();
         const plazaGrass = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 2.6), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
         plazaGrass.position.y = 0.07;
