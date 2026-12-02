@@ -370,8 +370,8 @@
 /* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 7                     ║ */
-/* ║   menedger/index.html (4/7): 3D-сцена бази, поле і доріжки   ║ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 8                     ║ */
+/* ║   menedger/index.html (4/8): Ізометричне місто, асфальт, фонтан ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function resolveMyId() {
             const tgObj = window.Telegram && window.Telegram.WebApp;
@@ -441,14 +441,13 @@
             return false;
         }
 
-        // Ініціалізація 3D-сцени тренувальної бази
+        // Ізометрична 3D-сцена футбольного містечка
         const vpEl = document.getElementById('base-3d-canvas');
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x07192c);
-        scene.fog = new THREE.FogExp2(0x07192c, 0.018);
+        scene.background = new THREE.Color(0x0b1322);
 
-        const camera = new THREE.PerspectiveCamera(42, vpEl.clientWidth / vpEl.clientHeight, 0.1, 120);
-        camera.position.set(0, 18, 20);
+        const camera = new THREE.PerspectiveCamera(36, vpEl.clientWidth / vpEl.clientHeight, 0.1, 140);
+        camera.position.set(18, 19, 18);
 
         const renderer = new THREE.WebGLRenderer({ antialias: !isIOS, powerPreference: isIOS ? 'default' : 'high-performance' });
         renderer.setSize(vpEl.clientWidth, vpEl.clientHeight);
@@ -458,76 +457,116 @@
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.enablePan = false;
-        controls.minDistance = 12;
-        controls.maxDistance = 30;
-        controls.maxPolarAngle = Math.PI / 2.3;
-        controls.target.set(0, 0, 0);
+        controls.minDistance = 14;
+        controls.maxDistance = 36;
+        controls.maxPolarAngle = Math.PI / 2.35;
+        controls.target.set(0, 0.5, 0);
         controls.update();
 
-        scene.add(new THREE.AmbientLight(0xffffff, 1.35));
-        const sun = new THREE.DirectionalLight(0xffffff, 1.8);
-        sun.position.set(12, 24, 14);
+        scene.add(new THREE.AmbientLight(0xdbeafe, 1.25));
+        const sun = new THREE.DirectionalLight(0xffffff, 2.0);
+        sun.position.set(16, 28, 10);
         scene.add(sun);
 
-        // Острів-основа тренувального містечка
-        const earthBase = new THREE.Mesh(
+        // Текстура асфальтованого кварталу з дорожньою розміткою, зебрами та газонами
+        function createCityGroundTexture() {
+            const c = document.createElement('canvas');
+            c.width = 1024; c.height = 1024;
+            const ctx = c.getContext('2d');
+
+            // Темний асфальт як на референсі
+            ctx.fillStyle = '#333842';
+            ctx.fillRect(0, 0, 1024, 1024);
+
+            // Світло-сірі тротуарні квартали
+            ctx.fillStyle = '#64748b';
+            const blocks = [,
+ ,
+ ,
+                [594, 594, 390, 390]
+            ];
+            blocks.forEach(([bx, by, bw, bh]) => {
+                ctx.fillRect(bx, by, bw, bh);
+                ctx.fillStyle = '#16a34a';
+                ctx.fillRect(bx + 18, by + 18, bw - 36, bh - 36);
+                ctx.fillStyle = '#64748b';
+            });
+
+            // Пунктирна біла розмітка на головних проспектах
+            ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+            ctx.lineWidth = 6;
+            ctx.setLineDash([24, 22]);
+            ctx.beginPath();
+            ctx.moveTo(512, 0); ctx.lineTo(512, 1024);
+            ctx.moveTo(0, 512); ctx.lineTo(1024, 512);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Пішохідні переходи (зебри) біля центрального перехрестя
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            for (let i = -54; i <= 54; i += 22) {
+                ctx.fillRect(512 + i - 6, 412, 12, 32);
+                ctx.fillRect(512 + i - 6, 580, 12, 32);
+                ctx.fillRect(412, 512 + i - 6, 32, 12);
+                ctx.fillRect(580, 512 + i - 6, 32, 12);
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        const cityPlatform = new THREE.Mesh(
             new THREE.BoxGeometry(26, 1.2, 26),
-            new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.9 })
+            [
+                new THREE.MeshStandardMaterial({ color: 0x1e293b }),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b }),
+                new THREE.MeshStandardMaterial({ map: createCityGroundTexture(), roughness: 0.85 }),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a }),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b }),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b })
+            ]
         );
-        earthBase.position.y = -0.65;
-        scene.add(earthBase);
+        cityPlatform.position.y = -0.6;
+        scene.add(cityPlatform);
 
-        const grassLawn = new THREE.Mesh(
-            new THREE.BoxGeometry(25.2, 0.2, 25.2),
-            new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.85 })
-        );
-        grassLawn.position.y = -0.05;
-        scene.add(grassLawn);
-
-        // Центральний міні-стадіон та доріжки
-        const centerCircle = new THREE.Mesh(
-            new THREE.RingGeometry(2.1, 2.35, 32),
-            new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
-        );
-        centerCircle.rotation.x = -Math.PI / 2;
-        centerCircle.position.y = 0.06;
-        scene.add(centerCircle);
-
-        const roadMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 });
-        const mainRoadZ = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 22), roadMat);
-        mainRoadZ.position.y = 0.04;
-        scene.add(mainRoadZ);
-
-        [-7.5, -2.5, 2.5, 7.5].forEach(zPos => {
-            const crossRoad = new THREE.Mesh(new THREE.BoxGeometry(15, 0.08, 1.0), roadMat);
-            crossRoad.position.set(0, 0.04, zPos);
-            scene.add(crossRoad);
-        });
+        // Центральний сквер із фонтаном на перехресті (як на скріншоті)
+        const plaza = new THREE.Group();
+        const plazaGrass = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 2.6), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
+        plazaGrass.position.y = 0.07;
+        const fountainRim = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 0.25, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+        fountainRim.position.y = 0.22;
+        const fountainWater = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.27, 16), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        fountainWater.position.y = 0.23;
+        plaza.add(plazaGrass, fountainRim, fountainWater);
+        scene.add(plaza);
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 7                     ║ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 8                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 5.1 з 8                    ║ */
-/* ║   menedger/index.html (5.1): Дерева, таблички та стіни/дах   ║ */
+/* ║   menedger/index.html (5.1): Ізометричні будівлі з вікнами   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+        // Декоративні міські сквери з кубічними деревами
         const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
-        const leavesMat = new THREE.MeshStandardMaterial({ color: 0x15803d });
-        [[-11, -11], [11, -11], [-11, 11], [11, 11], [-11, 0], [11, 0], [0, -11]].forEach(([tx, tz]) => {
+        const leavesMat = new THREE.MeshStandardMaterial({ color: 0x16a34a });
+        [[-10.5, -10.5], [10.5, -10.5], [-10.5, 10.5], [10.5, 10.5], [-3.2, -3.2], [3.2, 3.2]].forEach(([tx, tz]) => {
             const tree = new THREE.Group();
-            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.1, 7), trunkMat);
-            trunk.position.y = 0.55;
-            const crown = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.2, 8), leavesMat);
-            crown.position.y = 1.9;
+            const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.7, 0.26), trunkMat);
+            trunk.position.y = 0.35;
+            const crown = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, 0.95), leavesMat);
+            crown.position.y = 1.15;
             tree.add(trunk, crown);
             tree.position.set(tx, 0, tz);
             scene.add(tree);
         });
 
+        // 8 міських ділянок у 4 кварталах
         const PLOT_3D_COORDS = [
-            { x: -7.5, z: -7.5 }, { x: 7.5, z: -7.5 },
-            { x: -7.5, z: -2.5 }, { x: 7.5, z: -2.5 },
-            { x: -7.5, z: 2.5 },  { x: 7.5, z: 2.5 },
-            { x: -7.5, z: 7.5 },  { x: 7.5, z: 7.5 }
+            { x: -7.8, z: -7.8 }, { x: 7.8, z: -7.8 },
+            { x: -7.8, z: -3.5 }, { x: 7.8, z: -3.5 },
+            { x: -7.8, z: 3.5 },  { x: 7.8, z: 3.5 },
+            { x: -7.8, z: 7.8 },  { x: 7.8, z: 7.8 }
         ];
 
         function drawLabelCanvas(canvas, text, bgColor, borderColor) {
@@ -537,7 +576,7 @@
             ctx.beginPath(); ctx.roundRect(8, 8, canvas.width - 16, canvas.height - 16, 18); ctx.fill();
             ctx.strokeStyle = borderColor; ctx.lineWidth = 5; ctx.stroke();
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 24px "Segoe UI", sans-serif';
+            ctx.font = 'bold 23px "Segoe UI", sans-serif';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
         }
@@ -549,51 +588,74 @@
             const tex = new THREE.CanvasTexture(c);
             tex.colorSpace = THREE.SRGBColorSpace;
             const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-            spr.scale.set(4.1, 1.08, 1);
+            spr.scale.set(3.8, 1.0, 1);
             spr.userData.canvas = c;
             spr.userData.tex = tex;
             return spr;
         }
 
+        // Текстура фасаду з рядами вікон як на ізометричному референсі
+        function makeIsoFacadeTexture(wallHex, stripeHex) {
+            const c = document.createElement('canvas');
+            c.width = 128; c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = wallHex;
+            ctx.fillRect(0, 0, 128, 128);
+
+            ctx.fillStyle = stripeHex;
+            ctx.fillRect(0, 0, 128, 14);
+            ctx.fillRect(0, 114, 128, 14);
+
+            for (let y = 24; y <= 88; y += 28) {
+                for (let x = 16; x <= 96; x += 26) {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(x, y, 16, 18);
+                    ctx.fillStyle = '#bae6fd';
+                    ctx.fillRect(x + 2, y + 2, 12, 7);
+                }
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
         function addWindowsAndDoor(group, w, h, d, wallColor, roofColor) {
+            const wallHex = '#' + wallColor.toString(16).padStart(6, '0');
+            const roofHex = '#' + roofColor.toString(16).padStart(6, '0');
+            const facadeTex = makeIsoFacadeTexture(wallHex, roofHex);
+
             const body = new THREE.Mesh(
                 new THREE.BoxGeometry(w, h, d),
-                new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.5 })
+                [
+                    new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.45 }),
+                    new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.45 }),
+                    new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.5 }),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b }),
+                    new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.45 }),
+                    new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.45 })
+                ]
             );
-            body.position.y = 0.22 + h / 2;
+            body.position.y = 0.2 + h / 2;
             group.add(body);
 
-            const trim = new THREE.Mesh(
-                new THREE.BoxGeometry(w + 0.25, 0.16, d + 0.25),
+            // Парапет на даху та вентиляційний блок (ізометричний стиль)
+            const parapet = new THREE.Mesh(
+                new THREE.BoxGeometry(w + 0.16, 0.18, d + 0.16),
                 new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
             );
-            trim.position.y = 0.22 + h + 0.08;
-            const roof = new THREE.Mesh(
-                new THREE.ConeGeometry(Math.max(w, d) * 0.78, 0.9, 4),
-                new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.4 })
-            );
-            roof.rotation.y = Math.PI / 4;
-            roof.position.y = 0.22 + h + 0.58;
-            group.add(trim, roof);
+            parapet.position.y = 0.2 + h + 0.06;
 
-            const door = new THREE.Mesh(
-                new THREE.BoxGeometry(0.55, 0.85, 0.08),
-                new THREE.MeshStandardMaterial({ color: 0x1e293b })
+            const roofUnit = new THREE.Mesh(
+                new THREE.BoxGeometry(w * 0.42, 0.32, d * 0.42),
+                new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 })
             );
-            door.position.set(0, 0.22 + 0.42, d / 2 + 0.03);
-            group.add(door);
-
-            const winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-            [-w * 0.3, w * 0.3].forEach(wx => {
-                const winFront = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.08), winMat);
-                winFront.position.set(wx, 0.22 + h * 0.62, d / 2 + 0.03);
-                group.add(winFront);
-            });
+            roofUnit.position.set(0, 0.2 + h + 0.25, 0);
+            group.add(parapet, roofUnit);
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 5.1 з 8                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-        /* ╔══════════════════════════════════════════════════════════════╗ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 5.2 з 8                    ║ */
 /* ║   menedger/index.html (5.2): 8 типів споруд та render3DPlots ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
@@ -973,77 +1035,31 @@
 /* ║                     КІНЕЦЬ ЧАСТИНИ 7 з 8                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 8 з 8                     ║ */
-/* ║   menedger/index.html (8/8): Навики, реклама та запуск 3D    ║ */
+/* ║    ІЗОМЕТРИЧНИЙ ТРАФІК ТА ЗАПУСК БАЗИ (КІНЕЦЬ ЧАСТИНИ 8)     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-                
-            else if (meta.type === 'skills') {
-                const cap = Math.min(99, 25 + slot.lvl * 12);
-                meta.skills.forEach(sk => {
-                    const curVal = Number(mgrState.skills[sk]) || 40;
-                    const skCost = Math.max(3, Math.floor((curVal - 30) / 4));
-                    const atCap = curVal >= cap;
-                    const r = document.createElement('div');
-                    r.className = 'action-row';
-                    r.innerHTML = `
-                        <div>
-                            <div style="font-weight:900; font-size:0.84rem;">${SKILLS_LABELS[sk]}: <b style="color:#38bdf8;">${curVal}</b> / ${cap}</div>
-                            <div style="font-size:0.68rem; color:#94a3b8;">Витрачає 10% ⚡ Енергії та дає +15 XP</div>
-                        </div>
-                        <button type="button" class="act-btn ${atCap ? 'locked' : 'green'}">${atCap ? 'Макс. для Ур.' : `+1 (💎 ${skCost})`}</button>
-                    `;
-                    if (!atCap) {
-                        r.querySelector('button').onclick = () => {
-                            if (mgrState.energy < 10) return alert('⚡ Гравець голодний! Погодуй його в Їдальні.');
-                            if (mgrState.crystals < skCost) return alert('💎 Не вистачає кристалів!');
-                            if (!confirm(`Покращити навичку «${SKILLS_LABELS[sk]}» (${curVal} → ${curVal + 1}) за ${skCost} 💎?`)) return;
-                            mgrState.crystals -= skCost;
-                            mgrState.energy -= 10;
-                            mgrState.skills[sk] = curVal + 1;
-                            mgrState.xp += 15;
-                            saveManagerState(); renderHUD(); openPlotModal(plotIdx);
-                        };
-                    }
-                    modalBody.appendChild(r);
-                });
-            } else if (meta.type === 'personal') {
-                const r = document.createElement('div');
-                r.className = 'action-row';
-                r.innerHTML = `
-                    <div>
-                        <div style="font-weight:900; font-size:0.84rem;">🔥 Інтенсив з персональним тренером</div>
-                        <div style="font-size:0.68rem; color:#4ade80;">+${40 * slot.lvl} XP до рівня гравця (витрачає 20% ⚡)</div>
-                    </div>
-                    <button type="button" class="act-btn amber">💎 5</button>
-                `;
-                r.querySelector('button').onclick = () => {
-                    if (mgrState.energy < 20) return alert('⚡ Мало енергії! Зайди в Їдальню.');
-                    if (mgrState.crystals < 5) return alert('💎 Потрібно 5 кристалів!');
-                    if (!confirm(`Провести індивідуальне тренування за 5 💎 (+${40 * slot.lvl} XP)?`)) return;
-                    mgrState.crystals -= 5;
-                    mgrState.energy -= 20;
-                    mgrState.xp += 40 * slot.lvl;
-                    saveManagerState(); renderHUD(); openPlotModal(plotIdx);
-                };
-                modalBody.appendChild(r);
-            }
-
-            modalEl.classList.add('show');
-        }
-
-        document.getElementById('btn-watch-ad').onclick = async () => {
-            const btn = document.getElementById('btn-watch-ad');
-            btn.disabled = true;
-            btn.textContent = '⏳ Реклама...';
-            setTimeout(async () => {
-                mgrState.crystals += 15;
-                await saveManagerState();
-                renderHUD();
-                btn.disabled = false;
-                btn.textContent = '📺 +15 💎 Реклама';
-                alert('🎉 Дякуємо за перегляд! Нараховано +15 💎 кристалів.');
-            }, 1200);
-        };
+        // Клубні автобуси та авто, що їздять по проспектах містечка
+        const trafficCars = [];
+        const carConfigs = [
+            { axis: 'x', lane: -0.65, speed: 4.2, color: 0xfacc15, isBus: false },
+            { axis: 'x', lane: 0.65,  speed: -3.6, color: 0xef4444, isBus: true },
+            { axis: 'z', lane: -0.65, speed: 3.9, color: 0x38bdf8, isBus: true },
+            { axis: 'z', lane: 0.65,  speed: -4.5, color: 0xffffff, isBus: false }
+        ];
+        carConfigs.forEach((cfg, idx) => {
+            const car = new THREE.Group();
+            const len = cfg.isBus ? 1.35 : 0.85;
+            const hgt = cfg.isBus ? 0.52 : 0.36;
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(cfg.axis === 'x' ? len : 0.52, hgt, cfg.axis === 'z' ? len : 0.52),
+                new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.35 })
+            );
+            body.position.y = hgt / 2 + 0.06;
+            car.add(body);
+            if (cfg.axis === 'x') car.position.set(-10 + idx * 6, 0, cfg.lane);
+            else car.position.set(cfg.lane, 0, -10 + idx * 6);
+            scene.add(car);
+            trafficCars.push({ mesh: car, ...cfg });
+        });
 
         window.addEventListener('resize', () => {
             camera.aspect = vpEl.clientWidth / vpEl.clientHeight;
@@ -1051,8 +1067,24 @@
             renderer.setSize(vpEl.clientWidth, vpEl.clientHeight);
         });
 
-        function animate3D() {
+        let lastFrameTime = performance.now();
+        function animate3D(now = performance.now()) {
             requestAnimationFrame(animate3D);
+            const dt = Math.min(0.05, (now - lastFrameTime) * 0.001);
+            lastFrameTime = now;
+
+            trafficCars.forEach(c => {
+                if (c.axis === 'x') {
+                    c.mesh.position.x += c.speed * dt;
+                    if (c.mesh.position.x > 11.8) c.mesh.position.x = -11.8;
+                    if (c.mesh.position.x < -11.8) c.mesh.position.x = 11.8;
+                } else {
+                    c.mesh.position.z += c.speed * dt;
+                    if (c.mesh.position.z > 11.8) c.mesh.position.z = -11.8;
+                    if (c.mesh.position.z < -11.8) c.mesh.position.z = 11.8;
+                }
+            });
+
             controls.update();
             renderer.render(scene, camera);
         }
