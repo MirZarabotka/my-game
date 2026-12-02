@@ -708,20 +708,90 @@
 /* ║                   КІНЕЦЬ ЧАСТИНИ 6.2 з 9                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 9                     ║ */
-/* ║   menedger/match.html (7/9): Живий Canvas-симулятор матчу    ║ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 7.1 з 9                    ║ */
+/* ║   menedger/match.html (7.1): Розстановки та фігурки гравців  ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+        const simRenderState = {
+            ballX: 50,
+            ballY: 50,
+            homeTokens: [],
+            awayTokens: [],
+            lastFrameTs: Date.now()
+        };
+
         function getFormationCoords(form, count, isAway) {
             const templates = {
-                '2-3-1': [[8,50],[24,28],[24,72],[48,18],[48,50],[48,82],[74,50]],
-                '3-2-1': [[8,50],[22,22],[20,50],[22,78],[48,32],[48,68],[74,50]],
-                '2-2-2': [[8,50],[24,30],[24,70],[48,32],[48,68],[74,30],[74,70]],
-                '3-1-2': [[8,50],[22,22],[20,50],[22,78],[45,50],[74,32],[74,68]]
+                '2-3-1': [[7,50],[24,26],[24,74],[48,18],[48,50],[48,82],[76,50]],
+                '3-2-1': [[7,50],[22,20],[20,50],[22,80],[48,32],[48,68],[76,50]],
+                '2-2-2': [[7,50],[24,28],[24,72],[48,30],[48,70],[76,28],[76,72]],
+                '3-1-2': [[7,50],[22,20],[20,50],[22,80],[45,50],[76,30],[76,70]]
             };
             const base = (templates[form] || templates['2-3-1']).slice(0, Math.max(0, count));
             return base.map(([x, y]) => isAway ? [100 - x, y] : [x, y]);
         }
 
+        function drawFootballerFigure(ctx, cx, cy, dpr, jerseyColor, trimColor, num, isMoving, isHolder, labelText) {
+            const t = Date.now() / 140;
+            const stride = isMoving ? Math.sin(t + num) * 3.2 * dpr : 0;
+
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 9 * dpr, 8.5 * dpr, 4 * dpr, 0, 0, Math.PI * 2);
+            ctx.fillStyle = isHolder ? 'rgba(250, 204, 21, 0.38)' : 'rgba(0, 0, 0, 0.36)';
+            ctx.fill();
+            if (isHolder) {
+                ctx.lineWidth = 1.4 * dpr;
+                ctx.strokeStyle = '#facc15';
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.ellipse(cx - 3.2 * dpr, cy + (7.5 + stride * 0.4) * dpr, 2.3 * dpr, 1.5 * dpr, 0, 0, Math.PI * 2);
+            ctx.ellipse(cx + 3.2 * dpr, cy + (7.5 - stride * 0.4) * dpr, 2.3 * dpr, 1.5 * dpr, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = trimColor;
+            ctx.fillRect(cx - 5 * dpr, cy + 1.5 * dpr, 10 * dpr, 4.5 * dpr);
+
+            ctx.fillStyle = jerseyColor;
+            ctx.beginPath();
+            ctx.roundRect(cx - 6.5 * dpr, cy - 6.5 * dpr, 13 * dpr, 9 * dpr, 3 * dpr);
+            ctx.fill();
+            ctx.lineWidth = 1 * dpr;
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 ${6.5 * dpr}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(String(num), cx, cy + 0.5 * dpr);
+
+            ctx.beginPath();
+            ctx.arc(cx, cy - 9.5 * dpr, 4.2 * dpr, 0, Math.PI * 2);
+            ctx.fillStyle = '#fed7aa';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(cx, cy - 10.5 * dpr, 4.1 * dpr, Math.PI, Math.PI * 2);
+            ctx.fillStyle = '#1e293b';
+            ctx.fill();
+
+            ctx.font = `bold ${8.2 * dpr}px sans-serif`;
+            const tw = ctx.measureText(labelText).width + 6 * dpr;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+            ctx.beginPath();
+            ctx.roundRect(cx - tw / 2, cy + 12 * dpr, tw, 10.5 * dpr, 3 * dpr);
+            ctx.fill();
+
+            ctx.fillStyle = isHolder ? '#fef08a' : '#f8fafc';
+            ctx.fillText(labelText, cx, cy + 19.5 * dpr);
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   КІНЕЦЬ ЧАСТИНИ 7.1 з 9                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 7.2 з 9                    ║ */
+/* ║   menedger/match.html (7.2): Плавна анімація поля та м'яча   ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         function drawLiveSimCanvas() {
             const canvas = document.getElementById('sim-pitch-canvas');
             if (!canvas || !currentMatch) return;
@@ -734,29 +804,57 @@
             }
             const ctx = canvas.getContext('2d');
             const W = canvas.width, H = canvas.height;
-            ctx.clearRect(0, 0, W, H);
+            const now = Date.now();
+            const dt = Math.min(0.1, (now - simRenderState.lastFrameTs) / 1000);
+            simRenderState.lastFrameTs = now;
 
-            const stripes = 10;
+            const stripes = 12;
             for (let i = 0; i < stripes; i++) {
                 ctx.fillStyle = i % 2 === 0 ? '#1b6e35' : '#165c2c';
                 ctx.fillRect((W / stripes) * i, 0, W / stripes + 1, H);
             }
 
-            ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+            const pad = 8 * dpr;
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
             ctx.lineWidth = 1.5 * dpr;
-            ctx.strokeRect(4 * dpr, 4 * dpr, W - 8 * dpr, H - 8 * dpr);
-            ctx.beginPath(); ctx.moveTo(W / 2, 4 * dpr); ctx.lineTo(W / 2, H - 4 * dpr); ctx.stroke();
+            ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+            ctx.beginPath(); ctx.moveTo(W / 2, pad); ctx.lineTo(W / 2, H - pad); ctx.stroke();
             ctx.beginPath(); ctx.arc(W / 2, H / 2, H * 0.16, 0, Math.PI * 2); ctx.stroke();
-            ctx.strokeRect(4 * dpr, H * 0.24, W * 0.14, H * 0.52);
-            ctx.strokeRect(W - 4 * dpr - W * 0.14, H * 0.24, W * 0.14, H * 0.52);
+            ctx.strokeRect(pad, H * 0.24, W * 0.13, H * 0.52);
+            ctx.strokeRect(W - pad - W * 0.13, H * 0.24, W * 0.13, H * 0.52);
 
-            const t = (Date.now() % 5000) / 5000;
-            const fx = Number(currentMatch.fromX) || 50, fy = Number(currentMatch.fromY) || 50;
-            const tx = Number(currentMatch.ballX) || 50, ty = Number(currentMatch.ballY) || 50;
-            const curBx = fx + (tx - fx) * Math.min(1, t * 1.4);
-            const curBy = fy + (ty - fy) * Math.min(1, t * 1.4);
+            const goalH = H * 0.24, goalY = (H - goalH) / 2, goalD = 6 * dpr;
+            ctx.fillStyle = 'rgba(255,255,255,0.22)';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8 * dpr;
+            ctx.fillRect(pad - goalD, goalY, goalD, goalH);
+            ctx.strokeRect(pad - goalD, goalY, goalD, goalH);
+            ctx.fillRect(W - pad, goalY, goalD, goalH);
+            ctx.strokeRect(W - pad, goalY, goalD, goalH);
 
-            const drawTeamTokens = (sideObj, isAway) => {
+            const targetBx = Number(currentMatch.ballX) || 50;
+            const targetBy = Number(currentMatch.ballY) || 50;
+            const lerpBall = 1 - Math.exp(-3.2 * dt);
+            simRenderState.ballX += (targetBx - simRenderState.ballX) * lerpBall;
+            simRenderState.ballY += (targetBy - simRenderState.ballY) * lerpBall;
+
+            const curBx = simRenderState.ballX;
+            const curBy = simRenderState.ballY;
+
+            const distToTarget = Math.hypot(targetBx - curBx, targetBy - curBy);
+            if (distToTarget > 2.5) {
+                ctx.save();
+                ctx.setLineDash([4 * dpr, 4 * dpr]);
+                ctx.strokeStyle = currentMatch.moveType === 'shot' ? 'rgba(248, 113, 113, 0.7)' : 'rgba(255, 255, 255, 0.45)';
+                ctx.lineWidth = 1.3 * dpr;
+                ctx.beginPath();
+                ctx.moveTo((curBx / 100) * W, (curBy / 100) * H);
+                ctx.lineTo((targetBx / 100) * W, (targetBy / 100) * H);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            const updateAndDrawTeam = (sideObj, isAway, stateArr) => {
                 const redMap = sideObj?.redCards || {};
                 const injMap = sideObj?.injured || {};
                 const apathyMap = sideObj?.apathy || {};
@@ -770,46 +868,78 @@
                 }
 
                 const coords = getFormationCoords(sideObj?.formation || '2-3-1', pids.length, isAway);
-                const shiftX = (curBx - 50) * 0.26;
-                const shiftY = (curBy - 50) * 0.16;
+                const isTeamWithBall = Boolean(currentMatch.ballHolderIsAway) === isAway;
 
-                coords.forEach(([bxPct, byPct], i) => {
+                let holderSlotIdx = -1;
+                if (isTeamWithBall && names.length) {
+                    holderSlotIdx = names.findIndex(n => n === currentMatch.ballHolderName);
+                    if (holderSlotIdx === -1) holderSlotIdx = names.length - 1;
+                }
+
+                while (stateArr.length < coords.length) {
+                    const idx = stateArr.length;
+                    stateArr.push({ x: coords[idx][0], y: coords[idx][1] });
+                }
+                stateArr.length = coords.length;
+
+                const shiftX = (curBx - 50) * 0.34;
+                const shiftY = (curBy - 50) * 0.22;
+                const lerpPlayer = 1 - Math.exp(-2.6 * dt);
+
+                coords.forEach(([baseX, baseY], i) => {
                     const pid = pids[i];
-                    const isHolder = names[i] === currentMatch.ballHolderName && Boolean(currentMatch.ballHolderIsAway) === isAway;
-                    let px = isHolder ? curBx : Math.max(5, Math.min(95, bxPct + (i === 0 ? 0 : shiftX) + Math.sin(Date.now() / 450 + i) * 1.2));
-                    let py = isHolder ? curBy : Math.max(8, Math.min(92, byPct + (i === 0 ? 0 : shiftY) + Math.cos(Date.now() / 450 + i) * 1.2));
+                    const isHolder = i === holderSlotIdx;
+                    let tx = baseX, ty = baseY;
 
-                    const cx = (px / 100) * W, cy = (py / 100) * H;
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, 7 * dpr, 0, Math.PI * 2);
-                    ctx.fillStyle = isAway ? '#ef4444' : '#0284c7';
-                    ctx.fill();
-                    ctx.lineWidth = 1.6 * dpr;
-                    ctx.strokeStyle = isHolder ? '#facc15' : '#ffffff';
-                    ctx.stroke();
+                    if (isHolder) {
+                        tx = curBx + (isAway ? 1.8 : -1.8);
+                        ty = curBy;
+                    } else if (i > 0) {
+                        tx = Math.max(8, Math.min(92, baseX + shiftX + Math.sin(now / 700 + i * 1.7) * 2.5));
+                        ty = Math.max(10, Math.min(90, baseY + shiftY + Math.cos(now / 650 + i * 1.3) * 2.5));
+                    } else {
+                        ty = Math.max(38, Math.min(62, 50 + (curBy - 50) * 0.25));
+                    }
 
-                    ctx.font = `bold ${9 * dpr}px sans-serif`;
-                    ctx.textAlign = 'center';
-                    ctx.fillStyle = '#ffffff';
+                    const speed = Math.hypot(tx - stateArr[i].x, ty - stateArr[i].y);
+                    stateArr[i].x += (tx - stateArr[i].x) * lerpPlayer;
+                    stateArr[i].y += (ty - stateArr[i].y) * lerpPlayer;
+
+                    const cx = (stateArr[i].x / 100) * W;
+                    const cy = (stateArr[i].y / 100) * H;
                     const tag = (injMap[pid] ? '🚑' : (apathyMap[pid] ? '😞' : '')) + (names[i] || '').slice(0, 9);
-                    ctx.fillText(tag, cx, cy + 16 * dpr);
+
+                    drawFootballerFigure(
+                        ctx, cx, cy, dpr,
+                        isAway ? '#dc2626' : '#0284c7',
+                        isAway ? '#450a0a' : '#082f49',
+                        i === 0 ? 1 : (i + 1),
+                        speed > 0.35,
+                        isHolder,
+                        tag
+                    );
                 });
             };
 
-            drawTeamTokens(currentMatch.home, false);
-            drawTeamTokens(currentMatch.away, true);
+            updateAndDrawTeam(currentMatch.home, false, simRenderState.homeTokens);
+            updateAndDrawTeam(currentMatch.away, true, simRenderState.awayTokens);
 
             const ballCx = (curBx / 100) * W, ballCy = (curBy / 100) * H;
             ctx.beginPath();
-            ctx.arc(ballCx, ballCy, 4.5 * dpr, 0, Math.PI * 2);
+            ctx.ellipse(ballCx, ballCy + 3 * dpr, 4 * dpr, 2 * dpr, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(ballCx, ballCy, 4.2 * dpr, 0, Math.PI * 2);
             ctx.fillStyle = '#ffffff';
             ctx.fill();
-            ctx.lineWidth = 1.4 * dpr;
+            ctx.lineWidth = 1.3 * dpr;
             ctx.strokeStyle = '#0f172a';
             ctx.stroke();
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 7 з 9                     ║ */
+/* ║                   КІНЕЦЬ ЧАСТИНИ 7.2 з 9                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 8.1 з 9                    ║ */
