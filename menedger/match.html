@@ -453,7 +453,6 @@
             return 5;
         }
 
-        // Виконання підтвердженої заміни, коли гра зупинилася (аут, кутовий, штрафний, від воріт, перерва)
         function applyReadySubstitutionIfPaused(sideObj, teamLabel, gameMin, extraEvents) {
             const s = { ...(sideObj || {}) };
             const sub = s.pendingSub;
@@ -511,10 +510,12 @@
                 }
             });
 
-            if (lineupIds.length && Math.random() < 0.14) {
+            // Вдвічі рідше (6.5% на тік) + мінімум 45 сек перепочинку після попередньої перевірки
+            if (lineupIds.length && Math.random() < 0.065) {
                 const targetPid = lineupIds[Math.floor(Math.random() * lineupIds.length)];
                 const curPr = s.focusPrompts[targetPid];
-                if ((!curPr || curPr.resolved) && !s.apathy[targetPid] && !s.injured[targetPid]) {
+                const cooldownOk = !curPr || (curPr.resolved && (now - Number(curPr.expiresAt)) > 25000);
+                if (cooldownOk && !s.apathy[targetPid] && !s.injured[targetPid]) {
                     s.focusPrompts[targetPid] = { kind: Math.random() < 0.5 ? 'morale' : 'health', expiresAt: now + 20000, resolved: false };
                 }
             }
@@ -980,10 +981,24 @@
         function updateLiveClockDOM() {
             if (!currentMatch) return;
             const phaseEl = document.getElementById('sb-live-phase');
-            if (!phaseEl) return;
-            const info = getMatchClockInfo(currentMatch);
-            phaseEl.className = `sb-phase ${info.cls}`;
-            phaseEl.textContent = `${info.label} • ⏱️ ${info.time}`;
+            if (phaseEl) {
+                const info = getMatchClockInfo(currentMatch);
+                phaseEl.className = `sb-phase ${info.cls}`;
+                phaseEl.textContent = `${info.label} • ⏱️ ${info.time}`;
+            }
+
+            // Живий щосекундний зворотний відлік на кнопці Настрою / Здоров'я
+            const focusBox = document.getElementById('focus-prompt-box');
+            const focusSecEl = document.getElementById('focus-sec-left');
+            if (focusBox && focusSecEl) {
+                const exp = Number(focusBox.dataset.expiresAt) || 0;
+                const rem = Math.max(0, Math.ceil((exp - Date.now()) / 1000));
+                if (rem <= 0) {
+                    focusBox.style.display = 'none';
+                } else {
+                    focusSecEl.textContent = String(rem);
+                }
+            }
         }
 
         function renderNoLiveMatchScreen(prepMatch) {
@@ -1076,9 +1091,9 @@
                 const secLeft = Math.max(1, Math.ceil((Number(myPrompt.expiresAt) - Date.now()) / 1000));
                 const isMorale = myPrompt.kind === 'morale';
                 focusPromptHTML = `
-                    <div class="sub-alert-box" style="border-color:${isMorale ? '#38bdf8' : '#4ade80'};">
+                    <div class="sub-alert-box" id="focus-prompt-box" data-expires-at="${myPrompt.expiresAt}" style="border-color:${isMorale ? '#38bdf8' : '#4ade80'};">
                         <div style="font-weight:900; font-size:0.9rem; color:#fff; margin-bottom:6px;">
-                            ${isMorale ? '😎 Підтримай бойовий настрій на полі!' : '⚡ Віднови дихання та здоров’я гравця!'} (${secLeft} с)
+                            ${isMorale ? '😎 Підтримай бойовий настрій на полі!' : '⚡ Віднови дихання та здоров’я гравця!'} (<span id="focus-sec-left">${secLeft}</span> с)
                         </div>
                         <button type="button" class="btn ${isMorale ? 'btn-amber' : 'btn-green'}" id="btn-resolve-focus">
                             ${isMorale ? '🔥 Підняти настрій (+5 Impact)' : '💚 Підтримати здоров’я (+5 Impact)'}
@@ -1154,7 +1169,7 @@
                 `;
             }
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                  КІНЕЦЬ ЧАСТИНИ 8.2.1 з 9                    ║ */
+/* ║                  КІНЕЦЬ ЧАСТИНИ 8.2.1 з 9                   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                  ПОЧАТОК ЧАСТИНИ 8.2.2 з 9                   ║ */
