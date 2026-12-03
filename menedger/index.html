@@ -1115,10 +1115,10 @@
         const vpEl = document.getElementById('base-3d-canvas');
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x93c5fd);
-        scene.fog = new THREE.Fog(0xbae6fd, 34, 68);
+        scene.fog = new THREE.Fog(0xbae6fd, 36, 72);
 
-        const camera = new THREE.PerspectiveCamera(35, vpEl.clientWidth / vpEl.clientHeight, 0.1, 150);
-        camera.position.set(20, 18.5, 20);
+        const camera = new THREE.PerspectiveCamera(34, vpEl.clientWidth / vpEl.clientHeight, 0.1, 150);
+        camera.position.set(19, 17.5, 19);
 
         const renderer = new THREE.WebGLRenderer({ antialias: !isIOS, powerPreference: isIOS ? 'default' : 'high-performance' });
         renderer.setSize(vpEl.clientWidth, vpEl.clientHeight);
@@ -1129,12 +1129,12 @@
         controls.enableDamping = true;
         controls.enablePan = false;
         controls.minDistance = 14;
-        controls.maxDistance = 36;
+        controls.maxDistance = 35;
         controls.maxPolarAngle = Math.PI / 2.38;
         controls.target.set(0, 0.4, 0);
         controls.update();
 
-        scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x3f6212, 1.35));
+        scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x3f6212, 1.38));
         const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
         sun.position.set(16, 28, 12);
         scene.add(sun);
@@ -1144,42 +1144,44 @@
             c.width = 1024; c.height = 1024;
             const ctx = c.getContext('2d');
 
-            ctx.fillStyle = '#58a846';
+            // Соковитий зелений газон
+            ctx.fillStyle = '#5bb447';
             ctx.fillRect(0, 0, 1024, 1024);
 
-            ctx.fillStyle = '#4e9a3d';
-            for (let y = 0; y < 1024; y += 64) {
-                if ((y / 64) % 2 === 0) ctx.fillRect(0, y, 1024, 32);
-            }
-
-            // Пішохідні доріжки з бруківки по периметру кампусу
-            ctx.fillStyle = '#cbd5e1';
-            ctx.fillRect(110, 110, 804, 804);
-            ctx.fillStyle = '#58a846';
-            ctx.fillRect(164, 164, 696, 696);
-
-            // Центральні хрестоподібні алеї
-            ctx.fillStyle = '#cbd5e1';
-            ctx.fillRect(486, 110, 52, 804);
-            ctx.fillRect(110, 486, 804, 52);
-
-            // Бордюри бруківки
-            ctx.strokeStyle = '#94a3b8';
+            // Тротуарна бруківка (контур навколо лівої зони полів і доріжка до будівель)
+            ctx.fillStyle = '#d6d3d1';
+            ctx.strokeStyle = '#a8a29e';
             ctx.lineWidth = 4;
-            ctx.strokeRect(110, 110, 804, 804);
-            ctx.strokeRect(164, 164, 696, 696);
 
-            // Асфальтована парковка в правому нижньому куті
-            ctx.fillStyle = '#475569';
+            // Рамка доріжки навколо лівої частини (де поля)
+            ctx.fillRect(70, 120, 480, 740);
+            ctx.strokeRect(70, 120, 480, 740);
+            ctx.fillStyle = '#5bb447';
+            ctx.fillRect(118, 168, 384, 644);
+            ctx.strokeRect(118, 168, 384, 644);
+
+            // Доріжка від верхнього штабу до правого флангу і парковки
+            ctx.fillStyle = '#d6d3d1';
+            ctx.fillRect(550, 260, 390, 46);
+            ctx.fillRect(550, 560, 390, 46);
+            ctx.fillRect(680, 260, 46, 346);
+
+            // Асфальтована парковка в правому нижньому куті (як на референсі)
+            ctx.fillStyle = '#52525b';
             ctx.beginPath();
-            ctx.roundRect(620, 660, 290, 230, 18);
+            ctx.roundRect(580, 620, 360, 260, 16);
             ctx.fill();
+            ctx.strokeStyle = '#3f3f46';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+
+            // Біла розмітка паркомісць
             ctx.strokeStyle = '#f8fafc';
             ctx.lineWidth = 4;
-            for (let px = 655; px <= 855; px += 50) {
+            for (let px = 615; px <= 885; px += 54) {
                 ctx.beginPath();
-                ctx.moveTo(px, 680); ctx.lineTo(px, 765);
-                ctx.moveTo(px, 805); ctx.lineTo(px, 875);
+                ctx.moveTo(px, 635); ctx.lineTo(px, 715);
+                ctx.moveTo(px, 785); ctx.lineTo(px, 865);
                 ctx.stroke();
             }
 
@@ -1201,9 +1203,9 @@
         campusPlatform.position.y = -0.6;
         scene.add(campusPlatform);
 
-        // Зовнішня зелена долина, щоб не було обриву платформи
+        // Зовнішня зелена долина без обриву країв
         const outerValley = new THREE.Mesh(
-            new THREE.CylinderGeometry(42, 42, 0.8, 32),
+            new THREE.CylinderGeometry(44, 44, 0.8, 32),
             new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.95 })
         );
         outerValley.position.y = -0.9;
@@ -1225,25 +1227,31 @@
             scene.add(hill);
         });
 
-        // Паркові лавочки та ліхтарі вздовж центральних алей
-        const benchMat = new THREE.MeshStandardMaterial({ color: 0x92400e });
-        const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
-        const lampGlow = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-        [
-            { x: -1.6, z: -1.6, rot: 0 }, { x: 1.6, z: -1.6, rot: 0 },
-            { x: -1.6, z: 1.6, rot: Math.PI }, { x: 1.6, z: 1.6, rot: Math.PI }
-        ].forEach(b => {
-            const bench = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.28, 0.36), benchMat);
-            bench.position.set(b.x, 0.15, b.z);
-            bench.rotation.y = b.rot;
-            scene.add(bench);
-
-            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.45, 8), poleMat);
-            pole.position.set(b.x + 0.7, 0.72, b.z);
-            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), lampGlow);
-            bulb.position.set(b.x + 0.7, 1.5, b.z);
-            scene.add(pole, bulb);
-        });
+        // Припарковані авто та клубний автобус на парковці в правому нижньому куті
+        function addParkedVehicle(x, z, colorHex, isBus = false) {
+            const v = new THREE.Group();
+            const w = isBus ? 0.72 : 0.56;
+            const h = isBus ? 0.62 : 0.36;
+            const d = isBus ? 1.65 : 1.05;
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(w, h, d),
+                new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35 })
+            );
+            body.position.y = h / 2 + 0.08;
+            const cabin = new THREE.Mesh(
+                new THREE.BoxGeometry(w * 0.88, h * 0.45, d * 0.62),
+                new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.2 })
+            );
+            cabin.position.y = h + 0.06;
+            v.add(body, cabin);
+            v.position.set(x, 0, z);
+            scene.add(v);
+        }
+        addParkedVehicle(3.6, 4.4, 0xef4444, false);
+        addParkedVehicle(5.1, 4.4, 0xf8fafc, false);
+        addParkedVehicle(6.6, 4.4, 0x94a3b8, false);
+        addParkedVehicle(4.2, 8.2, 0x334155, false);
+        addParkedVehicle(7.4, 8.1, 0xf8fafc, true);
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 13 з 22                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
@@ -1278,7 +1286,6 @@
             scene.add(tree);
         });
 
-        // Декоративні кущі вздовж центральних доріжок
         [
             { x: -2.6, z: -0.9 }, { x: 2.6, z: -0.9 },
             { x: -2.6, z: 0.9 },  { x: 2.6, z: 0.9 }
@@ -1289,10 +1296,10 @@
         });
 
         const PLOT_3D_COORDS = [
-            { x: -7.2, z: -7.2 }, { x: 7.2, z: -7.2 },
-            { x: -7.2, z: -2.9 }, { x: 7.2, z: -2.9 },
-            { x: -7.2, z: 2.9 },  { x: 7.2, z: 2.9 },
-            { x: -7.2, z: 7.2 },  { x: 3.1, z: 7.2 }
+            { x: -6.2, z: -5.8 }, { x: -6.2, z: -0.5 },
+            { x: -6.2, z: 5.2 },  { x: 1.8,  z: -7.5 },
+            { x: 7.5,  z: -6.8 }, { x: 3.2,  z: -1.6 },
+            { x: 8.2,  z: -1.2 }, { x: 1.2,  z: 4.8 }
         ];
 
         function drawLabelCanvas(canvas, text, bgColor, borderColor, textColor = '#0f172a') {
@@ -1944,7 +1951,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 22 з 22                    ║ */
-/* ║   menedger/index.html (22/22): Adsgram, авто, i18n та старт  ║ */
+/* ║   menedger/index.html (22/22): Adsgram, i18n та старт        ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         let isAdPlaying = false;
 
@@ -2011,50 +2018,15 @@
         document.getElementById('btn-watch-ad-daily').onclick = () => playRewardedAd('daily');
         document.getElementById('btn-watch-ad').onclick = () => playRewardedAd('std');
 
-        const trafficCars = [];
-        [
-            { axis: 'x', lane: -0.65, speed: 4.2, color: 0xfacc15, isBus: false },
-            { axis: 'x', lane: 0.65,  speed: -3.6, color: 0xef4444, isBus: true },
-            { axis: 'z', lane: -0.65, speed: 3.9, color: 0x38bdf8, isBus: true },
-            { axis: 'z', lane: 0.65,  speed: -4.5, color: 0xffffff, isBus: false }
-        ].forEach((cfg, idx) => {
-            const car = new THREE.Group();
-            const len = cfg.isBus ? 1.35 : 0.85, hgt = cfg.isBus ? 0.52 : 0.36;
-            const body = new THREE.Mesh(
-                new THREE.BoxGeometry(cfg.axis === 'x' ? len : 0.52, hgt, cfg.axis === 'z' ? len : 0.52),
-                new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.35 })
-            );
-            body.position.y = hgt / 2 + 0.06;
-            car.add(body);
-            if (cfg.axis === 'x') car.position.set(-10 + idx * 6, 0, cfg.lane);
-            else car.position.set(cfg.lane, 0, -10 + idx * 6);
-            scene.add(car);
-            trafficCars.push({ mesh: car, ...cfg });
-        });
-
         window.addEventListener('resize', () => {
             camera.aspect = vpEl.clientWidth / vpEl.clientHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(vpEl.clientWidth, vpEl.clientHeight);
         });
 
-        let lastFrameTime = performance.now();
-        function animate3D(now = performance.now()) {
+        function animate3D() {
             requestAnimationFrame(animate3D);
             if (document.hidden) return;
-            const dt = Math.min(0.05, (now - lastFrameTime) * 0.001);
-            lastFrameTime = now;
-            trafficCars.forEach(c => {
-                if (c.axis === 'x') {
-                    c.mesh.position.x += c.speed * dt;
-                    if (c.mesh.position.x > 11.8) c.mesh.position.x = -11.8;
-                    if (c.mesh.position.x < -11.8) c.mesh.position.x = 11.8;
-                } else {
-                    c.mesh.position.z += c.speed * dt;
-                    if (c.mesh.position.z > 11.8) c.mesh.position.z = -11.8;
-                    if (c.mesh.position.z < -11.8) c.mesh.position.z = 11.8;
-                }
-            });
             controls.update();
             renderer.render(scene, camera);
         }
@@ -2106,9 +2078,9 @@
                     render3DPlots();
                     renderHUD();
                 } else if (activeTimerSprite && activeTimerSprite.userData.canvas) {
-                    const meta = BUILDINGS_META[tTimer.buildId];
+                    const bTitle = getBuildingName(tTimer.buildId);
                     const leftSec = Math.max(0, (Number(tTimer.finishAt) - Date.now()) / 1000);
-                    drawLabelCanvas(activeTimerSprite.userData.canvas, `⏳ ${meta.name} (${formatDuration(leftSec)})`, '#713f12', '#facc15');
+                    drawLabelCanvas(activeTimerSprite.userData.canvas, `⏳ ${bTitle} (${formatDuration(leftSec)})`, '#fef3c7', '#d97706', '#0f172a');
                     activeTimerSprite.userData.tex.needsUpdate = true;
                 }
             }, 1000);
