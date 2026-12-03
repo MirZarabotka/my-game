@@ -1220,7 +1220,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 15 з 22                    ║ */
-/* ║   menedger/index.html (15/22): 3D-моделі будівель і ділянок  ║ */
+/* ║   menedger/index.html (15/22): 3D-моделі будівель бази       ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function create3DBuildingMesh(buildId, lvl, isConstructing, leftSec = 0) {
             const g = new THREE.Group();
@@ -1291,113 +1291,6 @@
                 if (isBuildingThis) {
                     const leftSec = Math.max(0, (Number(tTimer.finishAt) - Date.now()) / 1000);
                     obj = create3DBuildingMesh(tTimer.buildId, tTimer.targetLvl, true, leftSec);
-                    obj.traverse(c => { if (c.userData && c.userData.isTimerSprite) activeTimerSprite = c; });
-                } else if (slot) {
-                    obj = create3DBuildingMesh(slot.id, slot.lvl, false, 0);
-                } else {
-                    obj = new THREE.Group();
-                    const pad = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.16, 3.3), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 }));
-                    pad.position.y = 0.08;
-                    const border = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.3, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
-                    border.rotation.x = -Math.PI / 2;
-                    border.position.y = 0.18;
-                    const spr = makeLabelSprite(`+ Ділянка #${i + 1}`, '#0f172a', '#facc15');
-                    spr.position.y = 1.3;
-                    obj.add(pad, border, spr);
-                }
-
-                obj.position.set(coord.x, 0, coord.z);
-                obj.traverse(ch => {
-                    if (ch.isMesh) {
-                        ch.userData.plotIdx = i;
-                        interactiveMeshes.push(ch);
-                    }
-                });
-                plotsGroup.add(obj);
-            }
-        }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    КІНЕЦЬ ЧАСТИНИ 15 з 22                    ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                   ПОЧАТОК ЧАСТИНИ 16 з 22                    ║ */
-/* ║   menedger/index.html (16/22): 3D-моделі будівель бази       ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-        function create3DBuildingMesh(buildId, lvl, isConstructing, leftSec = 0) {
-            const g = new THREE.Group();
-            const sc = 1 + Math.min(0.28, (lvl - 1) * 0.05);
-
-            const foundation = new THREE.Mesh(
-                new THREE.BoxGeometry(3.8, 0.2, 3.8),
-                new THREE.MeshStandardMaterial({ color: isConstructing ? 0xd97706 : 0x334155, roughness: 0.8 })
-            );
-            foundation.position.y = 0.1;
-            g.add(foundation);
-
-            if (buildId === 'canteen') addWindowsAndDoor(g, 2.7 * sc, 1.5 * sc, 2.2 * sc, 0xf59e0b, 0x7c2d12);
-            else if (buildId === 'track') {
-                const trackRing = new THREE.Mesh(
-                    new THREE.RingGeometry(1.0, 1.55, 28),
-                    new THREE.MeshStandardMaterial({ color: 0xdc2626, side: THREE.DoubleSide })
-                );
-                trackRing.rotation.x = -Math.PI / 2;
-                trackRing.position.y = 0.22;
-                g.add(trackRing);
-                addWindowsAndDoor(g, 1.5, 1.2, 1.2, 0x0284c7, 0xe0f2fe);
-            } else if (buildId === 'pitch') {
-                const miniField = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.12, 2.5), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
-                miniField.position.y = 0.24;
-                g.add(miniField);
-            } else if (buildId === 'gym') addWindowsAndDoor(g, 2.7 * sc, 1.8 * sc, 2.3 * sc, 0xdc2626, 0x1e293b);
-            else if (buildId === 'club') addWindowsAndDoor(g, 2.7 * sc, 1.7 * sc, 2.2 * sc, 0x9333ea, 0x3b0764);
-            else if (buildId === 'tactics') addWindowsAndDoor(g, 2.6 * sc, 1.9 * sc, 2.2 * sc, 0x1d4ed8, 0x0f172a);
-            else if (buildId === 'personal') addWindowsAndDoor(g, 2.4 * sc, 1.65 * sc, 2.1 * sc, 0xd97706, 0x78350f);
-            else addWindowsAndDoor(g, 2.7 * sc, 1.75 * sc, 2.2 * sc, 0xf8fafc, 0xdc2626);
-
-            if (isConstructing) {
-                const scaffold = new THREE.Mesh(
-                    new THREE.BoxGeometry(3.2, 2.4, 2.9),
-                    new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true })
-                );
-                scaffold.position.y = 1.3;
-                g.add(scaffold);
-            }
-
-            const meta = BUILDINGS_META[buildId];
-            const tag = isConstructing ? `⏳ ${meta.name} (${formatDuration(leftSec)})` : `${meta.icon} ${meta.name} • Ур.${lvl}`;
-            const spr = makeLabelSprite(tag, isConstructing ? '#713f12' : '#0f172a', isConstructing ? '#facc15' : '#38bdf8');
-            spr.position.y = 3.2;
-            if (isConstructing) spr.userData.isTimerSprite = true;
-            g.add(spr);
-            return g;
-        }
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    КІНЕЦЬ ЧАСТИНИ 16 з 22                    ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                   ПОЧАТОК ЧАСТИНИ 17 з 22                    ║ */
-/* ║   menedger/index.html (17/22): Відмальовка 8 ділянок на 3D   ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
-        const plotsGroup = new THREE.Group();
-        scene.add(plotsGroup);
-        let interactiveMeshes = [];
-        let activeTimerSprite = null;
-
-        function render3DPlots() {
-            plotsGroup.clear();
-            interactiveMeshes = [];
-            activeTimerSprite = null;
-            const t = mgrState.activeTimer;
-
-            for (let i = 0; i < 8; i++) {
-                const coord = PLOT_3D_COORDS[i];
-                const slot = mgrState.plots[i];
-                const isBuildingThis = t && t.plotIdx === i;
-
-                let obj;
-                if (isBuildingThis) {
-                    const leftSec = Math.max(0, (Number(t.finishAt) - Date.now()) / 1000);
-                    obj = create3DBuildingMesh(t.buildId, t.targetLvl, true, leftSec);
                     obj.traverse(c => { if (c.userData && c.userData.isTimerSprite) activeTimerSprite = c; });
                 } else if (slot) {
                     obj = create3DBuildingMesh(slot.id, slot.lvl, false, 0);
