@@ -339,7 +339,7 @@
             </div>
         </div>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 5 з 22                    ║ */
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 5 з 22                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 6 з 22                    ║ -->
@@ -420,10 +420,10 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                     КІНЕЦЬ ЧАСТИНИ 6 з 22                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
-/* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 22                    ║ */
-/* ║   menedger/index.html (7/22): Модулі, Firebase, i18n (1/2)   ║ */
-/* ╚══════════════════════════════════════════════════════════════╝ */
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 7 з 22                    ║ -->
+<!-- ║   menedger/index.html (7/22): Модулі, Firebase, i18n (1/2)   ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
         import * as THREE from 'three';
         import { GLTFLoader } from '../libs/GLTFLoader.js';
@@ -475,7 +475,17 @@
                 b_club_name: 'Зона відпочинку', b_club_short: 'Клуб', b_tactics_name: 'Тактичний центр', b_tactics_short: 'Тактика',
                 b_personal_name: 'Індивід. тренування', b_personal_short: 'Тренер', b_medcenter_name: 'Медцентр', b_medcenter_short: 'Медцентр',
                 lvl_short: 'Ур.', max_99: 'Макс. 99', need_prefix: 'Потрібен',
-                limit_fmt: 'Ліміт: {cur}/{cap} ({b} Ур.{lvl})', need_build_fmt: 'Потрібно збудувати: {icon} {name}'
+                limit_fmt: 'Ліміт: {cur}/{cap} ({b} Ур.{lvl})', need_build_fmt: 'Потрібно збудувати: {icon} {name}',
+                build_modal_title: '🏗️ Будівництво (Ділянка #{n})',
+                time_lbl: 'Час', need_lvl: 'Потрібен LVL {n}', need_build_short: 'Потрібно: {name} Ур.{lvl}',
+                b_canteen_desc: 'Годування гравця для відновлення ⚡ Енергії перед тренуваннями та матчами.',
+                b_track_desc: 'Легкоатлетичний комплекс для розвитку швидкості та витривалості.',
+                b_pitch_desc: 'Професійний газон для відпрацювання техніки контролю м’яча та передач.',
+                b_gym_desc: 'Силовий комплекс для потужного удару та боротьби корпусом.',
+                b_club_desc: 'Клуб і SPA-зона для зняття стресу та підняття бойового духу гравця.',
+                b_tactics_desc: 'Аналітичний штаб для відпрацювання оборони та воротарської реакції.',
+                b_personal_desc: 'Персональний тренер для прискореного набору досвіду XP та росту рівня гравця.',
+                b_medcenter_desc: 'Спортивна медицина та реабілітація гравця після важких ігор.'
             },
             ru: {
                 back_penalty: '⚽ Пенальти', base_3d_title: '🏟️ 3D База', vp_hint: '👆 Нажми на участок • Крути пальцем',
@@ -498,7 +508,17 @@
                 b_club_name: 'Зона отдыха', b_club_short: 'Клуб', b_tactics_name: 'Тактический центр', b_tactics_short: 'Тактика',
                 b_personal_name: 'Индив. тренировки', b_personal_short: 'Тренер', b_medcenter_name: 'Медцентр', b_medcenter_short: 'Медцентр',
                 lvl_short: 'Ур.', max_99: 'Макс. 99', need_prefix: 'Нужен',
-                limit_fmt: 'Лимит: {cur}/{cap} ({b} Ур.{lvl})', need_build_fmt: 'Нужно построить: {icon} {name}'
+                limit_fmt: 'Лимит: {cur}/{cap} ({b} Ур.{lvl})', need_build_fmt: 'Нужно построить: {icon} {name}',
+                build_modal_title: '🏗️ Строительство (Участок #{n})',
+                time_lbl: 'Время', need_lvl: 'Нужен LVL {n}', need_build_short: 'Нужно: {name} Ур.{lvl}',
+                b_canteen_desc: 'Питание игрока для восстановления ⚡ Энергии перед тренировками и матчами.',
+                b_track_desc: 'Легкоатлетический комплекс для развития скорости и выносливости.',
+                b_pitch_desc: 'Профессиональный газон для отработки техники контроля мяча и передач.',
+                b_gym_desc: 'Силовой комплекс для мощного удара и борьбы корпусом.',
+                b_club_desc: 'Клуб и SPA-зона для снятия стресса и поднятия боевого духа игрока.',
+                b_tactics_desc: 'Аналитический штаб для отработки обороны и вратарской реакции.',
+                b_personal_desc: 'Персональный тренер для ускоренного набора опыта XP и роста уровня игрока.',
+                b_medcenter_desc: 'Спортивная медицина и реабилитация игрока после тяжёлых матчей.'
             },
             en: {
                 back_penalty: '⚽ Penalty', base_3d_title: '🏟️ 3D Base', vp_hint: '👆 Tap plot or building • Drag to rotate',
@@ -521,7 +541,17 @@
                 b_club_name: 'Rest Lounge', b_club_short: 'Lounge', b_tactics_name: 'Tactics Center', b_tactics_short: 'Tactics',
                 b_personal_name: 'Personal Coach', b_personal_short: 'Coach', b_medcenter_name: 'Medical Center', b_medcenter_short: 'MedCenter',
                 lvl_short: 'Lvl', max_99: 'Max 99', need_prefix: 'Need',
-                limit_fmt: 'Cap: {cur}/{cap} ({b} Lvl {lvl})', need_build_fmt: 'Build required: {icon} {name}'
+                limit_fmt: 'Cap: {cur}/{cap} ({b} Lvl {lvl})', need_build_fmt: 'Build required: {icon} {name}',
+                build_modal_title: '🏗️ Construction (Plot #{n})',
+                time_lbl: 'Time', need_lvl: 'Need LVL {n}', need_build_short: 'Required: {name} Lvl {lvl}',
+                b_canteen_desc: 'Feed your player to restore ⚡ Energy before training and matches.',
+                b_track_desc: 'Athletics facility to improve player Pace and Stamina.',
+                b_pitch_desc: 'Professional pitch to master ball control, dribbling and passing.',
+                b_gym_desc: 'Strength complex to boost Shooting power and Physical strength.',
+                b_club_desc: 'Lounge & SPA zone to relieve stress and boost player Morale.',
+                b_tactics_desc: 'Tactical HQ to train Defending skills and Goalkeeping reactions.',
+                b_personal_desc: 'Personal coach for faster XP gain and player level progression.',
+                b_medcenter_desc: 'Sports medicine and recovery after tough 20-minute clan matches.'
             },
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 7 з 22                    ║ */
@@ -551,7 +581,17 @@
                 b_club_name: 'Zona de Descanso', b_club_short: 'Club', b_tactics_name: 'Centro Táctico', b_tactics_short: 'Táctica',
                 b_personal_name: 'Entrenador Personal', b_personal_short: 'Entrenador', b_medcenter_name: 'Centro Médico', b_medcenter_short: 'Médico',
                 lvl_short: 'Niv.', max_99: 'Máx. 99', need_prefix: 'Requiere',
-                limit_fmt: 'Límite: {cur}/{cap} ({b} Niv.{lvl})', need_build_fmt: 'Construir: {icon} {name}'
+                limit_fmt: 'Límite: {cur}/{cap} ({b} Niv.{lvl})', need_build_fmt: 'Construir: {icon} {name}',
+                build_modal_title: '🏗️ Construcción (Parcela #{n})',
+                time_lbl: 'Tiempo', need_lvl: 'Requiere LVL {n}', need_build_short: 'Requiere: {name} Niv.{lvl}',
+                b_canteen_desc: 'Alimenta al jugador para recuperar ⚡ Energía antes de entrenar y jugar.',
+                b_track_desc: 'Instalación de atletismo para mejorar el Ritmo y la Resistencia.',
+                b_pitch_desc: 'Campo profesional para dominar el control del balón, regate y pase.',
+                b_gym_desc: 'Complejo de fuerza para potenciar el Tiro y el Físico del jugador.',
+                b_club_desc: 'Zona de descanso y SPA para aliviar el estrés y subir la Moral.',
+                b_tactics_desc: 'Centro táctico para entrenar Defensa y reflejos de Portería.',
+                b_personal_desc: 'Entrenador personal para ganar XP más rápido y subir de nivel.',
+                b_medcenter_desc: 'Medicina deportiva y rehabilitación tras partidos exigentes.'
             },
             ar: {
                 back_penalty: '⚽ ركلات الترجيح', base_3d_title: '🏟️ القاعدة ثلاثية الأبعاد', vp_hint: '👆 اضغط على الأرض • اسحب للتدوير',
@@ -574,7 +614,17 @@
                 b_club_name: 'استراحة اللاعبين', b_club_short: 'الاستراحة', b_tactics_name: 'المركز التكتيكي', b_tactics_short: 'التكتيك',
                 b_personal_name: 'مدرب خاص', b_personal_short: 'المدرب', b_medcenter_name: 'المركز الطبي', b_medcenter_short: 'الطبي',
                 lvl_short: 'مستوى', max_99: 'الحد 99', need_prefix: 'مطلوب',
-                limit_fmt: 'الحد: {cur}/{cap} ({b} مستوى {lvl})', need_build_fmt: 'يجب بناء: {icon} {name}'
+                limit_fmt: 'الحد: {cur}/{cap} ({b} مستوى {lvl})', need_build_fmt: 'يجب بناء: {icon} {name}',
+                build_modal_title: '🏗️ البناء (الأرض #{n})',
+                time_lbl: 'الوقت', need_lvl: 'مطلوب LVL {n}', need_build_short: 'مطلوب: {name} مستوى {lvl}',
+                b_canteen_desc: 'إطعام اللاعب لاستعادة ⚡ الطاقة قبل التدريبات والمباريات.',
+                b_track_desc: 'منشأة ألعاب القوى لتطوير السرعة والتحمل.',
+                b_pitch_desc: 'ملعب احترافي لإتقان التحكم بالكرة والمراوغة والتمرير.',
+                b_gym_desc: 'صالة قوى لتعزيز قوة التسديد واللياقة البدنية.',
+                b_club_desc: 'استراحة وسبا لتخفيف التوتر ورفع معنويات اللاعب.',
+                b_tactics_desc: 'مركز تكتيكي لتدريب الدفاع وردود فعل حراسة المرمى.',
+                b_personal_desc: 'مدرب خاص لاكتساب نقاط الخبرة XP بسرعة ورفع المستوى.',
+                b_medcenter_desc: 'الطب الرياضي وإعادة التأهيل بعد المباريات الصعبة.'
             }
         };
         function t(key) {
@@ -1632,53 +1682,56 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function openPlotModal(plotIdx) {
             const slot = mgrState.plots[plotIdx];
-            const t = mgrState.activeTimer;
+            const timer = mgrState.activeTimer;
             const myLvl = getPlayerLevel(mgrState.xp);
             modalBody.innerHTML = '';
 
-            if (t && t.plotIdx === plotIdx) {
-                const meta = BUILDINGS_META[t.buildId];
-                const leftSec = Math.max(0, (Number(t.finishAt) - Date.now()) / 1000);
-                modalTitle.textContent = `⏳ Будівництво триває`;
-                modalBody.innerHTML = `<div class="b-info-card"><div style="font-weight:900;color:#facc15;margin-bottom:6px;">${meta.icon} ${meta.name} → Ур.${t.targetLvl}</div><div style="font-size:0.8rem;color:#cbd5e1;margin-bottom:8px;">${meta.desc}</div><div style="font-weight:900;color:#38bdf8;">⏱️ Залишилось: ${formatDuration(leftSec)}</div></div>`;
+            if (timer && timer.plotIdx === plotIdx) {
+                const meta = BUILDINGS_META[timer.buildId];
+                const leftSec = Math.max(0, (Number(timer.finishAt) - Date.now()) / 1000);
+                modalTitle.textContent = `⏳ ${getBuildingName(timer.buildId)}`;
+                modalBody.innerHTML = `<div class="b-info-card"><div style="font-weight:900;color:#facc15;margin-bottom:6px;">${meta.icon} ${getBuildingName(timer.buildId)} → ${t('lvl_short')}${timer.targetLvl}</div><div style="font-size:0.8rem;color:#cbd5e1;margin-bottom:8px;">${t('b_' + timer.buildId + '_desc')}</div><div style="font-weight:900;color:#38bdf8;">⏱️ ${t('time_lbl')}: ${formatDuration(leftSec)}</div></div>`;
                 modalEl.classList.add('show');
                 return;
             }
 
             if (!slot) {
-                modalTitle.textContent = `🏗️ Будівництво (Ділянка #${plotIdx + 1})`;
+                modalTitle.textContent = t('build_modal_title').replace('{n}', plotIdx + 1);
                 const excludedIds = mgrState.plots.filter(Boolean).map(p => p.id);
-                if (t && t.buildId) excludedIds.push(t.buildId);
+                if (timer && timer.buildId) excludedIds.push(timer.buildId);
                 const available = Object.values(BUILDINGS_META).filter(m => !excludedIds.includes(m.id));
                 available.forEach(meta => {
                     const cost = getUpgradeCost(meta, 1);
                     const dur = formatDuration(getUpgradeDurationSec(meta, 1));
-                    let lock = myLvl < meta.reqLvl ? `Потрібен LVL ${meta.reqLvl}` : '';
+                    let lock = myLvl < meta.reqLvl ? t('need_lvl').replace('{n}', meta.reqLvl) : '';
                     if (!lock && meta.reqBuild) {
                         const req = mgrState.plots.find(p => p && p.id === meta.reqBuild.id);
-                        if (!req || req.lvl < meta.reqBuild.lvl) lock = `Потрібно: ${BUILDINGS_META[meta.reqBuild.id].name} Ур.${meta.reqBuild.lvl}`;
+                        if (!req || req.lvl < meta.reqBuild.lvl) {
+                            lock = t('need_build_short')
+                                .replace('{name}', getBuildingName(meta.reqBuild.id))
+                                .replace('{lvl}', meta.reqBuild.lvl);
+                        }
                     }
                     const row = document.createElement('div');
                     row.className = 'action-row';
-                    row.innerHTML = `<div><div style="font-weight:900;font-size:0.86rem;">${meta.icon} ${meta.name}</div><div style="font-size:0.7rem;color:#94a3b8;">${meta.desc}</div><div style="font-size:0.68rem;color:#38bdf8;">⏱️ Час: ${dur}</div></div><button type="button" class="act-btn ${lock ? 'locked' : 'green'}">${lock || `💎 ${cost}`}</button>`;
+                    row.innerHTML = `<div><div style="font-weight:900;font-size:0.86rem;">${meta.icon} ${getBuildingName(meta.id)}</div><div style="font-size:0.7rem;color:#94a3b8;">${t('b_' + meta.id + '_desc')}</div><div style="font-size:0.68rem;color:#38bdf8;">⏱️ ${t('time_lbl')}: ${dur}</div></div><button type="button" class="act-btn ${lock ? 'locked' : 'green'}">${lock || `💎 ${cost}`}</button>`;
                     if (!lock) row.querySelector('button').onclick = () => startConstruction(plotIdx, meta.id, 1);
                     modalBody.appendChild(row);
                 });
                 modalEl.classList.add('show');
                 return;
             }
-
             const meta = BUILDINGS_META[slot.id];
             const nextLvl = slot.lvl + 1;
             const upgCost = getUpgradeCost(meta, nextLvl);
             const upgDur = formatDuration(getUpgradeDurationSec(meta, nextLvl));
             const reqLvl = meta.reqLvl + (nextLvl - 1) * (meta.upgReqStep || 1);
-            const upgLock = myLvl < reqLvl ? `Потрібен LVL ${reqLvl}` : '';
+            const upgLock = myLvl < reqLvl ? t('need_lvl').replace('{n}', reqLvl) : '';
 
-            modalTitle.textContent = `${meta.icon} ${meta.name} • Рівень ${slot.lvl}`;
+            modalTitle.textContent = `${meta.icon} ${getBuildingName(slot.id)} • ${t('lvl_word')} ${slot.lvl}`;
             const infoCard = document.createElement('div');
             infoCard.className = 'b-info-card';
-            infoCard.innerHTML = `<div style="font-size:0.8rem;color:#e2e8f0;margin-bottom:6px;">${meta.desc}</div><div style="font-size:0.75rem;color:#4ade80;font-weight:800;margin-bottom:10px;">📊 Ефект (Ур.${slot.lvl}): ${meta.effectFn(slot.lvl)}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);"><div><div style="font-size:0.78rem;font-weight:900;color:#7dd3fc;">⬆️ Покращити до Ур.${nextLvl}</div><div style="font-size:0.68rem;color:#94a3b8;">⏱️ ${upgDur} • ${meta.effectFn(nextLvl)}</div></div><button type="button" id="btn-upg-b" class="act-btn ${upgLock ? 'locked' : 'blue'}">${upgLock || `💎 ${upgCost}`}</button></div>`;
+            infoCard.innerHTML = `<div style="font-size:0.8rem;color:#e2e8f0;margin-bottom:6px;">${t('b_' + slot.id + '_desc')}</div><div style="font-size:0.75rem;color:#4ade80;font-weight:800;margin-bottom:10px;">📊 ${t('lvl_short')}${slot.lvl}: ${meta.effectFn(slot.lvl)}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);"><div><div style="font-size:0.78rem;font-weight:900;color:#7dd3fc;">⬆️ ${t('lvl_short')}${nextLvl}</div><div style="font-size:0.68rem;color:#94a3b8;">⏱️ ${upgDur} • ${meta.effectFn(nextLvl)}</div></div><button type="button" id="btn-upg-b" class="act-btn ${upgLock ? 'locked' : 'blue'}">${upgLock || `💎 ${upgCost}`}</button></div>`;
             if (!upgLock) infoCard.querySelector('#btn-upg-b').onclick = () => startConstruction(plotIdx, slot.id, nextLvl);
             modalBody.appendChild(infoCard);
 
@@ -1687,7 +1740,7 @@
                     const lock = slot.lvl < item.minLvl;
                     const r = document.createElement('div');
                     r.className = 'action-row';
-                    r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">${item.name}</div><div style="font-size:0.7rem;color:#4ade80;">+${item.energy}% ⚡ Енергії</div></div><button type="button" class="act-btn ${lock ? 'locked' : 'green'}">${lock ? `Ур.${item.minLvl}` : `💎 ${item.costCrystals}`}</button>`;
+                    r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">${item.name}</div><div style="font-size:0.7rem;color:#4ade80;">+${item.energy}% ⚡</div></div><button type="button" class="act-btn ${lock ? 'locked' : 'green'}">${lock ? `${t('lvl_short')}${item.minLvl}` : `💎 ${item.costCrystals}`}</button>`;
                     if (!lock) r.querySelector('button').onclick = () => {
                         if (mgrState.crystals < item.costCrystals) return alert('💎 Не вистачає кристалів!');
                         if (!confirm(`Погодувати «${item.name}» за ${item.costCrystals} 💎?`)) return;
@@ -1701,7 +1754,7 @@
                     const lock = slot.lvl < item.minLvl;
                     const r = document.createElement('div');
                     r.className = 'action-row';
-                    r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">${item.name}</div><div style="font-size:0.7rem;color:#facc15;">+${item.morale}% 😎 Моралі</div></div><button type="button" class="act-btn ${lock ? 'locked' : 'amber'}">${lock ? `Ур.${item.minLvl}` : `💎 ${item.costCrystals}`}</button>`;
+                    r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">${item.name}</div><div style="font-size:0.7rem;color:#facc15;">+${item.morale}% 😎</div></div><button type="button" class="act-btn ${lock ? 'locked' : 'amber'}">${lock ? `${t('lvl_short')}${item.minLvl}` : `💎 ${item.costCrystals}`}</button>`;
                     if (!lock) r.querySelector('button').onclick = () => {
                         if (mgrState.crystals < item.costCrystals) return alert('💎 Не вистачає кристалів!');
                         if (!confirm(`Відпочинок «${item.name}» за ${item.costCrystals} 💎?`)) return;
@@ -1717,7 +1770,7 @@
                     const atCap = st.curVal >= cap;
                     const r = document.createElement('div');
                     r.className = 'action-row';
-                    r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">${SKILLS_LABELS[sk]}: <b style="color:#38bdf8;">${st.curVal}</b>/${cap}</div><div style="font-size:0.68rem;color:#94a3b8;">-10% ⚡ • +15 XP</div></div><button type="button" class="act-btn ${atCap ? 'locked' : 'green'}">${atCap ? 'Покращ будівлю' : `+1 (💎 ${st.cost})`}</button>`;
+                    r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">${getSkillLabel(sk)}: <b style="color:#38bdf8;">${st.curVal}</b>/${cap}</div><div style="font-size:0.68rem;color:#94a3b8;">-10% ⚡ • +15 XP</div></div><button type="button" class="act-btn ${atCap ? 'locked' : 'green'}">${atCap ? st.label : `+1 (💎 ${st.cost})`}</button>`;
                     if (!atCap) {
                         r.querySelector('button').onclick = () => upgradePlayerSkill(sk, () => openPlotModal(plotIdx));
                     }
@@ -1726,7 +1779,7 @@
             } else if (meta.type === 'personal') {
                 const r = document.createElement('div');
                 r.className = 'action-row';
-                r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">🔥 Інтенсив з тренером</div><div style="font-size:0.68rem;color:#4ade80;">+${40 * slot.lvl} XP (-20% ⚡)</div></div><button type="button" class="act-btn amber">💎 5</button>`;
+                r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">🔥 +${40 * slot.lvl} XP</div><div style="font-size:0.68rem;color:#4ade80;">-20% ⚡</div></div><button type="button" class="act-btn amber">💎 5</button>`;
                 r.querySelector('button').onclick = () => {
                     if (mgrState.energy < 20) return alert('⚡ Мало енергії!');
                     if (mgrState.crystals < 5) return alert('💎 Потрібно 5 💎!');
