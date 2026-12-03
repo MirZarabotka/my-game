@@ -66,8 +66,8 @@
 /* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 7                     ║ */
-/* ║   menedger/clans.html (2/7): Сітка іконок та HTML-розмітка   ║ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 8                     ║ */
+/* ║   menedger/clans.html (2/8): Сітка іконок та HTML-розмітка   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         .status-pill { font-size: 0.68rem; font-weight: 900; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
         .st-prep { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid #eab308; }
@@ -96,12 +96,12 @@
 
         .bottom-dock {
             position: fixed; bottom: 10px; left: 10px; right: 10px; max-width: 620px; margin: 0 auto;
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; z-index: 50;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; z-index: 50;
         }
         .dock-btn {
             text-decoration: none; background: rgba(15, 23, 42, 0.96); border: 1.5px solid rgba(56, 189, 248, 0.45);
-            color: #f8fafc; padding: 10px 6px; border-radius: 16px; text-align: center; font-weight: 900; font-size: 0.78rem;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+            color: #f8fafc; padding: 10px 4px; border-radius: 15px; text-align: center; font-weight: 900; font-size: 0.72rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6); white-space: nowrap;
         }
         html.ios-lite .dock-btn { box-shadow: none; background: #0f172a; }
         .dock-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; }
@@ -110,38 +110,38 @@
 <body>
     <div class="wrap">
         <div class="top-bar">
-            <a href="../index.html" class="nav-pill">⚽ Пенальті</a>
-            <div style="font-weight:900; font-size:0.95rem; color:#38bdf8;">🛡️ Клубні Клани</div>
+            <a href="../index.html" class="nav-pill" data-i18n="back_penalty">⚽ Пенальті</a>
+            <div style="font-weight:900; font-size:0.95rem; color:#38bdf8;" data-i18n="page_title">🛡️ Клубні Клани</div>
             <div class="crystals-pill">💎 <span id="ui-crystals">0</span></div>
         </div>
 
         <div id="no-clan-view" style="display:none;">
             <div class="tabs-row">
-                <button type="button" class="tab-btn active" id="tab-join-btn">🔍 Знайти клан</button>
-                <button type="button" class="tab-btn" id="tab-create-btn">➕ Створити клан</button>
+                <button type="button" class="tab-btn active" id="tab-join-btn" data-i18n="tab_join">🔍 Знайти клан</button>
+                <button type="button" class="tab-btn" id="tab-create-btn" data-i18n="tab_create">➕ Створити клан</button>
             </div>
 
             <div id="join-clan-box" class="card-box">
-                <div class="sec-title"><span>🏟️ Доступні клуби</span></div>
-                <input type="text" id="search-clan-input" placeholder="Пошук клану за назвою...">
+                <div class="sec-title"><span data-i18n="avail_clubs">🏟️ Доступні клуби</span></div>
+                <input type="text" id="search-clan-input" data-i18n-ph="search_ph" placeholder="Пошук клану за назвою...">
                 <div id="clans-browse-list"></div>
             </div>
 
             <div id="create-clan-box" class="card-box" style="display:none;">
-                <div class="sec-title"><span>👑 Заснувати новий клан</span></div>
-                <input type="text" id="new-clan-name" maxlength="22" placeholder="Назва клубу">
+                <div class="sec-title"><span data-i18n="found_clan">👑 Заснувати новий клан</span></div>
+                <input type="text" id="new-clan-name" maxlength="22" data-i18n-ph="name_ph" placeholder="Назва клубу">
                 <div class="emblem-picker-grid" id="emblem-picker-grid"></div>
-                <input type="number" id="new-clan-min-ovr" min="1" max="99" placeholder="Мінімальний OVR для вступу (напр. 40)">
-                <input type="number" id="new-clan-fee" min="0" max="5000" placeholder="Вступний внесок у кристалах (💎)">
-                <button type="button" class="btn btn-green" id="btn-submit-create-clan">👑 Створити клан (💎 100)</button>
+                <input type="number" id="new-clan-min-ovr" min="1" max="99" data-i18n-ph="min_ovr_ph" placeholder="Мінімальний OVR для вступу (напр. 40)">
+                <input type="number" id="new-clan-fee" min="0" max="5000" data-i18n-ph="fee_ph" placeholder="Вступний внесок у кристалах (💎)">
+                <button type="button" class="btn btn-green" id="btn-submit-create-clan" data-i18n="btn_create_clan">👑 Створити клан (💎 100)</button>
             </div>
         </div>
 
         <div id="my-clan-view" style="display:none;">
             <div class="tabs-row">
-                <button type="button" class="tab-btn active" id="ctab-match-btn">⚔️ Матч і Склад</button>
-                <button type="button" class="tab-btn" id="ctab-rivals-btn">🎯 Виклик супернику</button>
-                <button type="button" class="tab-btn" id="ctab-roster-btn">👥 Учасники</button>
+                <button type="button" class="tab-btn active" id="ctab-match-btn" data-i18n="ctab_match">⚔️ Матч і Склад</button>
+                <button type="button" class="tab-btn" id="ctab-rivals-btn" data-i18n="ctab_rivals">🎯 Виклик супернику</button>
+                <button type="button" class="tab-btn" id="ctab-roster-btn" data-i18n="ctab_roster">👥 Учасники</button>
             </div>
 
             <div id="cview-match"></div>
@@ -151,18 +151,190 @@
     </div>
 
     <div class="bottom-dock">
-        <a href="index.html" class="dock-btn">🏗️ База</a>
-        <a href="clans.html" class="dock-btn active">🛡️ Клани</a>
-        <a href="match.html" class="dock-btn">⚽ Матч</a>
+        <a href="index.html" class="dock-btn" data-i18n="dock_base">🏗️ База</a>
+        <a href="clans.html" class="dock-btn active" data-i18n="dock_clans">🛡️ Клани</a>
+        <a href="reiting.html" class="dock-btn" data-i18n="dock_rating">🏆 Рейтинг</a>
+        <a href="match.html" class="dock-btn" data-i18n="dock_match">⚽ Матч</a>
     </div>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!--                    КІНЕЦЬ ЧАСТИНИ 2 з 7                        ║ -->
+<!-- ║                    КІНЕЦЬ ЧАСТИНИ 2 з 8                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 7                     ║ -->
-<!-- ║   menedger/clans.html (3/7): Firebase, скарбничка, формули   ║ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 8                     ║ -->
+<!-- ║   menedger/clans.html (3/8): Firebase, i18n, формули         ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
+        import { getLang } from '../lang.js';
+
+        const CLAN_I18N = {
+            uk: {
+                back_penalty: '⚽ Пенальті', page_title: '🛡️ Клубні Клани',
+                dock_base: '🏗️ База', dock_clans: '🛡️ Клани', dock_rating: '🏆 Рейтинг', dock_match: '⚽ Матч',
+                tab_join: '🔍 Знайти клан', tab_create: '➕ Створити клан',
+                avail_clubs: '🏟️ Доступні клуби', search_ph: 'Пошук клану за назвою...',
+                found_clan: '👑 Заснувати новий клан', name_ph: 'Назва клубу',
+                min_ovr_ph: 'Мінімальний OVR для вступу (напр. 40)', fee_ph: 'Вступний внесок у кристалах (💎)',
+                btn_create_clan: '👑 Створити клан (💎 100)',
+                ctab_match: '⚔️ Матч і Склад', ctab_rivals: '🎯 Виклик супернику', ctab_roster: '👥 Учасники',
+                invites_title: '📩 Вхідні запрошення в клан ({n}):', inv_from: 'Запрошення від {name}',
+                btn_accept_inv: '✅ Вступити', no_clans_yet: 'Поки що немає створених кланів. Створи перший!',
+                min_word: 'мін.', base_disc: 'Знижка бази', fee_word: 'Внесок',
+                full_word: 'Заповнено', join_btn: 'Вступити (💎 {fee})',
+                no_match_title: 'Зараз немає активного або запланованого матчу',
+                no_match_sub: 'Засновник або заступник може кинути виклик супернику у вкладці «🎯 Виклик супернику» (діапазон LVL {min} – {max}).',
+                rival_lbl: '🆚 Суперник: {name}', live_pill: '🔴 МАТЧ ІДЕ', prep_pill: '⏳ Старт через {h}г {m}хв',
+                watch_live_btn: '📺 Перейти до живої трансляції матчу!',
+                scheme_lbl: '📐 Тактична схема ({f}):', scheme_opt: 'Схема {f}', chosen_scheme: 'Обрана схема: {f}',
+                unassigned: '— Не призначено —', wait_assign: 'Очікується призначення',
+                ready_ok: '✅ Готовий', wait_ok: '⏳ Очікує', confirm_lineup_btn: '✅ Підтверджую участь у матчі!',
+                rivals_head: '🎯 Пошук суперника (LVL {min} – {max})',
+                rivals_desc: 'Виклик кидається миттєво без очікування згоди. Після виклику обом командам дається <b>1 година</b> на збір складу.',
+                no_rivals: 'Немає кланів у діапазоні рівнів {min} – {max}.',
+                members_cnt: '👥 Учасників: {n}', busy_match: 'Вже в матчі', we_busy: 'Ми зайняті',
+                challenge_btn: '⚔️ Виклик', leader_only: 'Тільки лідер',
+                treasury_head: '🏦 Скарбниця та Рівень клану (LVL {lvl})',
+                treasury_sub: 'Скарбниця: <b style="color:#38bdf8;">💎 {tr}</b> • Ліміт складу: <b>{max} гравців</b> • Знижка бази: <b style="color:#4ade80;">-{disc}%</b>',
+                donate_btn: '💎 Поповнити (+50 💎)', edit_fee_lbl: '💳 Вступний внесок у кристалах (💎):',
+                save_btn: 'Зберегти', members_head: '👥 Учасники клану ({cur}/{max})',
+                leave_btn: '🚪 Вийти з клану', role_owner: '👑 Засновник', role_vice: '⭐ Заступник',
+                unvice_btn: 'Зняти ⭐', vice_btn: '⭐ Заст.'
+            },
+            ru: {
+                back_penalty: '⚽ Пенальти', page_title: '🛡️ Клубные Кланы',
+                dock_base: '🏗️ База', dock_clans: '🛡️ Кланы', dock_rating: '🏆 Рейтинг', dock_match: '⚽ Матч',
+                tab_join: '🔍 Найти клан', tab_create: '➕ Создать клан',
+                avail_clubs: '🏟️ Доступные клубы', search_ph: 'Поиск клана по названию...',
+                found_clan: '👑 Основать новый клан', name_ph: 'Название клуба',
+                min_ovr_ph: 'Минимальный OVR для вступления (напр. 40)', fee_ph: 'Вступительный взнос в кристаллах (💎)',
+                btn_create_clan: '👑 Создать клан (💎 100)',
+                ctab_match: '⚔️ Матч и Состав', ctab_rivals: '🎯 Вызов сопернику', ctab_roster: '👥 Участники',
+                invites_title: '📩 Входящие приглашения в клан ({n}):', inv_from: 'Приглашение от {name}',
+                btn_accept_inv: '✅ Вступить', no_clans_yet: 'Пока нет созданных кланов. Создай первый!',
+                min_word: 'мин.', base_disc: 'Скидка базы', fee_word: 'Взнос',
+                full_word: 'Заполнено', join_btn: 'Вступить (💎 {fee})',
+                no_match_title: 'Сейчас нет активного или запланированного матча',
+                no_match_sub: 'Основатель или заместитель может бросить вызов сопернику во вкладке «🎯 Вызов сопернику» (диапазон LVL {min} – {max}).',
+                rival_lbl: '🆚 Соперник: {name}', live_pill: '🔴 МАТЧ ИДЁТ', prep_pill: '⏳ Старт через {h}ч {m}мин',
+                watch_live_btn: '📺 Перейти к живой трансляции матча!',
+                scheme_lbl: '📐 Тактическая схема ({f}):', scheme_opt: 'Схема {f}', chosen_scheme: 'Выбранная схема: {f}',
+                unassigned: '— Не назначено —', wait_assign: 'Ожидается назначение',
+                ready_ok: '✅ Готов', wait_ok: '⏳ Ожидает', confirm_lineup_btn: '✅ Подтверждаю участие в матче!',
+                rivals_head: '🎯 Поиск соперника (LVL {min} – {max})',
+                rivals_desc: 'Вызов бросается мгновенно без ожидания согласия. После вызова обеим командам даётся <b>1 час</b> на сбор состава.',
+                no_rivals: 'Нет кланов в диапазоне уровней {min} – {max}.',
+                members_cnt: '👥 Участников: {n}', busy_match: 'Уже в матче', we_busy: 'Мы заняты',
+                challenge_btn: '⚔️ Вызов', leader_only: 'Только лидер',
+                treasury_head: '🏦 Казна и Уровень клана (LVL {lvl})',
+                treasury_sub: 'Казна: <b style="color:#38bdf8;">💎 {tr}</b> • Лимит состава: <b>{max} игроков</b> • Скидка базы: <b style="color:#4ade80;">-{disc}%</b>',
+                donate_btn: '💎 Пополнить (+50 💎)', edit_fee_lbl: '💳 Вступительный взнос в кристаллах (💎):',
+                save_btn: 'Сохранить', members_head: '👥 Участники клана ({cur}/{max})',
+                leave_btn: '🚪 Выйти из клана', role_owner: '👑 Основатель', role_vice: '⭐ Заместитель',
+                unvice_btn: 'Снять ⭐', vice_btn: '⭐ Зам.'
+            },
+            en: {
+                back_penalty: '⚽ Penalty', page_title: '🛡️ Club Clans',
+                dock_base: '🏗️ Base', dock_clans: '🛡️ Clans', dock_rating: '🏆 Rating', dock_match: '⚽ Match',
+                tab_join: '🔍 Find Clan', tab_create: '➕ Create Clan',
+                avail_clubs: '🏟️ Available Clubs', search_ph: 'Search clan by name...',
+                found_clan: '👑 Found a New Clan', name_ph: 'Club Name',
+                min_ovr_ph: 'Minimum OVR to join (e.g. 40)', fee_ph: 'Entry fee in crystals (💎)',
+                btn_create_clan: '👑 Create Clan (💎 100)',
+                ctab_match: '⚔️ Match & Lineup', ctab_rivals: '🎯 Challenge Rival', ctab_roster: '👥 Members',
+                invites_title: '📩 Incoming Clan Invites ({n}):', inv_from: 'Invited by {name}',
+                btn_accept_inv: '✅ Join', no_clans_yet: 'No clans created yet. Create the first one!',
+                min_word: 'min.', base_disc: 'Base discount', fee_word: 'Fee',
+                full_word: 'Full', join_btn: 'Join (💎 {fee})',
+                no_match_title: 'No active or scheduled match right now',
+                no_match_sub: 'Owner or Vice can challenge a rival in the "🎯 Challenge Rival" tab (LVL range {min} – {max}).',
+                rival_lbl: '🆚 Rival: {name}', live_pill: '🔴 LIVE MATCH', prep_pill: '⏳ Starts in {h}h {m}m',
+                watch_live_btn: '📺 Watch Live Match Broadcast!',
+                scheme_lbl: '📐 Formation ({f}):', scheme_opt: 'Formation {f}', chosen_scheme: 'Selected formation: {f}',
+                unassigned: '— Unassigned —', wait_assign: 'Waiting for assignment',
+                ready_ok: '✅ Ready', wait_ok: '⏳ Waiting', confirm_lineup_btn: '✅ Confirm Match Participation!',
+                rivals_head: '🎯 Find Rival (LVL {min} – {max})',
+                rivals_desc: 'Challenges start automatically without waiting for approval. Both teams get <b>1 hour</b> to set their lineup.',
+                no_rivals: 'No clans in level range {min} – {max}.',
+                members_cnt: '👥 Members: {n}', busy_match: 'In Match', we_busy: 'We are busy',
+                challenge_btn: '⚔️ Challenge', leader_only: 'Leader only',
+                treasury_head: '🏦 Clan Treasury & Level (LVL {lvl})',
+                treasury_sub: 'Treasury: <b style="color:#38bdf8;">💎 {tr}</b> • Roster Cap: <b>{max} players</b> • Base Discount: <b style="color:#4ade80;">-{disc}%</b>',
+                donate_btn: '💎 Donate (+50 💎)', edit_fee_lbl: '💳 Entry fee in crystals (💎):',
+                save_btn: 'Save', members_head: '👥 Clan Members ({cur}/{max})',
+                leave_btn: '🚪 Leave Clan', role_owner: '👑 Owner', role_vice: '⭐ Vice',
+                unvice_btn: 'Demote ⭐', vice_btn: '⭐ Vice'
+            },
+            es: {
+                back_penalty: '⚽ Penaltis', page_title: '🛡️ Clanes de Club',
+                dock_base: '🏗️ Base', dock_clans: '🛡️ Clanes', dock_rating: '🏆 Ranking', dock_match: '⚽ Partido',
+                tab_join: '🔍 Buscar Clan', tab_create: '➕ Crear Clan',
+                avail_clubs: '🏟️ Clubes Disponibles', search_ph: 'Buscar clan por nombre...',
+                found_clan: '👑 Fundar Nuevo Clan', name_ph: 'Nombre del club',
+                min_ovr_ph: 'OVR mínimo para entrar (ej. 40)', fee_ph: 'Cuota de entrada en cristales (💎)',
+                btn_create_clan: '👑 Crear Clan (💎 100)',
+                ctab_match: '⚔️ Partido y Alineación', ctab_rivals: '🎯 Retar Rival', ctab_roster: '👥 Miembros',
+                invites_title: '📩 Invitaciones de Clan ({n}):', inv_from: 'Invitación de {name}',
+                btn_accept_inv: '✅ Unirse', no_clans_yet: 'Aún no hay clanes creados. ¡Crea el primero!',
+                min_word: 'mín.', base_disc: 'Descuento base', fee_word: 'Cuota',
+                full_word: 'Lleno', join_btn: 'Unirse (💎 {fee})',
+                no_match_title: 'No hay partido activo ni programado',
+                no_match_sub: 'El líder o subjefe puede retar a un rival en «🎯 Retar Rival» (rango LVL {min} – {max}).',
+                rival_lbl: '🆚 Rival: {name}', live_pill: '🔴 PARTIDO EN VIVO', prep_pill: '⏳ Empieza en {h}h {m}m',
+                watch_live_btn: '📺 ¡Ir a la transmisión en vivo!',
+                scheme_lbl: '📐 Formación táctica ({f}):', scheme_opt: 'Esquema {f}', chosen_scheme: 'Esquema elegido: {f}',
+                unassigned: '— Sin asignar —', wait_assign: 'Esperando asignación',
+                ready_ok: '✅ Listo', wait_ok: '⏳ Esperando', confirm_lineup_btn: '✅ ¡Confirmo participación!',
+                rivals_head: '🎯 Buscar Rival (LVL {min} – {max})',
+                rivals_desc: 'El reto es inmediato. Ambos equipos tienen <b>1 hora</b> para preparar la alineación.',
+                no_rivals: 'No hay clanes en el rango de nivel {min} – {max}.',
+                members_cnt: '👥 Miembros: {n}', busy_match: 'En partido', we_busy: 'Ocupados',
+                challenge_btn: '⚔️ Retar', leader_only: 'Solo líder',
+                treasury_head: '🏦 Tesorería y Nivel del Clan (LVL {lvl})',
+                treasury_sub: 'Tesorería: <b style="color:#38bdf8;">💎 {tr}</b> • Límite: <b>{max} jugadores</b> • Descuento: <b style="color:#4ade80;">-{disc}%</b>',
+                donate_btn: '💎 Donar (+50 💎)', edit_fee_lbl: '💳 Cuota de entrada en cristales (💎):',
+                save_btn: 'Guardar', members_head: '👥 Miembros del Clan ({cur}/{max})',
+                leave_btn: '🚪 Salir del clan', role_owner: '👑 Fundador', role_vice: '⭐ Subjefe',
+                unvice_btn: 'Quitar ⭐', vice_btn: '⭐ Subjefe'
+            },
+            ar: {
+                back_penalty: '⚽ ركلات الترجيح', page_title: '🛡️ كلانات الأندية',
+                dock_base: '🏗️ القاعدة', dock_clans: '🛡️ الكلانات', dock_rating: '🏆 التصنيف', dock_match: '⚽ المباراة',
+                tab_join: '🔍 البحث عن كلان', tab_create: '➕ إنشاء كلان',
+                avail_clubs: '🏟️ الأندية المتاحة', search_ph: 'ابحث عن كلان بالاسم...',
+                found_clan: '👑 تأسيس كلان جديد', name_ph: 'اسم النادي',
+                min_ovr_ph: 'الحد الأدنى للتقييم OVR (مثلاً 40)', fee_ph: 'رسوم الانضمام بالكريستال (💎)',
+                btn_create_clan: '👑 إنشاء كلان (💎 100)',
+                ctab_match: '⚔️ المباراة والتشكيلة', ctab_rivals: '🎯 تحدي منافس', ctab_roster: '👥 الأعضاء',
+                invites_title: '📩 دعوات الانضمام للكلان ({n}):', inv_from: 'دعوة من {name}',
+                btn_accept_inv: '✅ انضمام', no_clans_yet: 'لا توجد كلانات بعد. أنشئ أول كلان!',
+                min_word: 'أدنى', base_disc: 'خصم القاعدة', fee_word: 'الرسوم',
+                full_word: 'ممتلئ', join_btn: 'انضمام (💎 {fee})',
+                no_match_title: 'لا توجد مباراة نشطة أو مجدولة حالياً',
+                no_match_sub: 'يمكن للقائد أو النائب تحدي منافس في تبويب «🎯 تحدي منافس» (المستوى {min} – {max}).',
+                rival_lbl: '🆚 المنافس: {name}', live_pill: '🔴 المباراة جارية', prep_pill: '⏳ تبدأ خلال {h}س {m}د',
+                watch_live_btn: '📺 الانتقال إلى البث المباشر للمباراة!',
+                scheme_lbl: '📐 التشكيلة التكتيكية ({f}):', scheme_opt: 'تشكيلة {f}', chosen_scheme: 'التشكيلة المختارة: {f}',
+                unassigned: '— غير معيّن —', wait_assign: 'في انتظار التعيين',
+                ready_ok: '✅ جاهز', wait_ok: '⏳ ينتظر', confirm_lineup_btn: '✅ أؤكد مشاركتي في المباراة!',
+                rivals_head: '🎯 البحث عن منافس (LVL {min} – {max})',
+                rivals_desc: 'يُرسل التحدي فوراً. يُمنح الفريقان <b>ساعة واحدة</b> لتجهيز التشكيلة.',
+                no_rivals: 'لا توجد كلانات في نطاق المستوى {min} – {max}.',
+                members_cnt: '👥 الأعضاء: {n}', busy_match: 'في مباراة', we_busy: 'مشغولون',
+                challenge_btn: '⚔️ تحدي', leader_only: 'للقائد فقط',
+                treasury_head: '🏦 خزينة ومستوى الكلان (LVL {lvl})',
+                treasury_sub: 'الخزينة: <b style="color:#38bdf8;">💎 {tr}</b> • الحد: <b>{max} لاعبين</b> • خصم القاعدة: <b style="color:#4ade80;">-{disc}%</b>',
+                donate_btn: '💎 تبرع (+50 💎)', edit_fee_lbl: '💳 رسوم الانضمام بالكريستال (💎):',
+                save_btn: 'حفظ', members_head: '👥 أعضاء الكلان ({cur}/{max})',
+                leave_btn: '🚪 مغادرة الكلان', role_owner: '👑 المؤسس', role_vice: '⭐ النائب',
+                unvice_btn: 'إزالة ⭐', vice_btn: '⭐ نائب'
+            }
+        };
+
+        function tc(key) {
+            const lang = getLang();
+            const dict = CLAN_I18N[lang] || CLAN_I18N.uk;
+            return dict[key] !== undefined ? dict[key] : (CLAN_I18N.uk[key] || key);
+        }
+
         const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
         const FIREBASE_DB_URL = 'https://' + DB_HOST;
 
@@ -259,7 +431,7 @@
             return String(raw).replace(/\s*\(@[^)]+\)/g, '').trim() || 'Гравець';
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 7                     ║ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 8                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 4 з 7                     ║ */
@@ -319,8 +491,8 @@
 /* ║                     КІНЕЦЬ ЧАСТИНИ 4 з 7                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 7                     ║ */
-/* ║   menedger/clans.html (5/7): Пошук, вступ та створення клану ║ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 5 з 8                     ║ */
+/* ║   menedger/clans.html (5/8): Пошук, вступ та створення клану ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function renderNoClanView() {
             document.getElementById('no-clan-view').style.display = 'block';
@@ -330,6 +502,48 @@
             const listEl = document.getElementById('clans-browse-list');
             listEl.innerHTML = '';
 
+            const invitesObj = mePlayer?.clanInvites || {};
+            const validInvites = Object.values(invitesObj).filter(inv => inv && inv.clanId && allClans[inv.clanId]);
+            if (validInvites.length > 0) {
+                const invHeader = document.createElement('div');
+                invHeader.style.cssText = 'font-size:0.8rem;font-weight:900;color:#facc15;margin-bottom:6px;';
+                invHeader.textContent = tc('invites_title').replace('{n}', validInvites.length);
+                listEl.appendChild(invHeader);
+
+                validInvites.forEach(inv => {
+                    const targetClan = allClans[inv.clanId];
+                    const invRow = document.createElement('div');
+                    invRow.className = 'member-row';
+                    invRow.style.borderColor = '#facc15';
+                    invRow.innerHTML = `
+                        <div style="min-width:0; flex:1;">
+                            <div style="font-weight:900; font-size:0.88rem; color:#facc15;">${targetClan.emblem || '🛡️'} ${targetClan.name} [LVL ${targetClan.level || 1}]</div>
+                            <div style="font-size:0.7rem; color:#cbd5e1;">${tc('inv_from').replace('{name}', cleanNick(inv.fromId))}</div>
+                        </div>
+                        <div style="display:flex; gap:5px;">
+                            <button type="button" class="mini-btn btn-acc-inv" style="background:#22c55e;color:#052e16;">${tc('btn_accept_inv')}</button>
+                            <button type="button" class="mini-btn btn-dec-inv" style="background:#ef4444;color:#fff;">✕</button>
+                        </div>
+                    `;
+                    invRow.querySelector('.btn-acc-inv').onclick = async () => {
+                        const maxM = getClanMaxMembers(targetClan.level || 1);
+                        if (Object.keys(targetClan.members || {}).length >= maxM) {
+                            return alert('⚠️ ' + tc('full_word'));
+                        }
+                        await Promise.all([
+                            fbRequest('PATCH', `/players/${myId}.json`, { clanId: targetClan.id, clanInvites: null }),
+                            fbRequest('PUT', `/clans/${targetClan.id}/members/${myId}.json`, { role: 'member', joinedAt: Date.now() })
+                        ]);
+                        await loadClansPage();
+                    };
+                    invRow.querySelector('.btn-dec-inv').onclick = async () => {
+                        await fbRequest('DELETE', `/players/${myId}/clanInvites/${targetClan.id}.json`);
+                        await loadClansPage();
+                    };
+                    listEl.appendChild(invRow);
+                });
+            }
+
             const clansArr = Object.values(allClans || {}).filter(c => {
                 if (!c || !c.id) return false;
                 if (!q) return true;
@@ -337,7 +551,9 @@
             });
 
             if (!clansArr.length) {
-                listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:18px;font-size:0.84rem;">Поки що немає створених кланів. Створи перший!</div>`;
+                if (!validInvites.length) {
+                    listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:18px;font-size:0.84rem;">${tc('no_clans_yet')}</div>`;
+                }
                 return;
             }
 
@@ -358,14 +574,14 @@
                     <div style="min-width:0; flex:1;">
                         <div style="font-weight:900; font-size:0.9rem; color:#f8fafc;">${clan.emblem || '🛡️'} ${clan.name} <span style="color:#38bdf8;font-size:0.76rem;">[LVL ${lvl}]</span></div>
                         <div style="font-size:0.7rem; color:#94a3b8; margin-top:2px;">
-                            👥 ${membersCount}/${maxMembers} • ⭐ OVR: <b style="color:#facc15;">${avgOvr}</b> (мін. ${minOvr})
+                            👥 ${membersCount}/${maxMembers} • ⭐ OVR: <b style="color:#facc15;">${avgOvr}</b> (${tc('min_word')} ${minOvr})
                         </div>
                         <div style="font-size:0.68rem; color:#4ade80; margin-top:2px;">
-                            🎁 Знижка бази: <b>-${discount}%</b> • Внесок: <b>💎 ${fee}</b>
+                            🎁 ${tc('base_disc')}: <b>-${discount}%</b> • ${tc('fee_word')}: <b>💎 ${fee}</b>
                         </div>
                     </div>
                     <button type="button" class="mini-btn" style="background:${membersCount >= maxMembers ? '#1e293b' : '#22c55e'}; color:${membersCount >= maxMembers ? '#64748b' : '#052e16'};">
-                        ${membersCount >= maxMembers ? 'Заповнено' : `Вступити (💎 ${fee})`}
+                        ${membersCount >= maxMembers ? tc('full_word') : tc('join_btn').replace('{fee}', fee)}
                     </button>
                 `;
 
@@ -373,12 +589,12 @@
                     row.querySelector('button').onclick = async () => {
                         const myOvr = Number(mePlayer?.ovr) || 40;
                         const myCrystals = Number(mePlayer?.crystals) || 0;
-                        if (myOvr < minOvr) return alert(`⚠️ Твій рейтинг OVR (${myOvr}) нижчий за мінімальний (${minOvr}).`);
-                        if (myCrystals < fee) return alert(`💎 Не вистачає кристалів для вступного внеску! Потрібно ${fee} 💎.`);
-                        if (!confirm(`Вступити до клану «${clan.name}» [LVL ${lvl}]?\n💎 Вступний внесок у скарбницю клану: ${fee} 💎\n🎁 Бонус: -${discount}% знижки на прокачку бази!`)) return;
+                        if (myOvr < minOvr) return alert(`⚠️ OVR (${myOvr}) < ${minOvr}`);
+                        if (myCrystals < fee) return alert(`💎 ${fee} 💎`);
+                        if (!confirm(`${clan.name} [LVL ${lvl}] — 💎 ${fee}?`)) return;
 
                         await Promise.all([
-                            fbRequest('PATCH', `/players/${myId}.json`, { crystals: myCrystals - fee, clanId: clan.id }),
+                            fbRequest('PATCH', `/players/${myId}.json`, { crystals: myCrystals - fee, clanId: clan.id, clanInvites: null }),
                             fbRequest('PATCH', `/clans/${clan.id}.json`, { treasury: (Number(clan.treasury) || 0) + fee }),
                             fbRequest('PUT', `/clans/${clan.id}/members/${myId}.json`, { role: 'member', joinedAt: Date.now() })
                         ]);
@@ -397,10 +613,10 @@
             const minOvr = minOvrRaw ? Math.max(1, Math.min(99, Number(minOvrRaw) || 1)) : 1;
             const entryFee = feeRaw ? Math.max(0, Math.min(5000, Number(feeRaw) || 0)) : 0;
 
-            if (name.length < 3) return alert('⚠️ Введи назву клану (мінімум 3 символи).');
+            if (name.length < 3) return alert('⚠️ Min 3 chars');
             const myCrystals = Number(mePlayer?.crystals) || 0;
-            if (myCrystals < CREATE_CLAN_COST) return alert(`💎 Для створення клану потрібно ${CREATE_CLAN_COST} кристалів!`);
-            if (!confirm(`Створити клан ${emblem} «${name}» за ${CREATE_CLAN_COST} 💎?\nВступний внесок для новачків: ${entryFee} 💎.`)) return;
+            if (myCrystals < CREATE_CLAN_COST) return alert(`💎 ${CREATE_CLAN_COST} 💎`);
+            if (!confirm(`${emblem} «${name}» — ${CREATE_CLAN_COST} 💎?`)) return;
 
             const clanId = 'clan_' + Date.now();
             const newClan = {
@@ -411,17 +627,17 @@
 
             await Promise.all([
                 fbRequest('PUT', `/clans/${clanId}.json`, newClan),
-                fbRequest('PATCH', `/players/${myId}.json`, { crystals: myCrystals - CREATE_CLAN_COST, clanId }),
+                fbRequest('PATCH', `/players/${myId}.json`, { crystals: myCrystals - CREATE_CLAN_COST, clanId, clanInvites: null }),
                 sendCrystalsToAdminTreasury(CREATE_CLAN_COST)
             ]);
             await loadClansPage();
         };
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 5 з 7                     ║ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 5 з 8                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 6 з 7                     ║ */
-/* ║   menedger/clans.html (6/7): Матч, схема та підтвердження    ║ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 6 з 8                     ║ */
+/* ║   menedger/clans.html (6/8): Матч, схема та підтвердження    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function renderMyClanMatchTab() {
             const box = document.getElementById('cview-match');
@@ -439,7 +655,7 @@
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <div>
                             <div style="font-size:1.05rem; font-weight:900;">${myClan.emblem} ${myClan.name} <span style="color:#facc15;">[LVL ${lvl}]</span></div>
-                            <div style="font-size:0.72rem; color:#4ade80; margin-top:2px;">🎁 Знижка бази: <b>-${discount}%</b> • Скарбниця: <b>💎 ${myClan.treasury || 0}</b></div>
+                            <div style="font-size:0.72rem; color:#4ade80; margin-top:2px;">🎁 ${tc('base_disc')}: <b>-${discount}%</b> • <b>💎 ${myClan.treasury || 0}</b></div>
                         </div>
                         <div style="text-align:right; font-size:0.75rem; color:#94a3b8;">
                             OVR: <b style="color:#38bdf8;">${calcClanAvgOVR(myClan)}</b>
@@ -452,8 +668,8 @@
                 html += `
                     <div class="card-box" style="text-align:center; padding:24px 14px;">
                         <div style="font-size:2.2rem; margin-bottom:6px;">⚔️</div>
-                        <div style="font-weight:900; font-size:0.95rem;">Зараз немає активного або запланованого матчу</div>
-                        <div style="font-size:0.76rem; color:#94a3b8; margin-top:4px;">Засновник або заступник може кинути виклик супернику у вкладці «🎯 Виклик супернику» (діапазон LVL ${Math.max(1, lvl - 2)} – ${lvl + 3}).</div>
+                        <div style="font-weight:900; font-size:0.95rem;">${tc('no_match_title')}</div>
+                        <div style="font-size:0.76rem; color:#94a3b8; margin-top:4px;">${tc('no_match_sub').replace('{min}', Math.max(1, lvl - 2)).replace('{max}', lvl + 3)}</div>
                     </div>
                 `;
                 box.innerHTML = html;
@@ -480,17 +696,17 @@
             html += `
                 <div class="card-box">
                     <div class="sec-title">
-                        <span>🆚 Суперник: ${oppName}</span>
-                        <span class="status-pill ${isLive ? 'st-live' : 'st-prep'}">${isLive ? '🔴 МАТЧ ІДЕ' : `⏳ Старт через ${hh}г ${mm}хв`}</span>
+                        <span>${tc('rival_lbl').replace('{name}', oppName)}</span>
+                        <span class="status-pill ${isLive ? 'st-live' : 'st-prep'}">${isLive ? tc('live_pill') : tc('prep_pill').replace('{h}', hh).replace('{m}', mm)}</span>
                     </div>
-                    ${isLive ? `<a href="match.html" class="btn btn-red" style="display:block; text-align:center; text-decoration:none; margin-bottom:10px;">📺 Перейти до живої трансляції матчу!</a>` : ''}
+                    ${isLive ? `<a href="match.html" class="btn btn-red" style="display:block; text-align:center; text-decoration:none; margin-bottom:10px;">${tc('watch_live_btn')}</a>` : ''}
                     <div style="margin-bottom:10px;">
-                        <div style="font-size:0.75rem; color:#94a3b8; font-weight:800; margin-bottom:4px;">📐 Тактична схема (${formation}):</div>
+                        <div style="font-size:0.75rem; color:#94a3b8; font-weight:800; margin-bottom:4px;">${tc('scheme_lbl').replace('{f}', formation)}</div>
                         ${isStaff ? `
                             <select id="select-formation">
-                                ${Object.keys(FORMATIONS).map(f => `<option value="${f}" ${f === formation ? 'selected' : ''}>Схема ${f}</option>`).join('')}
+                                ${Object.keys(FORMATIONS).map(f => `<option value="${f}" ${f === formation ? 'selected' : ''}>${tc('scheme_opt').replace('{f}', f)}</option>`).join('')}
                             </select>
-                        ` : `<div style="font-weight:900; color:#38bdf8;">Обрана схема: ${formation}</div>`}
+                        ` : `<div style="font-weight:900; color:#38bdf8;">${tc('chosen_scheme').replace('{f}', formation)}</div>`}
                     </div>
                     <div id="lineup-slots-list"></div>
                 </div>
@@ -514,7 +730,7 @@
                 slotDiv.className = 'lineup-slot';
 
                 if (isStaff) {
-                    const opts = [`<option value="">— Не призначено —</option>`].concat(
+                    const opts = [`<option value="">${tc('unassigned')}</option>`].concat(
                         memberIds.map(pid => `<option value="${pid}" ${pid === assignedPid ? 'selected' : ''}>${cleanNick(pid)} (OVR ${allPlayers[pid]?.ovr || 40})</option>`)
                     ).join('');
                     slotDiv.innerHTML = `
@@ -529,8 +745,8 @@
                 } else {
                     slotDiv.innerHTML = `
                         <span class="pos-tag">${posName}</span>
-                        <div style="flex:1; font-weight:800; font-size:0.82rem;">${assignedPid ? `${cleanNick(pid)} (OVR ${allPlayers[pid]?.ovr || 40})` : 'Очікується призначення'}</div>
-                        <span>${assignedPid ? (isConfirmed ? '✅ Готовий' : '⏳ Очікує') : ''}</span>
+                        <div style="flex:1; font-weight:800; font-size:0.82rem;">${assignedPid ? `${cleanNick(assignedPid)} (OVR ${allPlayers[assignedPid]?.ovr || 40})` : tc('wait_assign')}</div>
+                        <span>${assignedPid ? (isConfirmed ? tc('ready_ok') : tc('wait_ok')) : ''}</span>
                     `;
                 }
                 slotsEl.appendChild(slotDiv);
@@ -540,7 +756,7 @@
                 const confirmBtn = document.createElement('button');
                 confirmBtn.className = 'btn btn-green';
                 confirmBtn.style.marginTop = '8px';
-                confirmBtn.textContent = '✅ Підтверджую участь у матчі!';
+                confirmBtn.textContent = tc('confirm_lineup_btn');
                 confirmBtn.onclick = async () => {
                     await fbRequest('PUT', `/clan_matches/${activeMatch.id}/${sideKey}/confirmed/${myId}.json`, true);
                     await loadClansPage();
@@ -549,7 +765,7 @@
             }
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                     КІНЕЦЬ ЧАСТИНИ 6 з 7                     ║ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 6 з 8                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 7 з 8                     ║ */
@@ -566,9 +782,9 @@
 
             box.innerHTML = `
                 <div class="card-box">
-                    <div class="sec-title"><span>🎯 Пошук суперника (LVL ${minTargetLvl} – ${maxTargetLvl})</span></div>
+                    <div class="sec-title"><span>${tc('rivals_head').replace('{min}', minTargetLvl).replace('{max}', maxTargetLvl)}</span></div>
                     <div style="font-size:0.74rem; color:#94a3b8; margin-bottom:10px;">
-                        Виклик кидається миттєво без очікування згоди. Після виклику обом командам дається <b>1 година</b> на збір складу.
+                        ${tc('rivals_desc')}
                     </div>
                     <div id="rivals-list"></div>
                 </div>
@@ -582,7 +798,7 @@
             });
 
             if (!rivals.length) {
-                listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:18px;">Немає кланів у діапазоні рівнів ${minTargetLvl} – ${maxTargetLvl}.</div>`;
+                listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:18px;">${tc('no_rivals').replace('{min}', minTargetLvl).replace('{max}', maxTargetLvl)}</div>`;
                 return;
             }
 
@@ -594,16 +810,16 @@
                 row.innerHTML = `
                     <div>
                         <div style="font-weight:900; font-size:0.88rem;">${rival.emblem || '🛡️'} ${rival.name} <span style="color:#facc15;">[LVL ${rLvl}]</span></div>
-                        <div style="font-size:0.7rem; color:#94a3b8;">👥 Учасників: ${Object.keys(rival.members || {}).length} • ⭐ OVR: ${calcClanAvgOVR(rival)}</div>
+                        <div style="font-size:0.7rem; color:#94a3b8;">${tc('members_cnt').replace('{n}', Object.keys(rival.members || {}).length)} • ⭐ OVR: ${calcClanAvgOVR(rival)}</div>
                     </div>
                     <button type="button" class="mini-btn" style="background:${(weAreBusy || rivalBusy || !isStaff) ? '#1e293b' : '#ef4444'}; color:${(weAreBusy || rivalBusy || !isStaff) ? '#64748b' : '#fff'};">
-                        ${rivalBusy ? 'Вже в матчі' : (weAreBusy ? 'Ми зайняті' : (isStaff ? '⚔️ Виклик' : 'Тільки лідер'))}
+                        ${rivalBusy ? tc('busy_match') : (weAreBusy ? tc('we_busy') : (isStaff ? tc('challenge_btn') : tc('leader_only')))}
                     </button>
                 `;
 
                 if (isStaff && !weAreBusy && !rivalBusy) {
                     row.querySelector('button').onclick = async () => {
-                        if (!confirm(`Кинути безвідмовний виклик клану «${rival.name}» [LVL ${rLvl}]?\n\n⏳ Старт матчу відбудеться рівно через 1 годину!`)) return;
+                        if (!confirm(`⚔️ ${rival.name} [LVL ${rLvl}]?`)) return;
                         const matchId = 'cm_' + Date.now();
                         const newMatch = {
                             id: matchId,
@@ -637,28 +853,28 @@
 
             box.innerHTML = `
                 <div class="card-box">
-                    <div class="sec-title"><span>🏦 Скарбниця та Рівень клану (LVL ${lvl})</span></div>
+                    <div class="sec-title"><span>${tc('treasury_head').replace('{lvl}', lvl)}</span></div>
                     <div style="font-size:0.76rem; color:#cbd5e1; margin-bottom:8px;">
-                        Скарбниця: <b style="color:#38bdf8;">💎 ${treasury}</b> • Ліміт складу: <b>${getClanMaxMembers(lvl)} гравців</b> • Знижка бази: <b style="color:#4ade80;">-${getClanDiscountPct(lvl)}%</b>
+                        ${tc('treasury_sub').replace('{tr}', treasury).replace('{max}', getClanMaxMembers(lvl)).replace('{disc}', getClanDiscountPct(lvl))}
                     </div>
                     <div style="display:flex; gap:8px; margin-bottom:10px;">
-                        <button type="button" class="btn btn-amber" id="btn-donate-clan" style="flex:1;">💎 Поповнити (+50 💎)</button>
+                        <button type="button" class="btn btn-amber" id="btn-donate-clan" style="flex:1;">${tc('donate_btn')}</button>
                         ${isStaff ? `<button type="button" class="btn btn-green" id="btn-lvlup-clan" style="flex:1;">⬆️ LVL ${nextLvl} (💎 ${upgCost})</button>` : ''}
                     </div>
                     ${isOwner ? `
                         <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:10px; margin-top:6px;">
-                            <div style="font-size:0.74rem; color:#94a3b8; margin-bottom:5px;">💳 Вступний внесок у кристалах (💎):</div>
+                            <div style="font-size:0.74rem; color:#94a3b8; margin-bottom:5px;">${tc('edit_fee_lbl')}</div>
                             <div style="display:flex; gap:8px;">
                                 <input type="number" id="edit-entry-fee" value="${myClan.entryFee || 0}" min="0" max="5000" style="margin:0;">
-                                <button type="button" class="mini-btn" id="btn-save-fee" style="background:#0284c7; color:#fff; padding:0 14px;">Зберегти</button>
+                                <button type="button" class="mini-btn" id="btn-save-fee" style="background:#0284c7; color:#fff; padding:0 14px;">${tc('save_btn')}</button>
                             </div>
                         </div>
                     ` : ''}
                 </div>
                 <div class="card-box">
-                    <div class="sec-title"><span>👥 Учасники клану (${Object.keys(myClan.members || {}).length}/${getClanMaxMembers(lvl)})</span></div>
+                    <div class="sec-title"><span>${tc('members_head').replace('{cur}', Object.keys(myClan.members || {}).length).replace('{max}', getClanMaxMembers(lvl))}</span></div>
                     <div id="clan-members-list"></div>
-                    ${!isOwner ? `<button type="button" class="btn btn-red" id="btn-leave-clan" style="margin-top:8px;">🚪 Вийти з клану</button>` : ''}
+                    ${!isOwner ? `<button type="button" class="btn btn-red" id="btn-leave-clan" style="margin-top:8px;">${tc('leave_btn')}</button>` : ''}
                 </div>
             `;
 /* ╔══════════════════════════════════════════════════════════════╗ */
@@ -670,8 +886,8 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
             document.getElementById('btn-donate-clan').onclick = async () => {
                 const myC = Number(mePlayer?.crystals) || 0;
-                if (myC < 50) return alert('💎 Не вистачає кристалів! Потрібно 50 💎.');
-                if (!confirm('Переказати 50 💎 у скарбницю клану для підвищення його рівня?')) return;
+                if (myC < 50) return alert('💎 50 💎');
+                if (!confirm('+50 💎?')) return;
                 await Promise.all([
                     fbRequest('PATCH', `/players/${myId}.json`, { crystals: myC - 50 }),
                     fbRequest('PATCH', `/clans/${myClan.id}.json`, { treasury: treasury + 50 })
@@ -681,8 +897,8 @@
 
             if (isStaff && document.getElementById('btn-lvlup-clan')) {
                 document.getElementById('btn-lvlup-clan').onclick = async () => {
-                    if (treasury < upgCost) return alert(`💎 У скарбниці клану недостатньо кристалів! Потрібно ${upgCost} 💎.`);
-                    if (!confirm(`Підвищити рівень клану до LVL ${nextLvl} за ${upgCost} 💎 зі скарбниці?\nНовий ліміт: ${getClanMaxMembers(nextLvl)} • Знижка бази: -${getClanDiscountPct(nextLvl)}%`)) return;
+                    if (treasury < upgCost) return alert(`💎 ${upgCost} 💎`);
+                    if (!confirm(`LVL ${nextLvl} (${upgCost} 💎)?`)) return;
                     await Promise.all([
                         fbRequest('PATCH', `/clans/${myClan.id}.json`, { level: nextLvl, treasury: treasury - upgCost }),
                         sendCrystalsToAdminTreasury(upgCost)
@@ -695,14 +911,14 @@
                 document.getElementById('btn-save-fee').onclick = async () => {
                     const val = Math.max(0, Math.min(5000, Number(document.getElementById('edit-entry-fee').value) || 0));
                     await fbRequest('PATCH', `/clans/${myClan.id}.json`, { entryFee: val });
-                    alert(`✅ Новий вступний внесок збережено: ${val} 💎`);
+                    alert(`✅ ${val} 💎`);
                     await loadClansPage();
                 };
             }
 
             if (!isOwner && document.getElementById('btn-leave-clan')) {
                 document.getElementById('btn-leave-clan').onclick = async () => {
-                    if (!confirm(`Вийти з клану «${myClan.name}»?`)) return;
+                    if (!confirm(`${tc('leave_btn')} «${myClan.name}»?`)) return;
                     await Promise.all([
                         fbRequest('DELETE', `/clans/${myClan.id}/members/${myId}.json`),
                         fbRequest('PATCH', `/players/${myId}.json`, { clanId: null })
@@ -714,8 +930,8 @@
             const mListEl = document.getElementById('clan-members-list');
             Object.entries(myClan.members || {}).forEach(([pid, mInfo]) => {
                 const r = mInfo.role || 'member';
-                const badge = r === 'owner' ? `<span class="role-badge role-owner">👑 Засновник</span>`
-                            : (r === 'vice' ? `<span class="role-badge role-vice">⭐ Заступник</span>` : '');
+                const badge = r === 'owner' ? `<span class="role-badge role-owner">${tc('role_owner')}</span>`
+                            : (r === 'vice' ? `<span class="role-badge role-vice">${tc('role_vice')}</span>` : '');
                 const row = document.createElement('div');
                 row.className = 'member-row';
                 row.innerHTML = `
@@ -727,7 +943,7 @@
                         </div>
                     </div>
                     <div style="display:flex; gap:5px;">
-                        ${isOwner && pid !== myId ? `<button type="button" class="mini-btn btn-vice" style="background:#0284c7;color:#fff;">${r === 'vice' ? 'Зняти ⭐' : '⭐ Заст.'}</button>` : ''}
+                        ${isOwner && pid !== myId ? `<button type="button" class="mini-btn btn-vice" style="background:#0284c7;color:#fff;">${r === 'vice' ? tc('unvice_btn') : tc('vice_btn')}</button>` : ''}
                         ${isOwner && pid !== myId ? `<button type="button" class="mini-btn btn-kick" style="background:#ef4444;color:#fff;">✕</button>` : ''}
                     </div>
                 `;
@@ -738,7 +954,7 @@
                         await loadClansPage();
                     };
                     row.querySelector('.btn-kick').onclick = async () => {
-                        if (!confirm(`Виключити гравця ${cleanNick(pid)} з клану?`)) return;
+                        if (!confirm(`✕ ${cleanNick(pid)}?`)) return;
                         await Promise.all([
                             fbRequest('DELETE', `/clans/${myClan.id}/members/${pid}.json`),
                             fbRequest('PATCH', `/players/${pid}.json`, { clanId: null })
@@ -747,6 +963,20 @@
                     };
                 }
                 mListEl.appendChild(row);
+            });
+        }
+
+        function applyClanPageTranslations() {
+            const lang = getLang();
+            document.documentElement.lang = lang;
+            document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (key) el.textContent = tc(key);
+            });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+                const key = el.getAttribute('data-i18n-ph');
+                if (key) el.placeholder = tc(key);
             });
         }
 
@@ -774,6 +1004,7 @@
         });
 
         async function loadClansPage() {
+            applyClanPageTranslations();
             const [pData, cData, mData] = await Promise.all([
                 fbRequest('GET', '/players.json').catch(() => ({})),
                 fbRequest('GET', '/clans.json').catch(() => ({})),
@@ -804,6 +1035,8 @@
             }
         }
 
+        window.addEventListener('pageshow', () => loadClansPage());
+        window.addEventListener('storage', () => loadClansPage());
         loadClansPage();
     </script>
 </body>
