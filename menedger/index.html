@@ -1110,14 +1110,15 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 13 з 22                    ║ */
-/* ║   menedger/index.html (13/22): 3D-сцена бази, дороги, фонтан ║ */
+/* ║   menedger/index.html (13/22): 3D-сцена бази, кампус, парк   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const vpEl = document.getElementById('base-3d-canvas');
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x0b1322);
+        scene.background = new THREE.Color(0x93c5fd);
+        scene.fog = new THREE.Fog(0xbae6fd, 34, 68);
 
-        const camera = new THREE.PerspectiveCamera(36, vpEl.clientWidth / vpEl.clientHeight, 0.1, 140);
-        camera.position.set(18, 19, 18);
+        const camera = new THREE.PerspectiveCamera(35, vpEl.clientWidth / vpEl.clientHeight, 0.1, 150);
+        camera.position.set(20, 18.5, 20);
 
         const renderer = new THREE.WebGLRenderer({ antialias: !isIOS, powerPreference: isIOS ? 'default' : 'high-performance' });
         renderer.setSize(vpEl.clientWidth, vpEl.clientHeight);
@@ -1129,152 +1130,218 @@
         controls.enablePan = false;
         controls.minDistance = 14;
         controls.maxDistance = 36;
-        controls.maxPolarAngle = Math.PI / 2.35;
-        controls.target.set(0, 0.5, 0);
+        controls.maxPolarAngle = Math.PI / 2.38;
+        controls.target.set(0, 0.4, 0);
         controls.update();
 
-        scene.add(new THREE.AmbientLight(0xdbeafe, 1.25));
-        const sun = new THREE.DirectionalLight(0xffffff, 2.0);
-        sun.position.set(16, 28, 10);
+        scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x3f6212, 1.35));
+        const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
+        sun.position.set(16, 28, 12);
         scene.add(sun);
 
-        function createCityGroundTexture() {
+        function createCampusGroundTexture() {
             const c = document.createElement('canvas');
             c.width = 1024; c.height = 1024;
             const ctx = c.getContext('2d');
 
-            ctx.fillStyle = '#333842';
+            ctx.fillStyle = '#58a846';
             ctx.fillRect(0, 0, 1024, 1024);
 
-            const q1 = { x: 40, y: 40, w: 390, h: 390 };
-            const q2 = { x: 594, y: 40, w: 390, h: 390 };
-            const q3 = { x: 40, y: 594, w: 390, h: 390 };
-            const q4 = { x: 594, y: 594, w: 390, h: 390 };
+            ctx.fillStyle = '#4e9a3d';
+            for (let y = 0; y < 1024; y += 64) {
+                if ((y / 64) % 2 === 0) ctx.fillRect(0, y, 1024, 32);
+            }
 
-            [q1, q2, q3, q4].forEach((b) => {
-                ctx.fillStyle = '#64748b';
-                ctx.fillRect(b.x, b.y, b.w, b.h);
-                ctx.fillStyle = '#16a34a';
-                ctx.fillRect(b.x + 18, b.y + 18, b.w - 36, b.h - 36);
-            });
+            // Пішохідні доріжки з бруківки по периметру кампусу
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(110, 110, 804, 804);
+            ctx.fillStyle = '#58a846';
+            ctx.fillRect(164, 164, 696, 696);
 
-            ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-            ctx.lineWidth = 6;
-            ctx.setLineDash([24, 22]);
+            // Центральні хрестоподібні алеї
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(486, 110, 52, 804);
+            ctx.fillRect(110, 486, 804, 52);
+
+            // Бордюри бруківки
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(110, 110, 804, 804);
+            ctx.strokeRect(164, 164, 696, 696);
+
+            // Асфальтована парковка в правому нижньому куті
+            ctx.fillStyle = '#475569';
             ctx.beginPath();
-            ctx.moveTo(512, 0); ctx.lineTo(512, 1024);
-            ctx.moveTo(0, 512); ctx.lineTo(1024, 512);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            ctx.fillStyle = 'rgba(255,255,255,0.85)';
-            for (let i = -54; i <= 54; i += 22) {
-                ctx.fillRect(512 + i - 6, 412, 12, 32);
-                ctx.fillRect(512 + i - 6, 580, 12, 32);
-                ctx.fillRect(412, 512 + i - 6, 32, 12);
-                ctx.fillRect(580, 512 + i - 6, 32, 12);
+            ctx.roundRect(620, 660, 290, 230, 18);
+            ctx.fill();
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 4;
+            for (let px = 655; px <= 855; px += 50) {
+                ctx.beginPath();
+                ctx.moveTo(px, 680); ctx.lineTo(px, 765);
+                ctx.moveTo(px, 805); ctx.lineTo(px, 875);
+                ctx.stroke();
             }
 
             const tex = new THREE.CanvasTexture(c);
             tex.colorSpace = THREE.SRGBColorSpace;
             return tex;
         }
-
-        const cityPlatform = new THREE.Mesh(
-            new THREE.BoxGeometry(26, 1.2, 26),
+        const campusPlatform = new THREE.Mesh(
+            new THREE.BoxGeometry(27, 1.2, 27),
             [
+                new THREE.MeshStandardMaterial({ color: 0x3f6212 }),
+                new THREE.MeshStandardMaterial({ color: 0x3f6212 }),
+                new THREE.MeshStandardMaterial({ map: createCampusGroundTexture(), roughness: 0.88 }),
                 new THREE.MeshStandardMaterial({ color: 0x1e293b }),
-                new THREE.MeshStandardMaterial({ color: 0x1e293b }),
-                new THREE.MeshStandardMaterial({ map: createCityGroundTexture(), roughness: 0.85 }),
-                new THREE.MeshStandardMaterial({ color: 0x0f172a }),
-                new THREE.MeshStandardMaterial({ color: 0x1e293b }),
-                new THREE.MeshStandardMaterial({ color: 0x1e293b })
+                new THREE.MeshStandardMaterial({ color: 0x3f6212 }),
+                new THREE.MeshStandardMaterial({ color: 0x3f6212 })
             ]
         );
-        cityPlatform.position.y = -0.6;
-        scene.add(cityPlatform);
+        campusPlatform.position.y = -0.6;
+        scene.add(campusPlatform);
 
-        const plaza = new THREE.Group();
-        const plazaGrass = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 2.6), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
-        plazaGrass.position.y = 0.07;
-        const fountainRim = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 0.25, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-        fountainRim.position.y = 0.22;
-        const fountainWater = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.27, 16), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-        fountainWater.position.y = 0.23;
-        plaza.add(plazaGrass, fountainRim, fountainWater);
-        scene.add(plaza);
+        // Зовнішня зелена долина, щоб не було обриву платформи
+        const outerValley = new THREE.Mesh(
+            new THREE.CylinderGeometry(42, 42, 0.8, 32),
+            new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.95 })
+        );
+        outerValley.position.y = -0.9;
+        scene.add(outerValley);
+
+        // Далекі пагорби на горизонті
+        [
+            { x: -24, z: -24, r: 9, h: 4.5, c: 0x4d7c0f },
+            { x: -10, z: -28, r: 11, h: 5.2, c: 0x65a30d },
+            { x: 14, z: -27, r: 10, h: 4.8, c: 0x4d7c0f },
+            { x: -28, z: 6, r: 10, h: 4.2, c: 0x65a30d },
+            { x: 27, z: -12, r: 9, h: 4.0, c: 0x65a30d }
+        ].forEach(h => {
+            const hill = new THREE.Mesh(
+                new THREE.ConeGeometry(h.r, h.h, 16),
+                new THREE.MeshStandardMaterial({ color: h.c, roughness: 0.95 })
+            );
+            hill.position.set(h.x, h.h / 2 - 1.1, h.z);
+            scene.add(hill);
+        });
+
+        // Паркові лавочки та ліхтарі вздовж центральних алей
+        const benchMat = new THREE.MeshStandardMaterial({ color: 0x92400e });
+        const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+        const lampGlow = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+        [
+            { x: -1.6, z: -1.6, rot: 0 }, { x: 1.6, z: -1.6, rot: 0 },
+            { x: -1.6, z: 1.6, rot: Math.PI }, { x: 1.6, z: 1.6, rot: Math.PI }
+        ].forEach(b => {
+            const bench = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.28, 0.36), benchMat);
+            bench.position.set(b.x, 0.15, b.z);
+            bench.rotation.y = b.rot;
+            scene.add(bench);
+
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.45, 8), poleMat);
+            pole.position.set(b.x + 0.7, 0.72, b.z);
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), lampGlow);
+            bulb.position.set(b.x + 0.7, 1.5, b.z);
+            scene.add(pole, bulb);
+        });
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 13 з 22                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 14 з 22                    ║ */
-/* ║   menedger/index.html (14/22): Дерева, спрайти та фасади     ║ */
+/* ║   menedger/index.html (14/22): Ялинки, таблички та фасади    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
-        const leavesMat = new THREE.MeshStandardMaterial({ color: 0x16a34a });
-        const treeCoords = [
-            { x: -10.5, z: -10.5 }, { x: 10.5, z: -10.5 },
-            { x: -10.5, z: 10.5 },  { x: 10.5, z: 10.5 },
-            { x: -3.2, z: -3.2 },   { x: 3.2, z: 3.2 }
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+        const pineMat1 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 });
+        const pineMat2 = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.85 });
+        const bushMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 });
+
+        const pineCoords = [
+            { x: -11.5, z: -11.5, s: 1.2 }, { x: -5.5, z: -11.8, s: 1.0 }, { x: 1.5, z: -11.8, s: 1.15 },
+            { x: 11.5, z: -11.5, s: 1.25 }, { x: 11.8, z: -5.2, s: 1.05 }, { x: 11.8, z: 2.2, s: 1.1 },
+            { x: 11.5, z: 11.5, s: 1.15 }, { x: 4.5, z: 11.8, s: 0.95 }, { x: -3.2, z: 11.8, s: 1.1 },
+            { x: -11.5, z: 11.5, s: 1.25 }, { x: -11.8, z: 4.5, s: 1.1 }, { x: -11.8, z: -4.2, s: 1.0 }
         ];
-        treeCoords.forEach((tc) => {
+        pineCoords.forEach((tc, idx) => {
             const tree = new THREE.Group();
-            const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.7, 0.26), trunkMat);
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.7, 7), trunkMat);
             trunk.position.y = 0.35;
-            const crown = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.1, 0.95), leavesMat);
-            crown.position.y = 1.15;
-            tree.add(trunk, crown);
+            const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.3, 8), idx % 2 === 0 ? pineMat1 : pineMat2);
+            c1.position.y = 1.15;
+            const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.72, 1.1, 8), pineMat1);
+            c2.position.y = 1.85;
+            const c3 = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.85, 8), pineMat2);
+            c3.position.y = 2.45;
+            tree.add(trunk, c1, c2, c3);
+            tree.scale.setScalar(tc.s);
             tree.position.set(tc.x, 0, tc.z);
             scene.add(tree);
         });
 
+        // Декоративні кущі вздовж центральних доріжок
+        [
+            { x: -2.6, z: -0.9 }, { x: 2.6, z: -0.9 },
+            { x: -2.6, z: 0.9 },  { x: 2.6, z: 0.9 }
+        ].forEach(bc => {
+            const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), bushMat);
+            bush.position.set(bc.x, 0.32, bc.z);
+            scene.add(bush);
+        });
+
         const PLOT_3D_COORDS = [
-            { x: -7.8, z: -7.8 }, { x: 7.8, z: -7.8 },
-            { x: -7.8, z: -3.5 }, { x: 7.8, z: -3.5 },
-            { x: -7.8, z: 3.5 },  { x: 7.8, z: 3.5 },
-            { x: -7.8, z: 7.8 },  { x: 7.8, z: 7.8 }
+            { x: -7.2, z: -7.2 }, { x: 7.2, z: -7.2 },
+            { x: -7.2, z: -2.9 }, { x: 7.2, z: -2.9 },
+            { x: -7.2, z: 2.9 },  { x: 7.2, z: 2.9 },
+            { x: -7.2, z: 7.2 },  { x: 3.1, z: 7.2 }
         ];
 
-        function drawLabelCanvas(canvas, text, bgColor, borderColor) {
+        function drawLabelCanvas(canvas, text, bgColor, borderColor, textColor = '#0f172a') {
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = bgColor;
-            ctx.beginPath(); ctx.roundRect(8, 8, canvas.width - 16, canvas.height - 16, 18); ctx.fill();
-            ctx.strokeStyle = borderColor; ctx.lineWidth = 5; ctx.stroke();
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 23px "Segoe UI", sans-serif';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+            ctx.beginPath();
+            ctx.roundRect(8, 8, canvas.width - 16, canvas.height - 16, 16);
+            ctx.fill();
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 5;
+            ctx.stroke();
+            ctx.fillStyle = textColor;
+            ctx.font = '900 22px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 1);
         }
 
-        function makeLabelSprite(text, bgColor = '#0f172a', borderColor = '#38bdf8') {
+        function makeLabelSprite(text, bgColor = '#ffffff', borderColor = '#334155', textColor = '#0f172a') {
             const c = document.createElement('canvas');
-            c.width = 320; c.height = 84;
-            drawLabelCanvas(c, text, bgColor, borderColor);
+            c.width = 330; c.height = 78;
+            drawLabelCanvas(c, text, bgColor, borderColor, textColor);
             const tex = new THREE.CanvasTexture(c);
             tex.colorSpace = THREE.SRGBColorSpace;
             const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-            spr.scale.set(3.8, 1.0, 1);
+            spr.scale.set(3.7, 0.88, 1);
             spr.userData.canvas = c;
             spr.userData.tex = tex;
             return spr;
         }
-
-        function makeIsoFacadeTexture(wallHex, stripeHex) {
+        function makeIsoFacadeTexture(wallHex, trimHex) {
             const c = document.createElement('canvas');
             c.width = 128; c.height = 128;
             const ctx = c.getContext('2d');
             ctx.fillStyle = wallHex;
             ctx.fillRect(0, 0, 128, 128);
-            ctx.fillStyle = stripeHex;
-            ctx.fillRect(0, 0, 128, 14);
-            ctx.fillRect(0, 114, 128, 14);
-            for (let y = 24; y <= 88; y += 28) {
-                for (let x = 16; x <= 96; x += 26) {
-                    ctx.fillStyle = '#1e293b';
-                    ctx.fillRect(x, y, 16, 18);
-                    ctx.fillStyle = '#bae6fd';
-                    ctx.fillRect(x + 2, y + 2, 12, 7);
+            ctx.fillStyle = trimHex;
+            ctx.fillRect(0, 0, 128, 12);
+            ctx.fillRect(0, 58, 128, 10);
+            ctx.fillRect(0, 116, 128, 12);
+            for (let y = 20; y <= 84; y += 54) {
+                for (let x = 14; x <= 94; x += 38) {
+                    ctx.fillStyle = '#334155';
+                    ctx.fillRect(x, y, 24, 28);
+                    ctx.fillStyle = '#7dd3fc';
+                    ctx.fillRect(x + 3, y + 3, 18, 22);
+                    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                    ctx.fillRect(x + 5, y + 5, 6, 18);
                 }
             }
             const tex = new THREE.CanvasTexture(c);
@@ -1289,29 +1356,29 @@
             const body = new THREE.Mesh(
                 new THREE.BoxGeometry(w, h, d),
                 [
-                    new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.45 }),
-                    new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.45 }),
-                    new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.5 }),
-                    new THREE.MeshStandardMaterial({ color: 0x1e293b }),
-                    new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.45 }),
-                    new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.45 })
+                    new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.5 }),
+                    new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.5 }),
+                    new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.6 }),
+                    new THREE.MeshStandardMaterial({ color: 0x334155 }),
+                    new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.5 }),
+                    new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.5 })
                 ]
             );
-            body.position.y = 0.2 + h / 2;
+            body.position.y = 0.16 + h / 2;
             group.add(body);
 
             const parapet = new THREE.Mesh(
-                new THREE.BoxGeometry(w + 0.16, 0.18, d + 0.16),
-                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+                new THREE.BoxGeometry(w + 0.18, 0.16, d + 0.18),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45 })
             );
-            parapet.position.y = 0.2 + h + 0.06;
+            parapet.position.y = 0.16 + h + 0.05;
 
-            const roofUnit = new THREE.Mesh(
-                new THREE.BoxGeometry(w * 0.42, 0.32, d * 0.42),
-                new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 })
+            const door = new THREE.Mesh(
+                new THREE.BoxGeometry(w * 0.28, h * 0.42, 0.12),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 })
             );
-            roofUnit.position.set(0, 0.2 + h + 0.25, 0);
-            group.add(parapet, roofUnit);
+            door.position.set(0, 0.16 + (h * 0.42) / 2, d / 2 + 0.03);
+            group.add(parapet, door);
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 14 з 22                    ║ */
@@ -1320,50 +1387,125 @@
 /* ║                   ПОЧАТОК ЧАСТИНИ 15 з 22                    ║ */
 /* ║   menedger/index.html (15/22): 3D-моделі будівель бази       ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+        function createPitchFieldTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256; c.height = 192;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#4ade80';
+            ctx.fillRect(0, 0, 256, 192);
+            ctx.fillStyle = '#22c55e';
+            for (let x = 0; x < 256; x += 32) {
+                if ((x / 32) % 2 === 0) ctx.fillRect(x, 0, 16, 192);
+            }
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(12, 12, 232, 168);
+            ctx.beginPath();
+            ctx.moveTo(128, 12); ctx.lineTo(128, 180);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(128, 96, 26, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeRect(12, 54, 34, 84);
+            ctx.strokeRect(210, 54, 34, 84);
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
         function create3DBuildingMesh(buildId, lvl, isConstructing, leftSec = 0) {
             const g = new THREE.Group();
-            const sc = 1 + Math.min(0.28, (lvl - 1) * 0.05);
+            const sc = 1 + Math.min(0.24, (lvl - 1) * 0.045);
 
             const foundation = new THREE.Mesh(
-                new THREE.BoxGeometry(3.8, 0.2, 3.8),
-                new THREE.MeshStandardMaterial({ color: isConstructing ? 0xd97706 : 0x334155, roughness: 0.8 })
+                new THREE.BoxGeometry(3.8, 0.16, 3.8),
+                new THREE.MeshStandardMaterial({ color: isConstructing ? 0xf59e0b : 0x94a3b8, roughness: 0.85 })
             );
-            foundation.position.y = 0.1;
+            foundation.position.y = 0.08;
             g.add(foundation);
 
-            if (buildId === 'canteen') addWindowsAndDoor(g, 2.7 * sc, 1.5 * sc, 2.2 * sc, 0xf59e0b, 0x7c2d12);
-            else if (buildId === 'track') {
+            if (buildId === 'pitch') {
+                const field = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.55, 0.1, 2.75),
+                    new THREE.MeshStandardMaterial({ map: createPitchFieldTexture(), roughness: 0.75 })
+                );
+                field.position.y = 0.2;
+                g.add(field);
+
+                const goalMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+                [-1.58, 1.58].forEach(gx => {
+                    const goal = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.72), goalMat);
+                    goal.position.set(gx, 0.42, 0);
+                    g.add(goal);
+                });
+
+                const mastMat = new THREE.MeshStandardMaterial({ color: 0x475569 });
+                const lightHead = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+                [[-1.7, -1.3], [1.7, -1.3], [-1.7, 1.3], [1.7, 1.3]].forEach(([lx, lz]) => {
+                    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.85, 6), mastMat);
+                    mast.position.set(lx, 1.05, lz);
+                    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 0.14), lightHead);
+                    lamp.position.set(lx, 1.98, lz);
+                    g.add(mast, lamp);
+                });
+            } else if (buildId === 'gym') {
+                addWindowsAndDoor(g, 2.8 * sc, 1.75 * sc, 2.35 * sc, 0xc2410c, 0x475569);
+                const sign = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.34, 0.14), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+                sign.position.set(0, 0.16 + 1.55 * sc, (2.35 * sc) / 2 + 0.06);
+                g.add(sign);
+            } else if (buildId === 'medcenter') {
+                addWindowsAndDoor(g, 2.65 * sc, 1.65 * sc, 2.2 * sc, 0xf8fafc, 0x94a3b8);
+                const crossMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+                const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.22, 0.14), crossMat);
+                const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.14), crossMat);
+                const cz = (2.2 * sc) / 2 + 0.06;
+                hBar.position.set(-0.65, 1.15, cz);
+                vBar.position.set(-0.65, 1.15, cz);
+                g.add(hBar, vBar);
+            } else if (buildId === 'club') {
+                addWindowsAndDoor(g, 2.6 * sc, 1.5 * sc, 2.15 * sc, 0x2563eb, 0x1d4ed8);
+                const awning = new THREE.Mesh(new THREE.BoxGeometry(2.7 * sc, 0.16, 0.55), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+                awning.position.set(0, 0.95, (2.15 * sc) / 2 + 0.24);
+                g.add(awning);
+            } else if (buildId === 'tactics') {
+                addWindowsAndDoor(g, 2.9 * sc, 2.05 * sc, 2.35 * sc, 0xe7e5e4, 0x64748b);
+                const tower = new THREE.Mesh(new THREE.BoxGeometry(1.1 * sc, 2.45 * sc, 2.45 * sc), new THREE.MeshStandardMaterial({ color: 0xd6d3d1 }));
+                tower.position.set(0, 0.16 + (2.45 * sc) / 2, 0);
+                g.add(tower);
+            } else if (buildId === 'track') {
                 const trackRing = new THREE.Mesh(
-                    new THREE.RingGeometry(1.0, 1.55, 28),
-                    new THREE.MeshStandardMaterial({ color: 0xdc2626, side: THREE.DoubleSide })
+                    new THREE.RingGeometry(1.05, 1.65, 28),
+                    new THREE.MeshStandardMaterial({ color: 0xe11d48, side: THREE.DoubleSide })
                 );
                 trackRing.rotation.x = -Math.PI / 2;
-                trackRing.position.y = 0.22;
+                trackRing.position.y = 0.18;
                 g.add(trackRing);
-                addWindowsAndDoor(g, 1.5, 1.2, 1.2, 0x0284c7, 0xe0f2fe);
-            } else if (buildId === 'pitch') {
-                const miniField = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.12, 2.5), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
-                miniField.position.y = 0.24;
-                g.add(miniField);
-            } else if (buildId === 'gym') addWindowsAndDoor(g, 2.7 * sc, 1.8 * sc, 2.3 * sc, 0xdc2626, 0x1e293b);
-            else if (buildId === 'club') addWindowsAndDoor(g, 2.7 * sc, 1.7 * sc, 2.2 * sc, 0x9333ea, 0x3b0764);
-            else if (buildId === 'tactics') addWindowsAndDoor(g, 2.6 * sc, 1.9 * sc, 2.2 * sc, 0x1d4ed8, 0x0f172a);
-            else if (buildId === 'personal') addWindowsAndDoor(g, 2.4 * sc, 1.65 * sc, 2.1 * sc, 0xd97706, 0x78350f);
-            else addWindowsAndDoor(g, 2.7 * sc, 1.75 * sc, 2.2 * sc, 0xf8fafc, 0xdc2626);
-
+                addWindowsAndDoor(g, 1.45, 1.15, 1.2, 0xf8fafc, 0x0284c7);
+            } else if (buildId === 'canteen') {
+                addWindowsAndDoor(g, 2.65 * sc, 1.55 * sc, 2.15 * sc, 0xfbbf24, 0x9a3412);
+            } else {
+                addWindowsAndDoor(g, 2.45 * sc, 1.65 * sc, 2.1 * sc, 0x0ea5e9, 0x1e3a8a);
+            }
             if (isConstructing) {
                 const scaffold = new THREE.Mesh(
-                    new THREE.BoxGeometry(3.2, 2.4, 2.9),
-                    new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true })
+                    new THREE.BoxGeometry(3.2, 2.3, 2.9),
+                    new THREE.MeshBasicMaterial({ color: 0xf59e0b, wireframe: true })
                 );
-                scaffold.position.y = 1.3;
+                scaffold.position.y = 1.25;
                 g.add(scaffold);
             }
 
-            const meta = BUILDINGS_META[buildId];
-            const tag = isConstructing ? `⏳ ${meta.name} (${formatDuration(leftSec)})` : `${meta.icon} ${meta.name} • Ур.${lvl}`;
-            const spr = makeLabelSprite(tag, isConstructing ? '#713f12' : '#0f172a', isConstructing ? '#facc15' : '#38bdf8');
-            spr.position.y = 3.2;
+            const bTitle = getBuildingName(buildId);
+            const tag = isConstructing
+                ? `⏳ ${bTitle} (${formatDuration(leftSec)})`
+                : `${bTitle.toUpperCase()} • ${t('lvl_short')}${lvl}`;
+            const spr = makeLabelSprite(
+                tag,
+                isConstructing ? '#fef3c7' : '#ffffff',
+                isConstructing ? '#d97706' : '#334155',
+                '#0f172a'
+            );
+            spr.position.y = 3.15;
             if (isConstructing) spr.userData.isTimerSprite = true;
             g.add(spr);
             return g;
@@ -1394,13 +1536,19 @@
                     obj = create3DBuildingMesh(slot.id, slot.lvl, false, 0);
                 } else {
                     obj = new THREE.Group();
-                    const pad = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.16, 3.3), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 }));
-                    pad.position.y = 0.08;
-                    const border = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.3, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+                    const pad = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.25, 0.14, 3.25),
+                        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 })
+                    );
+                    pad.position.y = 0.07;
+                    const border = new THREE.Mesh(
+                        new THREE.RingGeometry(0.95, 1.25, 24),
+                        new THREE.MeshBasicMaterial({ color: 0x0284c7, side: THREE.DoubleSide })
+                    );
                     border.rotation.x = -Math.PI / 2;
-                    border.position.y = 0.18;
-                    const spr = makeLabelSprite(`+ Ділянка #${i + 1}`, '#0f172a', '#facc15');
-                    spr.position.y = 1.3;
+                    border.position.y = 0.16;
+                    const spr = makeLabelSprite(`+ #${i + 1}`, '#ffffff', '#0284c7', '#0f172a');
+                    spr.position.y = 1.25;
                     obj.add(pad, border, spr);
                 }
 
@@ -1415,7 +1563,7 @@
             }
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    КІНЕЦЬ ЧАСТИНИ 17 з 22                    ║ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 15 з 22                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 18 з 22                    ║ */
