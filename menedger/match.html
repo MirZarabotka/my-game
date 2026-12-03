@@ -162,9 +162,179 @@
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 9                     ║ -->
-<!-- ║   menedger/match.html (3/9): База, амплуа ВРТ-ЗАХ-ПІВ-АТК    ║ -->
+<!-- ║   menedger/match.html (3/9): База, i18n, амплуа              ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
+        import { getLang } from '../lang.js';
+
+        const MATCH_I18N = {
+            uk: {
+                back_penalty: '⚽ Пенальті', page_title: '📺 Матч-Центр', connecting: '⏳ Підключення до трансляції...',
+                dock_base: '🏗️ База', dock_clans: '🛡️ Клани', dock_rating: '🏆 Рейтинг', dock_match: '⚽ Матч',
+                pos_gk: 'ВРТ', pos_def: 'ЗАХ', pos_mid: 'ПІВ', pos_att: 'АТК',
+                m_finished: '🏁 МАТЧ ЗАВЕРШЕНО', m_break: '⏸️ ПЕРЕРВА (ЗАМІНИ ТА ТАКТИКА)',
+                m_half1: '🟢 1-Й ТАЙМ', m_half2: '🟢 2-Й ТАЙМ',
+                prep_title: '⏳ Запланований клановий матч', starts_in: 'Старт через: <b>{h} год {m} хв</b>',
+                bot_title: '🤖 Тренувальний матч проти Бота', today_cnt: 'Сьогодні: {u} / {max}',
+                bot_desc: 'Живий 2D-матч (2 тайми по 5 хв + 1 хв перерва) зі стандартами, замінами у паузах та нагородою <b>+5 💎</b>. Залишилось спарингів на сьогодні: <b style="color:{c};">{left}</b>.',
+                bot_opt_rnd: '🎲 Випадкова команда (OVR 38–92)', bot_opt_0: '🤖 FC Robo-Kyiv (Легкий • OVR 38–55)',
+                bot_opt_1: '🦾 Cyber United (Середній • OVR 50–70)', bot_opt_2: '⚡ Turbo Strikers (Сильний • OVR 62–82)',
+                bot_opt_3: '👑 AI Galacticos (Еліта • OVR 75–92)',
+                btn_start_bot: '⚽ Розпочати тренувальний матч зараз',
+                bot_limit_done: '⏳ Денний ліміт тренувань ({max}/{max}) вичерпано. Нові спроби з\'являться завтра!',
+                staff_only_bot: 'Запустити спаринг може Засновник або Заступник клану.',
+                join_clan_first: 'Спершу вступи в клан у розділі «🛡️ Клани».',
+                sub_call: '📣 Тренер викликає тебе на заміну замість {name}!',
+                btn_sub_confirm: '🏃 Підтвердити вихід у найближчу паузу!',
+                focus_morale: '😎 Підтримай бойовий настрій на полі!', focus_health: '⚡ Віднови дихання та здоров’я гравця!',
+                btn_morale: '🔥 Підняти настрій (+5 Impact)', btn_health: '💚 Підтримати здоров’я (+5 Impact)',
+                ready_sub: ' • Готовий до виходу', tactics_head: '📋 Тактика та Склад команди',
+                sub_hint: 'Натисни на запасного для заміни',
+                form_0: 'Схема 2-3-1 (Збалансована)', form_1: 'Схема 3-2-1 (Утримання рахунку)',
+                form_2: 'Схема 2-2-2 (Тотальна атака)', form_3: 'Схема 3-1-2 (Контратаки)',
+                scheme_cur: 'Схема гри: <b>{f}</b>', on_field: '🟢 На полі ({n})',
+                bench_head: '🪑 Лава запасних', no_bench: 'Немає запасних',
+                out_head: '🚫 Вилучені та Травмовані', feed_head: '🎙️ Хроніка матчу',
+                st_kickoff: '⚽ Розіграш із центра поля', st_goal: '⚽ ГОООООЛ!',
+                st_corner: '🚩 Кутовий удар', st_freekick: '🎯 Штрафний удар',
+                st_goalkick: '🥅 Удар від воріт', st_throwin: '👐 Вкидання з ауту',
+                st_break: '⏸️ Перерва', st_finished: '🏁 Матч завершено', st_playing: '⚡ {name}'
+            },
+            ru: {
+                back_penalty: '⚽ Пенальти', page_title: '📺 Матч-Центр', connecting: '⏳ Подключение к трансляции...',
+                dock_base: '🏗️ База', dock_clans: '🛡️ Кланы', dock_rating: '🏆 Рейтинг', dock_match: '⚽ Матч',
+                pos_gk: 'ВРТ', pos_def: 'ЗАЩ', pos_mid: 'ПЗЩ', pos_att: 'НАП',
+                m_finished: '🏁 МАТЧ ЗАВЕРШЁН', m_break: '⏸️ ПЕРЕРЫВ (ЗАМЕНЫ И ТАКТИКА)',
+                m_half1: '🟢 1-Й ТАЙМ', m_half2: '🟢 2-Й ТАЙМ',
+                prep_title: '⏳ Запланированный клановый матч', starts_in: 'Старт через: <b>{h} ч {m} мин</b>',
+                bot_title: '🤖 Тренировочный матч против Бота', today_cnt: 'Сегодня: {u} / {max}',
+                bot_desc: 'Живой 2D-матч (2 тайма по 5 мин + 1 мин перерыв) со стандартами, заменами в паузах и наградой <b>+5 💎</b>. Осталось спаррингов на сегодня: <b style="color:{c};">{left}</b>.',
+                bot_opt_rnd: '🎲 Случайная команда (OVR 38–92)', bot_opt_0: '🤖 FC Robo-Kyiv (Лёгкий • OVR 38–55)',
+                bot_opt_1: '🦾 Cyber United (Средний • OVR 50–70)', bot_opt_2: '⚡ Turbo Strikers (Сильный • OVR 62–82)',
+                bot_opt_3: '👑 AI Galacticos (Элита • OVR 75–92)',
+                btn_start_bot: '⚽ Начать тренировочный матч сейчас',
+                bot_limit_done: '⏳ Дневной лимит тренировок ({max}/{max}) исчерпан. Новые попытки появятся завтра!',
+                staff_only_bot: 'Запустить спарринг может Основатель или Заместитель клана.',
+                join_clan_first: 'Сначала вступи в клан в разделе «🛡️ Кланы».',
+                sub_call: '📣 Тренер вызывает тебя на замену вместо {name}!',
+                btn_sub_confirm: '🏃 Подтвердить выход в ближайшую паузу!',
+                focus_morale: '😎 Поддержи боевой настрой на поле!', focus_health: '⚡ Восстанови дыхание и здоровье игрока!',
+                btn_morale: '🔥 Поднять настрой (+5 Impact)', btn_health: '💚 Поддержать здоровье (+5 Impact)',
+                ready_sub: ' • Готов к выходу', tactics_head: '📋 Тактика и Состав команды',
+                sub_hint: 'Нажми на запасного для замены',
+                form_0: 'Схема 2-3-1 (Сбалансированная)', form_1: 'Схема 3-2-1 (Удержание счёта)',
+                form_2: 'Схема 2-2-2 (Тотальная атака)', form_3: 'Схема 3-1-2 (Контратаки)',
+                scheme_cur: 'Схема игры: <b>{f}</b>', on_field: '🟢 На поле ({n})',
+                bench_head: '🪑 Скамейка запасных', no_bench: 'Нет запасных',
+                out_head: '🚫 Удалённые и Травмированные', feed_head: '🎙️ Хроника матча',
+                st_kickoff: '⚽ Розыгрыш с центра поля', st_goal: '⚽ ГОООООЛ!',
+                st_corner: '🚩 Угловой удар', st_freekick: '🎯 Штрафной удар',
+                st_goalkick: '🥅 Удар от ворот', st_throwin: '👐 Вбрасывание из аута',
+                st_break: '⏸️ Перерыв', st_finished: '🏁 Матч завершён', st_playing: '⚡ {name}'
+            },
+            en: {
+                back_penalty: '⚽ Penalty', page_title: '📺 Match Center', connecting: '⏳ Connecting to broadcast...',
+                dock_base: '🏗️ Base', dock_clans: '🛡️ Clans', dock_rating: '🏆 Rating', dock_match: '⚽ Match',
+                pos_gk: 'GK', pos_def: 'DEF', pos_mid: 'MID', pos_att: 'ATT',
+                m_finished: '🏁 FULL TIME', m_break: '⏸️ HALF TIME (SUBS & TACTICS)',
+                m_half1: '🟢 1ST HALF', m_half2: '🟢 2ND HALF',
+                prep_title: '⏳ Scheduled Clan Match', starts_in: 'Kickoff in: <b>{h}h {m}m</b>',
+                bot_title: '🤖 Training Match vs Bot', today_cnt: 'Today: {u} / {max}',
+                bot_desc: 'Live 2D match (2x5 min halves + 1 min break) with set pieces, subs, and <b>+5 💎</b> reward. Matches left today: <b style="color:{c};">{left}</b>.',
+                bot_opt_rnd: '🎲 Random Team (OVR 38–92)', bot_opt_0: '🤖 FC Robo-Kyiv (Easy • OVR 38–55)',
+                bot_opt_1: '🦾 Cyber United (Medium • OVR 50–70)', bot_opt_2: '⚡ Turbo Strikers (Hard • OVR 62–82)',
+                bot_opt_3: '👑 AI Galacticos (Elite • OVR 75–92)',
+                btn_start_bot: '⚽ Start Training Match Now',
+                bot_limit_done: '⏳ Daily training limit ({max}/{max}) reached. Try again tomorrow!',
+                staff_only_bot: 'Only Clan Owner or Vice can start a sparring match.',
+                join_clan_first: 'Join a clan first in the "🛡️ Clans" tab.',
+                sub_call: '📣 Coach calls you to sub in for {name}!',
+                btn_sub_confirm: '🏃 Confirm Sub at Next Stoppage!',
+                focus_morale: '😎 Boost your fighting spirit on the pitch!', focus_health: '⚡ Recover stamina and player health!',
+                btn_morale: '🔥 Boost Morale (+5 Impact)', btn_health: '💚 Recover Health (+5 Impact)',
+                ready_sub: ' • Ready to sub in', tactics_head: '📋 Tactics & Lineup',
+                sub_hint: 'Tap a bench player to substitute',
+                form_0: 'Formation 2-3-1 (Balanced)', form_1: 'Formation 3-2-1 (Hold Lead)',
+                form_2: 'Formation 2-2-2 (All-Out Attack)', form_3: 'Formation 3-1-2 (Counter-Attack)',
+                scheme_cur: 'Formation: <b>{f}</b>', on_field: '🟢 On Pitch ({n})',
+                bench_head: '🪑 Bench', no_bench: 'No substitutes',
+                out_head: '🚫 Sent Off & Injured', feed_head: '🎙️ Match Commentary',
+                st_kickoff: '⚽ Kickoff from center', st_goal: '⚽ GOOOAAAL!',
+                st_corner: '🚩 Corner Kick', st_freekick: '🎯 Free Kick',
+                st_goalkick: '🥅 Goal Kick', st_throwin: '👐 Throw-in',
+                st_break: '⏸️ Half Time', st_finished: '🏁 Full Time', st_playing: '⚡ {name}'
+            },
+            es: {
+                back_penalty: '⚽ Penaltis', page_title: '📺 Centro de Partidos', connecting: '⏳ Conectando a la transmisión...',
+                dock_base: '🏗️ Base', dock_clans: '🛡️ Clanes', dock_rating: '🏆 Ranking', dock_match: '⚽ Partido',
+                pos_gk: 'POR', pos_def: 'DEF', pos_mid: 'MED', pos_att: 'DEL',
+                m_finished: '🏁 PARTIDO FINALIZADO', m_break: '⏸️ DESCANSO (CAMBIOS Y TÁCTICA)',
+                m_half1: '🟢 1.er TIEMPO', m_half2: '🟢 2.º TIEMPO',
+                prep_title: '⏳ Partido de Clan Programado', starts_in: 'Inicio en: <b>{h}h {m}m</b>',
+                bot_title: '🤖 Partido de Entrenamiento vs Bot', today_cnt: 'Hoy: {u} / {max}',
+                bot_desc: 'Partido 2D en vivo (2 tiempos de 5 min + 1 min descanso) con cambios y premio de <b>+5 💎</b>. Partidos restantes hoy: <b style="color:{c};">{left}</b>.',
+                bot_opt_rnd: '🎲 Equipo Aleatorio (OVR 38–92)', bot_opt_0: '🤖 FC Robo-Kyiv (Fácil • OVR 38–55)',
+                bot_opt_1: '🦾 Cyber United (Medio • OVR 50–70)', bot_opt_2: '⚡ Turbo Strikers (Difícil • OVR 62–82)',
+                bot_opt_3: '👑 AI Galacticos (Élite • OVR 75–92)',
+                btn_start_bot: '⚽ Iniciar Partido Ahora',
+                bot_limit_done: '⏳ Límite diario alcanzado ({max}/{max}). ¡Vuelve mañana!',
+                staff_only_bot: 'Solo el Fundador o Subjefe puede iniciar un amistoso.',
+                join_clan_first: 'Primero únete a un clan en «🛡️ Clanes».',
+                sub_call: '📣 ¡El entrenador te llama para entrar por {name}!',
+                btn_sub_confirm: '🏃 ¡Confirmar cambio en la próxima pausa!',
+                focus_morale: '😎 ¡Mantén el ánimo competitivo en el campo!', focus_health: '⚡ ¡Recupera el aliento y la salud!',
+                btn_morale: '🔥 Subir Moral (+5 Impact)', btn_health: '💚 Recuperar Salud (+5 Impact)',
+                ready_sub: ' • Listo para entrar', tactics_head: '📋 Táctica y Alineación',
+                sub_hint: 'Toca un suplente para cambiar',
+                form_0: 'Esquema 2-3-1 (Equilibrado)', form_1: 'Esquema 3-2-1 (Defensivo)',
+                form_2: 'Esquema 2-2-2 (Ataque Total)', form_3: 'Esquema 3-1-2 (Contraataque)',
+                scheme_cur: 'Esquema: <b>{f}</b>', on_field: '🟢 En el campo ({n})',
+                bench_head: '🪑 Banquillo', no_bench: 'Sin suplentes',
+                out_head: '🚫 Expulsados y Lesionados', feed_head: '🎙️ Crónica del Partido',
+                st_kickoff: '⚽ Saque de centro', st_goal: '⚽ ¡GOOOOOL!',
+                st_corner: '🚩 Saque de esquina', st_freekick: '🎯 Tiro libre',
+                st_goalkick: '🥅 Saque de puerta', st_throwin: '👐 Saque de banda',
+                st_break: '⏸️ Descanso', st_finished: '🏁 Final', st_playing: '⚡ {name}'
+            },
+            ar: {
+                back_penalty: '⚽ ركلات الترجيح', page_title: '📺 مركز المباريات', connecting: '⏳ جارٍ الاتصال بالبث...',
+                dock_base: '🏗️ القاعدة', dock_clans: '🛡️ الكلانات', dock_rating: '🏆 التصنيف', dock_match: '⚽ المباراة',
+                pos_gk: 'حارس', pos_def: 'دفاع', pos_mid: 'وسط', pos_att: 'هجوم',
+                m_finished: '🏁 انتهت المباراة', m_break: '⏸️ استراحة (تبديلات وتكتيك)',
+                m_half1: '🟢 الشوط الأول', m_half2: '🟢 الشوط الثاني',
+                prep_title: '⏳ مباراة كلان مجدولة', starts_in: 'تبدأ خلال: <b>{h}س {m}د</b>',
+                bot_title: '🤖 مباراة تدريبية ضد البوت', today_cnt: 'اليوم: {u} / {max}',
+                bot_desc: 'مباراة 2D مباشرة (شوطان × 5 دقائق + دقيقة استراحة) مع تبديلات ومكافأة <b>+5 💎</b>. المتبقي اليوم: <b style="color:{c};">{left}</b>.',
+                bot_opt_rnd: '🎲 فريق عشوائي (OVR 38–92)', bot_opt_0: '🤖 FC Robo-Kyiv (سهل • OVR 38–55)',
+                bot_opt_1: '🦾 Cyber United (متوسط • OVR 50–70)', bot_opt_2: '⚡ Turbo Strikers (صعب • OVR 62–82)',
+                bot_opt_3: '👑 AI Galacticos (نخبة • OVR 75–92)',
+                btn_start_bot: '⚽ ابدأ المباراة التدريبية الآن',
+                bot_limit_done: '⏳ تم استنفاد الحد اليومي ({max}/{max}). عد غداً!',
+                staff_only_bot: 'يمكن للقائد أو النائب فقط بدء مباراة ودية.',
+                join_clan_first: 'انضم إلى كلان أولاً في قسم «🛡️ الكلانات».',
+                sub_call: '📣 المدرب يستدعيك للدخول بدلاً من {name}!',
+                btn_sub_confirm: '🏃 تأكيد الدخول في أقرب توقف!',
+                focus_morale: '😎 حافظ على روحك القتالية في الملعب!', focus_health: '⚡ استعد أنفاسك وصحة اللاعب!',
+                btn_morale: '🔥 رفع المعنويات (+5 Impact)', btn_health: '💚 دعم الصحة (+5 Impact)',
+                ready_sub: ' • جاهز للدخول', tactics_head: '📋 التكتيك والتشكيلة',
+                sub_hint: 'اضغط على لاعب احتياطي للتبديل',
+                form_0: 'تشكيلة 2-3-1 (متوازنة)', form_1: 'تشكيلة 3-2-1 (دفاعية)',
+                form_2: 'تشكيلة 2-2-2 (هجوم شامل)', form_3: 'تشكيلة 3-1-2 (هجمات مرتدة)',
+                scheme_cur: 'التشكيلة: <b>{f}</b>', on_field: '🟢 في الملعب ({n})',
+                bench_head: '🪑 دكة البدلاء', no_bench: 'لا يوجد بدلاء',
+                out_head: '🚫 المطرودون والمصابون', feed_head: '🎙️ أحداث المباراة',
+                st_kickoff: '⚽ ركلة البداية', st_goal: '⚽ هدف!',
+                st_corner: '🚩 ركلة ركنية', st_freekick: '🎯 ركلة حرة',
+                st_goalkick: '🥅 ركلة مرمى', st_throwin: '👐 رمية تماس',
+                st_break: '⏸️ استراحة', st_finished: '🏁 نهاية المباراة', st_playing: '⚡ {name}'
+            }
+        };
+        function tm(key) {
+            const lang = getLang();
+            const dict = MATCH_I18N[lang] || MATCH_I18N.uk;
+            return dict[key] !== undefined ? dict[key] : (MATCH_I18N.uk[key] || key);
+        }
+
         const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
         const FIREBASE_DB_URL = 'https://' + DB_HOST;
 
@@ -215,7 +385,6 @@
             return String(raw).replace(/\s*\(@[^)]+\)/g, '').trim() || 'Гравець';
         }
 
-        // Автовизначення амплуа гравця для сортування: 0=ВРТ, 1=ЗАХ, 2=ПІВ, 3=АТК
         function getPlayerRoleMeta(pid) {
             const sk = (allPlayers[pid]?.manager?.skills) || {};
             const gk = Number(sk.gk) || 40;
@@ -224,10 +393,10 @@
             const att = ((Number(sk.sho) || 40) + (Number(sk.pac) || 40)) / 2;
 
             const maxVal = Math.max(gk, def, mid, att);
-            if (maxVal === gk && gk >= 42) return { order: 0, code: 'ВРТ', cls: 'gk' };
-            if (maxVal === def) return { order: 1, code: 'ЗАХ', cls: 'def' };
-            if (maxVal === mid) return { order: 2, code: 'ПІВ', cls: 'mid' };
-            return { order: 3, code: 'АТК', cls: 'att' };
+            if (maxVal === gk && gk >= 42) return { order: 0, code: tm('pos_gk'), cls: 'gk' };
+            if (maxVal === def) return { order: 1, code: tm('pos_def'), cls: 'def' };
+            if (maxVal === mid) return { order: 2, code: tm('pos_mid'), cls: 'mid' };
+            return { order: 3, code: tm('pos_att'), cls: 'att' };
         }
 
         function sortPidsByPosition(pids) {
@@ -1176,16 +1345,16 @@
 /* ║   menedger/match.html (8.2.2): Табло, Canvas-поле та чат     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
             const statusLabels = {
-                kickoff: '⚽ Розіграш із центра поля',
-                goal: '⚽ ГОООООЛ!',
-                corner: '🚩 Кутовий удар',
-                freekick: '🎯 Штрафний удар',
-                goalkick: '🥅 Удар від воріт',
-                throwin: '👐 Вкидання з ауту',
-                break: '⏸️ Перерва',
-                finished: '🏁 Матч завершено'
+                kickoff: tm('st_kickoff'),
+                goal: tm('st_goal'),
+                corner: tm('st_corner'),
+                freekick: tm('st_freekick'),
+                goalkick: tm('st_goalkick'),
+                throwin: tm('st_throwin'),
+                break: tm('st_break'),
+                finished: tm('st_finished')
             };
-            const pillText = statusLabels[m.moveType] || `⚡ ${m.ballHolderName || 'Гра триває'}`;
+            const pillText = statusLabels[m.moveType] || tm('st_playing').replace('{name}', m.ballHolderName || '');
 
             const feedHTML = [...(m.events || [])].reverse().map(ev => `
                 <div class="feed-item ${ev.type || ''}"><b style="color:#38bdf8;">${ev.min}'</b> ${ev.text}</div>
@@ -1214,7 +1383,7 @@
                 </div>
                 ${rosterPanelHTML}
                 <div class="card-box">
-                    <div style="font-weight:900; font-size:0.86rem; color:#e2e8f0; margin-bottom:8px;">🎙️ Хроніка матчу</div>
+                    <div style="font-weight:900; font-size:0.86rem; color:#e2e8f0; margin-bottom:8px;">${tm('feed_head')}</div>
                     <div class="feed-list">${feedHTML}</div>
                 </div>
             `;
@@ -1223,7 +1392,7 @@
             attachMatchEvents(m, sideKey, sideData, isHome, startAt);
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                  КІНЕЦЬ ЧАСТИНИ 8.2.2 з 9                    ║ */
+/* ║                  КІНЕЦЬ ЧАСТИНИ 8.2.2 з 9                   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 9 з 9                     ║ */
@@ -1298,7 +1467,7 @@
                         const defaultOut = onFieldIds.find(pid => injMap[pid] || apathyMap[pid]) || onFieldIds[onFieldIds.length - 1];
                         const listStr = onFieldIds.map((pid, idx) => `${idx + 1}. ${cleanNick(pid)} (${getPlayerRoleMeta(pid).code})`).join('\n');
                         const choice = prompt(
-                            `Викликати ${cleanNick(inPid)} (${getPlayerRoleMeta(inPid).code}) на заміну?\n\nВведи номер гравця основи, якого замінити (або натисни ОК для #${onFieldIds.indexOf(defaultOut) + 1}):\n${listStr}`,
+                            `Sub in ${cleanNick(inPid)} (${getPlayerRoleMeta(inPid).code})?\n\n#${onFieldIds.indexOf(defaultOut) + 1}:\n${listStr}`,
                             String(onFieldIds.indexOf(defaultOut) + 1)
                         );
                         if (choice === null) return;
@@ -1308,14 +1477,24 @@
                         await fbRequest('PATCH', `/clan_matches/${m.id}/${sideKey}.json`, {
                             pendingSub: { outPid, inPid, ready: false, requestedAt: Date.now() }
                         });
-                        alert(`✅ Запит на заміну надіслано гравцю ${cleanNick(inPid)}! Щойно він підтвердить — вийде в найближчу паузу.`);
                         await loadMatchPage(true);
                     };
                 });
             }
         }
 
+        function applyMatchPageTranslations() {
+            const lang = getLang();
+            document.documentElement.lang = lang;
+            document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (key) el.textContent = tm(key);
+            });
+        }
+
         async function loadMatchPage(forceRender = false) {
+            applyMatchPageTranslations();
             const [pData, cData, mData] = await Promise.all([
                 fbRequest('GET', '/players.json').catch(() => ({})),
                 fbRequest('GET', '/clans.json').catch(() => ({})),
@@ -1359,6 +1538,8 @@
             }
         }
 
+        window.addEventListener('pageshow', () => loadMatchPage(true));
+        window.addEventListener('storage', () => loadMatchPage(true));
         loadMatchPage(true);
         setInterval(() => { updateLiveClockDOM(); }, 1000);
         setInterval(() => { loadMatchPage(false); }, 5000);
