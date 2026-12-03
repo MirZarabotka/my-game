@@ -166,175 +166,560 @@
 <body>
     <div class="wrap">
         <div class="header">
-            <a href="index.html" class="back-btn">🏠 Меню</a>
+            <a href="index.html" class="back-btn" id="r-back-btn">🏠 Меню</a>
             <div class="title-box">
-                <h1>📖 Правила гри</h1>
-                <p>Натисни на розділ, щоб відкрити</p>
+                <h1 id="r-main-title">📖 Правила гри</h1>
+                <p id="r-main-sub">Натисни на розділ, щоб відкрити</p>
             </div>
-            <a href="trening.html" class="back-btn" style="border-color:#22c55e; color:#4ade80;">🎯 Грати</a>
+            <a href="trening.html" class="back-btn" id="r-play-btn" style="border-color:#22c55e; color:#4ade80;">🎯 Грати</a>
         </div>
 
-        <div class="intro-banner">
-            👋 Ласкаво просимо до <b>Penalty 3D Arena</b>! Нижче зібрані всі секрети точних ударів, правила дуелей на монети та система просування по футбольних лігах.
-        </div>
+        <div class="intro-banner" id="r-intro-banner"></div>
 
-        <div class="accordion-list">
-            <!-- Розділ 1: Як правильно бити по воротах -->
-            <div class="acc-item open">
-                <button class="acc-header">
-                    <div class="acc-left">
-                        <div class="acc-icon">🎯</div>
-                        <div>
-                            <div class="acc-title">Як правильно бити по воротах</div>
-                            <div class="acc-sub">Сила свайпу, підкрутка та прицілювання</div>
-                        </div>
-                    </div>
-                    <span class="acc-arrow">▾</span>
-                </button>
-                <div class="acc-body">
-                    <ul class="rule-list">
-                        <li><b>Напрямок удару:</b> проведи пальцем (або мишкою) від м'яча у бік воріт. Лінія свайпу задає точку вльоту м'яча у площину воріт.</li>
-                        <li><b>Висота польоту:</b> чим довший свайп вгору по екрану, тим вище підніметься м'яч. Короткий свайп — удар низом по газону, довгий — у верхню дев'ятку.</li>
-                        <li><b>Сила удару:</b> залежить від швидкості руху пальця. Різкий швидкий свайп дає потужний постріл, але вимагає точнішого розрахунку висоти.</li>
-                        <li><b>Підкрутка м'яча (Кручений удар):</b> проведи свайп <b>дугою</b> вліво або вправо — м'яч змінить траєкторію в польоті й обігне перешкоду.</li>
-                    </ul>
-                    <div class="tip-box">
-                        💡 <b>Порада профі:</b> Для рухомих мішеней роби свайп трохи на випередження по ходу руху мішені — враховуй 0.5 секунди на розбіг гравця!
-                    </div>
-                </div>
-            </div>
-
-            <!-- Розділ 2: Як грати PvP Дуелі -->
-            <div class="acc-item">
-                <button class="acc-header">
-                    <div class="acc-left">
-                        <div class="acc-icon">⚔️</div>
-                        <div>
-                            <div class="acc-title">Як грати PvP Дуелі</div>
-                            <div class="acc-sub">15 ударів, ставки монетами та повтори</div>
-                        </div>
-                    </div>
-                    <span class="acc-arrow">▾</span>
-                </button>
-                <div class="acc-body">
-                    <ul class="rule-list">
-                        <li><b>Як викликати суперника:</b> зайди в <b>«Ліга Гравців»</b> або <b>«Рейтинг»</b>, натисни на будь-якого гравця, обери суму ставки (від 100 💰) та підтвердь виклик.</li>
-                        <li><b>Час на відповідь:</b> у суперника є <b>12 годин</b>, щоб прийняти виклик. Якщо він відхилить його або час вийде — твоя ставка автоматично повернеться на баланс. Також ти можеш скасувати виклик сам у вкладці <i>«📤 Мої запити»</i>.</li>
-                        <li><b>Нарахування балів (15 ударів):</b>
-                            <br>• Влучання в зону мішені = <b>+1 бал</b>
-                            <br>• Влучання в центр («Яблучко») = <b>+2 бали</b>
-                            <br>• Повз мішень, у штангу чи мимо воріт = <b>0 балів</b>
-                        </li>
-                        <li><b>Винагорода переможцю:</b> переможець дуелі забирає <b>90% загального банку</b> (10% — комісія арени). При нічиїй кожен отримує свій внесок назад.</li>
-                        <li><b>Повтор гри суперника:</b> після завершення дуелі можна натиснути <i>«👁️ Подивитись як зіграв суперник»</i> і побачити всі його 15 ударів на полі.</li>
-                    </ul>
-                    <div class="warn-box">
-                        ⚠️ <b>Важливо:</b> Кожен твій удар миттєво зберігається в базі. Якщо під час дуелі пропаде інтернет або закриється гра, ти зможеш продовжити рівно з того удару, на якому зупинився!
-                    </div>
-                </div>
-            </div>
-
-            <!-- Розділ 3: Система 10 футбольних ліг -->
-            <div class="acc-item">
-                <button class="acc-header">
-                    <div class="acc-left">
-                        <div class="acc-icon">🏆</div>
-                        <div>
-                            <div class="acc-title">Система 10 футбольних ліг</div>
-                            <div class="acc-sub">Шлях від Дворового футболіста до Ліги Чемпіонів</div>
-                        </div>
-                    </div>
-                    <span class="acc-arrow">▾</span>
-                </button>
-                <div class="acc-body">
-                    <p>Твоя ліга визначається загальною кількістю перемог у матчах та дуелях:</p>
-                    <table class="league-mini-table">
-                        <thead>
-                            <tr>
-                                <th>Ліга</th>
-                                <th>Потрібно перемог</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>1. 👟 Дворовий футболіст</td><td>0</td></tr>
-                            <tr><td>2. 🏘️ Районний футбол</td><td>10</td></tr>
-                            <tr><td>3. 🏙️ Міська ліга</td><td>50</td></tr>
-                            <tr><td>4. 🗺️ Обласний чемпіонат</td><td>120</td></tr>
-                            <tr><td>5. 🥉 Друга ліга</td><td>250</td></tr>
-                            <tr><td>6. 🥈 Перша ліга</td><td>450</td></tr>
-                            <tr><td>7. 🥇 Вища ліга</td><td>750</td></tr>
-                            <tr><td>8. ⭐ Прем'єр-ліга</td><td>1 200</td></tr>
-                            <tr><td>9. 🔥 Ліга Європи</td><td>2 000</td></tr>
-                            <tr><td>10. 🏆 Ліга Чемпіонів</td><td>3 500+</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Розділ 4: Монети, бонуси та Гардероб -->
-            <div class="acc-item">
-                <button class="acc-header">
-                    <div class="acc-left">
-                        <div class="acc-icon">👕</div>
-                        <div>
-                            <div class="acc-title">Монети, Бонус 24г та Гардероб</div>
-                            <div class="acc-sub">Де брати монети та як змінити стиль гравця</div>
-                        </div>
-                    </div>
-                    <span class="acc-arrow">▾</span>
-                </button>
-                <div class="acc-body">
-                    <ul class="rule-list">
-                        <li><b>Щоденний бонус:</b> на головному екрані праворуч є кнопка <b>🎁 Бонус</b> — натискай раз на 24 години, щоб безкоштовно забирати <b>+150 💰</b>.</li>
-                        <li><b>Заробіток у Тренуванні:</b> у режимі <b>🎯 Тренування</b> за кожне влучання в мішень ти отримуєш монети (а за серію влучань без промахів діє множник нагороди).</li>
-                        <li><b>Гардероб (Магазин):</b> купуй та одягай нові футболки, шорти, бутси, воротарські рукавички, м'ячі, а також обирай свій <b>ігровий номер на спину</b>. Твій вигляд бачать усі суперники в 3D-профілі!</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Розділ 5: Профіль та чесна гра -->
-            <div class="acc-item">
-                <button class="acc-header">
-                    <div class="acc-left">
-                        <div class="acc-icon">🛡️</div>
-                        <div>
-                            <div class="acc-title">Профіль Telegram та чесна гра</div>
-                            <div class="acc-sub">Синхронізація прогресу та захист</div>
-                        </div>
-                    </div>
-                    <span class="acc-arrow">▾</span>
-                </button>
-                <div class="acc-body">
-                    <ul class="rule-list">
-                        <li><b>Автоматична прив'язка:</b> твої монети, перемоги, ліга та куплена форма прив'язані до твого <b>Telegram ID</b> і зберігаються у хмарній базі.</li>
-                        <li><b>Статистика дуелей:</b> у картці кожного гравця відображається його <b>середній бал за дуель</b> та <b>відсоток перемог</b> — використовуй це, щоб оцінити силу суперника перед ставкою!</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+        <div class="accordion-list" id="rules-accordion"></div>
     </div>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                     КІНЕЦЬ ЧАСТИНИ 2 з 3                     ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 3 з 3                     ║ -->
-<!-- ║           Логіка перемикання розділів (акордеон)             ║ -->
+<!-- ║           Логіка перемикання розділів та 5 мов               ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
-    <script>
-        document.querySelectorAll('.acc-header').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const currentItem = btn.closest('.acc-item');
-                const wasOpen = currentItem.classList.contains('open');
+    <script type="module">
+        import { getLang } from './lang.js';
 
-                document.querySelectorAll('.acc-item').forEach((item) => {
-                    item.classList.remove('open');
+        const RULES_I18N = {
+            uk: {
+                back: '🏠 Меню',
+                title: '📖 Правила гри',
+                sub: 'Натисни на розділ, щоб відкрити',
+                play: '🎯 Грати',
+                intro: '👋 Ласкаво просимо до <b>Penalty 3D Arena</b>! Нижче зібрані всі секрети точних ударів, правила PvP-дуелей на монети, система ліг та детальний покроковий гайд по режиму <b>«🏟️ Футбольний Менеджер»</b>.',
+                sections: [
+                    {
+                        icon: '🏟️',
+                        title: 'Футбольний Менеджер: Покроковий гайд',
+                        sub: 'Кар’єра гравця, 3D-база, прокачка скілів та 💎 кристали',
+                        open: true,
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Крок 1 — Обери амплуа (позицію):</b> на старті обери роль на полі: <b>🧤 Воротар (GK)</b>, <b>🛡️ Захисник (DEF)</b>, <b>🎯 Півзахисник (MID)</b> або <b>⚡ Нападник (FWD)</b>. Ключові скіли твоєї позиції позначені зірочкою <b>★</b> і дають найбільший приріст до загального рейтингу <b>OVR</b>.</li>
+                                <li><b>Крок 2 — Зводь будівлі на 3D-Базі:</b> натискай на вільні ділянки (<b>#1–#8</b>) на карті кампусу. Кожна споруда відкриває свої можливості:<br>
+                                    • 🏃 <b>Біговий манеж:</b> відкриває прокачку <i>Швидкості (PAC)</i> та <i>Витривалості (STA)</i>.<br>
+                                    • ⚽ <b>Тренувальне поле:</b> відкриває <i>Пас (PAS)</i> та <i>Дриблінг (DRI)</i>.<br>
+                                    • 🏋️ <b>Тренажерний зал:</b> відкриває <i>Силу удару (SHO)</i> та <i>Фізику (PHY)</i>.<br>
+                                    • 🛡️ <b>Тактичний центр:</b> відкриває <i>Відбір (DEF)</i> та <i>Воротарство (GK)</i>.<br>
+                                    • 🍽️ <b>Їдальня:</b> страви за 💎 відновлюють <b>⚡ Енергію</b>.<br>
+                                    • 🍸 <b>Зона відпочинку (Клуб):</b> розваги піднімають <b>😎 Настрій</b>, що дає бонус у матчах.<br>
+                                    • 🎯 <b>Індивід. тренування:</b> швидкий набір досвіду <b>XP</b> для підняття рівня.<br>
+                                    • 🏥 <b>Медцентр:</b> зменшує втому гравця у 20-хвилинних кланових матчах.
+                                </li>
+                                <li><b>Крок 3 — Прокачуй характеристики:</b> відкрий вкладку <b>«📈 Прокачка характеристик»</b> під карткою гравця. Кожне тренування дає <b>+1 до навички</b>, <b>+15 XP</b> і витрачає <b>💎 кристали</b> та <b>-10% ⚡ Енергії</b>. Щоб підняти ліміт навички вище — покращуй рівень відповідної будівлі!</li>
+                                <li><b>Крок 4 — Де заробити 💎 кристали:</b><br>
+                                    • 🎁 <b>Бонус кожні 6 годин:</b> кнопка <b>🎁 +25 💎</b> у правому верхньому куті 3D-бази.<br>
+                                    • 📺 <b>Перегляд реклами:</b> кнопка <b>📺 +10 💎</b> (до <b>10 разів</b> на день = до +100 💎 щодня).<br>
+                                    • ⚽ <b>Матчі та активність:</b> перемоги у матчах менеджера та кланових битвах.
+                                </li>
+                                <li><b>Крок 5 — Клани та командні матчі:</b> у нижньому меню менеджера заходь у <b>🛡️ Клани</b> (вступай у клуб або створюй свій) та <b>⚽ Матч</b>, щоб випробувати свого прокачаного гравця на полі.</li>
+                            </ul>
+                            <div class="tip-box">💡 <b>Порада:</b> Першими будуй <b>🍽️ Їдальню</b> та профільну спортивну будівлю під твою позицію (наприклад, <i>Тренувальне поле</i> для MID або <i>Тренажерний зал</i> для FWD), щоб швидше підняти OVR!</div>
+                        `
+                    },
+                    {
+                        icon: '🎯',
+                        title: 'Як правильно бити по воротах',
+                        sub: 'Сила свайпу, підкрутка та прицілювання',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Напрямок удару:</b> проведи пальцем від м'яча у бік воріт — лінія свайпу задає точку вльоту м'яча.</li>
+                                <li><b>Висота польоту:</b> чим довший свайп вгору, тим вище летить м'яч (низом по газону або у верхню дев'ятку).</li>
+                                <li><b>Підкрутка (Кручений удар):</b> проведи свайп <b>дугою</b> вліво або вправо, щоб обігнути перешкоду.</li>
+                            </ul>
+                            <div class="tip-box">💡 <b>Порада профі:</b> Для рухомих мішеней роби свайп трохи на випередження — враховуй 0.5 сек на розбіг!</div>
+                        `
+                    },
+                    {
+                        icon: '⚔️',
+                        title: 'Як грати PvP Дуелі',
+                        sub: '15 ударів, ставки монетами та повтори',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Виклик суперника:</b> у розділі <b>«Ліга Гравців»</b> або <b>«Рейтинг»</b> обери гравця та ставку (від 100 💰). У суперника є <b>12 годин</b> на відповідь.</li>
+                                <li><b>Бали (15 ударів):</b> зона мішені = <b>+1 бал</b>, центр («Яблучко») = <b>+2 бали</b>, промах = <b>0</b>.</li>
+                                <li><b>Нагорода:</b> переможець забирає <b>90% загального банку</b>. При нічиїй ставка повертається.</li>
+                            </ul>
+                            <div class="warn-box">⚠️ <b>Важливо:</b> Кожен удар миттєво зберігається — при обриві зв'язку дуель продовжиться з того ж удару.</div>
+                        `
+                    },
+                    {
+                        icon: '🏆',
+                        title: 'Система 10 футбольних ліг',
+                        sub: 'Від Дворового футболіста до Ліги Чемпіонів',
+                        body: `
+                            <table class="league-mini-table">
+                                <thead><tr><th>Ліга</th><th>Перемог</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1. 👟 Дворовий футболіст</td><td>0</td></tr>
+                                    <tr><td>2. 🏘️ Районний футбол</td><td>10</td></tr>
+                                    <tr><td>3. 🏙️ Міська ліга</td><td>50</td></tr>
+                                    <tr><td>4. 🗺️ Обласний чемпіонат</td><td>120</td></tr>
+                                    <tr><td>5. 🥉 Друга ліга</td><td>250</td></tr>
+                                    <tr><td>6. 🥈 Перша ліга</td><td>450</td></tr>
+                                    <tr><td>7. 🥇 Вища ліга</td><td>750</td></tr>
+                                    <tr><td>8. ⭐ Прем'єр-ліга</td><td>1 200</td></tr>
+                                    <tr><td>9. 🔥 Ліга Європи</td><td>2 000</td></tr>
+                                    <tr><td>10. 🏆 Ліга Чемпіонів</td><td>3 500+</td></tr>
+                                </tbody>
+                            </table>
+                        `
+                    },
+                    {
+                        icon: '👕',
+                        title: 'Монети, Бонус 24г та Гардероб',
+                        sub: 'Де брати 💰 монети та змінювати стиль',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Щоденний бонус:</b> кнопка <b>🎁 Бонус</b> на головному екрані дає <b>+150 💰</b> кожні 24 години.</li>
+                                <li><b>Тренування:</b> за влучання в мішені нараховуються монети з множником за серію.</li>
+                                <li><b>Гардероб:</b> купуй форму, бутси, рукавички, м'ячі та обирай свій <b>номер на спину</b>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            ru: {
+                back: '🏠 Меню',
+                title: '📖 Правила игры',
+                sub: 'Нажми на раздел, чтобы открыть',
+                play: '🎯 Играть',
+                intro: '👋 Добро пожаловать в <b>Penalty 3D Arena</b>! Ниже собраны секреты точных ударов, правила PvP-дуэлей на монеты, система лиг и пошаговый гайд по режиму <b>«🏟️ Футбольный Менеджер»</b>.',
+                sections: [
+                    {
+                        icon: '🏟️',
+                        title: 'Футбольный Менеджер: Пошаговый гайд',
+                        sub: 'Карьера игрока, 3D-база, прокачка скиллов и 💎 кристаллы',
+                        open: true,
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Шаг 1 — Выбери амплуа (позицию):</b> на старте выбери роль: <b>🧤 Вратарь (GK)</b>, <b>🛡️ Защитник (DEF)</b>, <b>🎯 Полузащитник (MID)</b> или <b>⚡ Нападающий (FWD)</b>. Ключевые навыки твоей позиции отмечены звёздочкой <b>★</b> и сильнее всего повышают общий рейтинг <b>OVR</b>.</li>
+                                <li><b>Шаг 2 — Строй здания на 3D-Базе:</b> нажимай на свободные участки (<b>#1–#8</b>) на карте кампуса:<br>
+                                    • 🏃 <b>Беговой манеж:</b> открывает прокачку <i>Скорости (PAC)</i> и <i>Выносливости (STA)</i>.<br>
+                                    • ⚽ <b>Тренировочное поле:</b> открывает <i>Пас (PAS)</i> и <i>Дриблинг (DRI)</i>.<br>
+                                    • 🏋️ <b>Тренажёрный зал:</b> открывает <i>Силу удара (SHO)</i> и <i>Физику (PHY)</i>.<br>
+                                    • 🛡️ <b>Тактический центр:</b> открывает <i>Отбор (DEF)</i> и <i>Вратаря (GK)</i>.<br>
+                                    • 🍽️ <b>Столовая:</b> блюда за 💎 восстанавливают <b>⚡ Энергию</b>.<br>
+                                    • 🍸 <b>Зона отдыха (Клуб):</b> поднимает <b>😎 Настрой</b>, дающий бонус в матчах.<br>
+                                    • 🎯 <b>Индив. тренировки:</b> быстрый набор <b>XP</b> для повышения уровня.<br>
+                                    • 🏥 <b>Медцентр:</b> снижает усталость в 20-минутных клановых матчах.
+                                </li>
+                                <li><b>Шаг 3 — Прокачивай характеристики:</b> открой вкладку <b>«📈 Прокачка характеристик»</b> под карточкой игрока. Каждая тренировка даёт <b>+1 к навыку</b>, <b>+15 XP</b> и тратит <b>💎 кристаллы</b> и <b>-10% ⚡ Энергии</b>. Чтобы поднять лимит навыка — улучшай соответствующее здание!</li>
+                                <li><b>Шаг 4 — Где заработать 💎 кристаллы:</b><br>
+                                    • 🎁 <b>Бонус каждые 6 часов:</b> кнопка <b>🎁 +25 💎</b> в правом верхнем углу 3D-базы.<br>
+                                    • 📺 <b>Просмотр рекламы:</b> кнопка <b>📺 +10 💎</b> (до <b>10 раз</b> в день = до +100 💎 ежедневно).<br>
+                                    • ⚽ <b>Матчи и кланы:</b> победы в матчах менеджера и клановых битвах.
+                                </li>
+                                <li><b>Шаг 5 — Кланы и матчи:</b> в нижнем меню заходи в <b>🛡️ Кланы</b> (вступай или создавай свой клуб) и <b>⚽ Матч</b>, чтобы сыграть своим прокачанным игроком.</li>
+                            </ul>
+                            <div class="tip-box">💡 <b>Совет:</b> Первыми строй <b>🍽️ Столовую</b> и профильное здание под свою позицию (например, <i>Тренировочное поле</i> для MID или <i>Тренажёрный зал</i> для FWD), чтобы быстрее поднять OVR!</div>
+                        `
+                    },
+                    {
+                        icon: '🎯',
+                        title: 'Как правильно бить по воротам',
+                        sub: 'Сила свайпа, подкрутка и прицеливание',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Направление:</b> проведи пальцем от мяча к воротам — линия задаёт точку удара.</li>
+                                <li><b>Высота:</b> длинный свайп вверх поднимает мяч в девятку, короткий — удар низом.</li>
+                                <li><b>Подкрутка:</b> проведи свайп <b>дугой</b> влево или вправо для кручёного удара.</li>
+                            </ul>
+                            <div class="tip-box">💡 <b>Совет:</b> По движущимся мишеням бей с небольшим упреждением (учитывай 0.5 сек на разбег).</div>
+                        `
+                    },
+                    {
+                        icon: '⚔️',
+                        title: 'Как играть PvP Дуэли',
+                        sub: '15 ударов, ставки монетами и повторы',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Вызов:</b> в разделе <b>«Лига Игроков»</b> или <b>«Рейтинг»</b> выбери соперника и ставку (от 100 💰). На ответ даётся <b>12 часов</b>.</li>
+                                <li><b>Очки (15 ударов):</b> зона мишени = <b>+1</b>, центр («Яблочко») = <b>+2</b>, промах = <b>0</b>.</li>
+                                <li><b>Награда:</b> победитель забирает <b>90% банка</b>. При ничьей ставки возвращаются.</li>
+                            </ul>
+                            <div class="warn-box">⚠️ <b>Важно:</b> Каждый удар сохраняется в облаке — при обрыве связи можно продолжить с того же удара.</div>
+                        `
+                    },
+                    {
+                        icon: '🏆',
+                        title: 'Система 10 футбольных лиг',
+                        sub: 'Путь от Дворового футболиста до Лиги Чемпионов',
+                        body: `
+                            <table class="league-mini-table">
+                                <thead><tr><th>Лига</th><th>Побед</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1. 👟 Дворовый футболист</td><td>0</td></tr>
+                                    <tr><td>2. 🏘️ Районный футбол</td><td>10</td></tr>
+                                    <tr><td>3. 🏙️ Городская лига</td><td>50</td></tr>
+                                    <tr><td>4. 🗺️ Областной чемпионат</td><td>120</td></tr>
+                                    <tr><td>5. 🥉 Вторая лига</td><td>250</td></tr>
+                                    <tr><td>6. 🥈 Первая лига</td><td>450</td></tr>
+                                    <tr><td>7. 🥇 Высшая лига</td><td>750</td></tr>
+                                    <tr><td>8. ⭐ Премьер-лига</td><td>1 200</td></tr>
+                                    <tr><td>9. 🔥 Лига Европы</td><td>2 000</td></tr>
+                                    <tr><td>10. 🏆 Лига Чемпионов</td><td>3 500+</td></tr>
+                                </tbody>
+                            </table>
+                        `
+                    },
+                    {
+                        icon: '👕',
+                        title: 'Монеты, Бонус 24ч и Гардероб',
+                        sub: 'Где брать 💰 монеты и менять стиль игрока',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Ежедневный бонус:</b> кнопка <b>🎁 Бонус</b> на главном экране даёт <b>+150 💰</b> каждые 24 часа.</li>
+                                <li><b>Тренировка:</b> за попадания в мишени начисляются монеты с множителем за серию.</li>
+                                <li><b>Гардероб:</b> покупай форму, бутсы, перчатки, мячи и выбирай свой <b>номер на спину</b>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            en: {
+                back: '🏠 Menu',
+                title: '📖 Game Guide',
+                sub: 'Tap a section to expand',
+                play: '🎯 Play',
+                intro: '👋 Welcome to <b>Penalty 3D Arena</b>! Below you will find shooting tips, PvP Duel rules, the 10-League ladder, and a complete step-by-step guide for <b>"🏟️ Football Manager"</b>.',
+                sections: [
+                    {
+                        icon: '🏟️',
+                        title: 'Football Manager: Step-by-Step Guide',
+                        sub: 'Player career, 3D Base, skill upgrades & 💎 crystals',
+                        open: true,
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Step 1 — Choose Your Position:</b> pick your role on the pitch: <b>🧤 Goalkeeper (GK)</b>, <b>🛡️ Defender (DEF)</b>, <b>🎯 Midfielder (MID)</b>, or <b>⚡ Forward (FWD)</b>. Key stats for your role are marked with <b>★</b> and give the biggest boost to your <b>OVR</b>.</li>
+                                <li><b>Step 2 — Construct 3D Base Buildings:</b> tap empty plots (<b>#1–#8</b>) on your campus map:<br>
+                                    • 🏃 <b>Running Track:</b> unlocks <i>Pace (PAC)</i> and <i>Stamina (STA)</i> training.<br>
+                                    • ⚽ <b>Training Pitch:</b> unlocks <i>Passing (PAS)</i> and <i>Dribbling (DRI)</i>.<br>
+                                    • 🏋️ <b>Fitness Gym:</b> unlocks <i>Shooting (SHO)</i> and <i>Physical (PHY)</i>.<br>
+                                    • 🛡️ <b>Tactics Center:</b> unlocks <i>Defending (DEF)</i> and <i>Goalkeeping (GK)</i>.<br>
+                                    • 🍽️ <b>Canteen:</b> meals for 💎 restore <b>⚡ Energy</b>.<br>
+                                    • 🍸 <b>Rest Lounge:</b> activities boost <b>😎 Morale</b> for match bonuses.<br>
+                                    • 🎯 <b>Personal Coach:</b> fast <b>XP</b> gain to level up.<br>
+                                    • 🏥 <b>Medical Center:</b> reduces fatigue in 20-minute clan matches.
+                                </li>
+                                <li><b>Step 3 — Upgrade Stats:</b> open the <b>"📈 Upgrade Stats"</b> tab below your player card. Each session gives <b>+1 stat</b>, <b>+15 XP</b>, and costs <b>💎 crystals</b> plus <b>-10% ⚡ Energy</b>. Upgrade the matching building to raise stat caps!</li>
+                                <li><b>Step 4 — How to Earn 💎 Crystals:</b><br>
+                                    • 🎁 <b>6-Hour Bonus:</b> tap <b>🎁 +25 💎</b> in the top-right corner of the 3D Base.<br>
+                                    • 📺 <b>Watch Ads:</b> tap <b>📺 +10 💎</b> (up to <b>10 times</b>/day = up to +100 💎 daily).<br>
+                                    • ⚽ <b>Matches & Clans:</b> win manager and clan matches.
+                                </li>
+                                <li><b>Step 5 — Clans & Matches:</b> use the bottom dock to join or create a club in <b>🛡️ Clans</b> and compete in <b>⚽ Match</b>.</li>
+                            </ul>
+                            <div class="tip-box">💡 <b>Pro Tip:</b> Build the <b>🍽️ Canteen</b> and your position's primary facility first (e.g., <i>Training Pitch</i> for MID or <i>Fitness Gym</i> for FWD) to boost OVR faster!</div>
+                        `
+                    },
+                    {
+                        icon: '🎯',
+                        title: 'How to Shoot Penalties',
+                        sub: 'Swipe power, curve shots & aiming',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Direction:</b> swipe from the ball toward the goal to set the target point.</li>
+                                <li><b>Height:</b> a longer upward swipe lifts the ball into the top corners; short swipes keep it low.</li>
+                                <li><b>Curve Shot:</b> draw a <b>curved</b> swipe left or right to bend the ball around obstacles.</li>
+                            </ul>
+                            <div class="tip-box">💡 <b>Tip:</b> For moving targets, aim slightly ahead of their path to account for the 0.5s run-up.</div>
+                        `
+                    },
+                    {
+                        icon: '⚔️',
+                        title: 'How to Play PvP Duels',
+                        sub: '15 shots, coin wagers & opponent replays',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Challenge:</b> open <b>"Players League"</b> or <b>"Rating"</b>, pick an opponent and stake (100+ 💰). They have <b>12 hours</b> to respond.</li>
+                                <li><b>Scoring (15 shots):</b> target hit = <b>+1 pt</b>, bullseye center = <b>+2 pts</b>, miss = <b>0</b>.</li>
+                                <li><b>Prize:</b> the winner takes <b>90% of the pot</b>. Draws refund both players.</li>
+                            </ul>
+                            <div class="warn-box">⚠️ <b>Note:</b> Every shot saves instantly — if disconnected, you resume right where you left off.</div>
+                        `
+                    },
+                    {
+                        icon: '🏆',
+                        title: '10 Football Leagues System',
+                        sub: 'From Street Footballer to Champions League',
+                        body: `
+                            <table class="league-mini-table">
+                                <thead><tr><th>League</th><th>Wins</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1. 👟 Street Footballer</td><td>0</td></tr>
+                                    <tr><td>2. 🏘️ District Football</td><td>10</td></tr>
+                                    <tr><td>3. 🏙️ City League</td><td>50</td></tr>
+                                    <tr><td>4. 🗺️ Regional Championship</td><td>120</td></tr>
+                                    <tr><td>5. 🥉 Second League</td><td>250</td></tr>
+                                    <tr><td>6. 🥈 First League</td><td>450</td></tr>
+                                    <tr><td>7. 🥇 Premier Division</td><td>750</td></tr>
+                                    <tr><td>8. ⭐ Super League</td><td>1,200</td></tr>
+                                    <tr><td>9. 🔥 Europa League</td><td>2,000</td></tr>
+                                    <tr><td>10. 🏆 Champions League</td><td>3,500+</td></tr>
+                                </tbody>
+                            </table>
+                        `
+                    },
+                    {
+                        icon: '👕',
+                        title: 'Coins, 24h Bonus & Wardrobe',
+                        sub: 'Earning 💰 coins & customizing your player',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Daily Bonus:</b> tap <b>🎁 Bonus</b> on the home screen every 24h for <b>+150 💰</b>.</li>
+                                <li><b>Training Mode:</b> earn coins per target hit with streak multipliers.</li>
+                                <li><b>Wardrobe:</b> unlock jerseys, shorts, boots, gloves, balls, and your <b>back number</b>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            es: {
+                back: '🏠 Menú',
+                title: '📖 Guía del Juego',
+                sub: 'Toca una sección para abrir',
+                play: '🎯 Jugar',
+                intro: '👋 ¡Bienvenido a <b>Penalty 3D Arena</b>! Aquí tienes los secretos para tirar penaltis, reglas de Duelos PvP, el sistema de ligas y la guía paso a paso de <b>«🏟️ Mánager de Fútbol»</b>.',
+                sections: [
+                    {
+                        icon: '🏟️',
+                        title: 'Mánager de Fútbol: Guía paso a paso',
+                        sub: 'Carrera, Base 3D, mejora de habilidades y 💎 cristales',
+                        open: true,
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Paso 1 — Elige tu posición:</b> selecciona tu rol: <b>🧤 Portero (GK)</b>, <b>🛡️ Defensa (DEF)</b>, <b>🎯 Centrocampista (MID)</b> o <b>⚡ Delantero (FWD)</b>. Tus atributos clave llevan <b>★</b> y suben más rápido tu <b>OVR</b>.</li>
+                                <li><b>Paso 2 — Construye tu Base 3D:</b> toca parcelas libres (<b>#1–#8</b>) en el campus:<br>
+                                    • 🏃 <b>Pista de Atletismo:</b> desbloquea <i>Ritmo (PAC)</i> y <i>Resistencia (STA)</i>.<br>
+                                    • ⚽ <b>Campo de Entrenamiento:</b> desbloquea <i>Pase (PAS)</i> y <i>Regate (DRI)</i>.<br>
+                                    • 🏋️ <b>Gimnasio:</b> desbloquea <i>Tiro (SHO)</i> y <i>Físico (PHY)</i>.<br>
+                                    • 🛡️ <b>Centro Táctico:</b> desbloquea <i>Defensa (DEF)</i> y <i>Portería (GK)</i>.<br>
+                                    • 🍽️ <b>Comedor:</b> comidas por 💎 recuperan <b>⚡ Energía</b>.<br>
+                                    • 🍸 <b>Zona de Descanso:</b> sube la <b>😎 Moral</b> para lograr bonos en partidos.<br>
+                                    • 🎯 <b>Entrenador Personal:</b> gana <b>XP</b> rápido para subir de nivel.<br>
+                                    • 🏥 <b>Centro Médico:</b> reduce la fatiga en partidos de clan de 20 minutos.
+                                </li>
+                                <li><b>Paso 3 — Mejora Habilidades:</b> abre <b>«📈 Mejorar Habilidades»</b> bajo tu tarjeta. Cada sesión da <b>+1 atributo</b>, <b>+15 XP</b> y cuesta <b>💎 cristales</b> y <b>-10% ⚡ Energía</b>. ¡Mejora los edificios para subir el límite!</li>
+                                <li><b>Paso 4 — Cómo ganar 💎 cristales:</b><br>
+                                    • 🎁 <b>Bono cada 6 horas:</b> botón <b>🎁 +25 💎</b> arriba a la derecha en la Base 3D.<br>
+                                    • 📺 <b>Ver anuncios:</b> botón <b>📺 +10 💎</b> (hasta <b>10 veces</b>/día = hasta +100 💎 diarios).<br>
+                                    • ⚽ <b>Partidos y Clanes:</b> gana partidos de mánager y duelos de clan.
+                                </li>
+                                <li><b>Paso 5 — Clanes y Partidos:</b> usa el menú inferior para unirte o crear un club en <b>🛡️ Clanes</b> y jugar en <b>⚽ Partido</b>.</li>
+                            </ul>
+                            <div class="tip-box">💡 <b>Consejo:</b> Construye primero el <b>🍽️ Comedor</b> y el edificio clave de tu posición para subir tu OVR más rápido.</div>
+                        `
+                    },
+                    {
+                        icon: '🎯',
+                        title: 'Cómo tirar penaltis',
+                        sub: 'Potencia, efecto y puntería',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Dirección:</b> desliza el dedo desde el balón hacia la portería.</li>
+                                <li><b>Altura:</b> un deslizamiento largo hacia arriba envía el balón a la escuadra; corto, raso.</li>
+                                <li><b>Efecto:</b> desliza en <b>curva</b> hacia izquierda o derecha para rodear obstáculos.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        icon: '⚔️',
+                        title: 'Cómo jugar Duelos PvP',
+                        sub: '15 tiros, apuestas y repeticiones',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Retar:</b> en <b>«Liga»</b> o <b>«Ranking»</b> elige rival y apuesta (desde 100 💰). Tiene <b>12 horas</b> para aceptar.</li>
+                                <li><b>Puntos (15 tiros):</b> diana = <b>+1 pt</b>, centro = <b>+2 pts</b>, fallo = <b>0</b>.</li>
+                                <li><b>Premio:</b> el ganador se lleva el <b>90% del bote</b>. En empate se devuelve la apuesta.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        icon: '🏆',
+                        title: 'Sistema de 10 Ligas',
+                        sub: 'De Fútbol Callejero a Liga de Campeones',
+                        body: `
+                            <table class="league-mini-table">
+                                <thead><tr><th>Liga</th><th>Victorias</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1. 👟 Fútbol Callejero</td><td>0</td></tr>
+                                    <tr><td>2. 🏘️ Fútbol de Barrio</td><td>10</td></tr>
+                                    <tr><td>3. 🏙️ Liga Municipal</td><td>50</td></tr>
+                                    <tr><td>4. 🗺️ Campeonato Regional</td><td>120</td></tr>
+                                    <tr><td>5. 🥉 Segunda División</td><td>250</td></tr>
+                                    <tr><td>6. 🥈 Primera División</td><td>450</td></tr>
+                                    <tr><td>7. 🥇 División de Honor</td><td>750</td></tr>
+                                    <tr><td>8. ⭐ Superliga</td><td>1 200</td></tr>
+                                    <tr><td>9. 🔥 Liga Europa</td><td>2 000</td></tr>
+                                    <tr><td>10. 🏆 Liga de Campeones</td><td>3 500+</td></tr>
+                                </tbody>
+                            </table>
+                        `
+                    },
+                    {
+                        icon: '👕',
+                        title: 'Monedas, Bono 24h y Vestuario',
+                        sub: 'Conseguir 💰 monedas y personalizar jugador',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>Bono diario:</b> pulsa <b>🎁 Bono</b> cada 24h para recibir <b>+150 💰</b>.</li>
+                                <li><b>Entrenamiento:</b> gana monedas por cada diana con multiplicador de racha.</li>
+                                <li><b>Vestuario:</b> equipa camisetas, botas, guantes, balones y tu <b>dorsal</b>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            },
+            ar: {
+                back: '🏠 القائمة',
+                title: '📖 دليل اللعبة',
+                sub: 'اضغط على القسم لفتحه',
+                play: '🎯 العب',
+                intro: '👋 مرحباً بك في <b>Penalty 3D Arena</b>! إليك أسرار التسديد الدقيق، قواعد المبارزات، نظام الدوريات، والدليل الكامل خطوة بخطوة لوضع <b>«🏟️ مدرب كرة القدم»</b>.',
+                sections: [
+                    {
+                        icon: '🏟️',
+                        title: 'مدرب كرة القدم: دليل خطوة بخطوة',
+                        sub: 'مسيرة اللاعب، القاعدة 3D، تطوير المهارات و 💎 الكريستال',
+                        open: true,
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>الخطوة 1 — اختر مركزك:</b> حدد دورك في الملعب: <b>🧤 حارس مرمى (GK)</b>، <b>🛡️ مدافع (DEF)</b>، <b>🎯 لاعب وسط (MID)</b> أو <b>⚡ مهاجم (FWD)</b>. المهارات الأساسية لمركزك تحمل علامة <b>★</b> وترفع تقييمك العام <b>OVR</b> بسرعة أكبر.</li>
+                                <li><b>الخطوة 2 — شيّد المباني في القاعدة 3D:</b> اضغط على الأراضي الفارغة (<b>#1–#8</b>):<br>
+                                    • 🏃 <b>مضمار الجري:</b> يفتح تدريب <i>السرعة (PAC)</i> و<i>التحمل (STA)</i>.<br>
+                                    • ⚽ <b>ملعب التدريب:</b> يفتح <i>التمرير (PAS)</i> و<i>المراوغة (DRI)</i>.<br>
+                                    • 🏋️ <b>الصالة الرياضية:</b> تفتح <i>التسديد (SHO)</i> و<i>البدنية (PHY)</i>.<br>
+                                    • 🛡️ <b>المركز التكتيكي:</b> يفتح <i>الدفاع (DEF)</i> و<i>الحراسة (GK)</i>.<br>
+                                    • 🍽️ <b>المطعم:</b> الوجبات مقابل 💎 تستعيد <b>⚡ الطاقة</b>.<br>
+                                    • 🍸 <b>استراحة اللاعبين:</b> ترفع <b>😎 المعنويات</b> لمنحك مكافأة في المباريات.<br>
+                                    • 🎯 <b>مدرب خاص:</b> اكتساب سريع لنقاط الخبرة <b>XP</b> لرفع المستوى.<br>
+                                    • 🏥 <b>المركز الطبي:</b> يقلل التعب في مباريات الكلانات (20 دقيقة).
+                                </li>
+                                <li><b>الخطوة 3 — طوّر المهارات:</b> افتح تبويب <b>«📈 تطوير المهارات»</b> أسفل بطاقتك. كل تدريب يمنح <b>+1 للمهارة</b> و<b>+15 XP</b> ويستهلك <b>💎 الكريستال</b> و<b>-10% ⚡ طاقة</b>. قم بترقية المباني لرفع الحد الأقصى للمهارات!</li>
+                                <li><b>الخطوة 4 — كيف تكسب 💎 الكريستال:</b><br>
+                                    • 🎁 <b>مكافأة كل 6 ساعات:</b> زر <b>🎁 +25 💎</b> أعلى يمين القاعدة.<br>
+                                    • 📺 <b>مشاهدة الإعلانات:</b> زر <b>📺 +10 💎</b> (حتى <b>10 مرات</b> يومياً = +100 💎).<br>
+                                    • ⚽ <b>المباريات والكلانات:</b> الفوز في مباريات المدرب والكلانات.
+                                </li>
+                                <li><b>الخطوة 5 — الكلانات والمباريات:</b> استخدم القائمة السفلية للدخول إلى <b>🛡️ الكلانات</b> و<b>⚽ المباراة</b>.</li>
+                            </ul>
+                            <div class="tip-box">💡 <b>نصيحة:</b> ابنِ <b>🍽️ المطعم</b> ومبنى مركزك الأساسي أولاً لرفع تقييم OVR بأسرع وقت!</div>
+                        `
+                    },
+                    {
+                        icon: '🎯',
+                        title: 'طريقة تسديد ركلات الترجيح',
+                        sub: 'قوة السحب، الالتفاف والتصويب',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>الاتجاه:</b> اسحب إصبعك من الكرة نحو المرمى لتحديد نقطة التسديد.</li>
+                                <li><b>الارتفاع:</b> السحب الطويل للأعلى يرفع الكرة إلى الزوايا العليا، والقصير يسددها أرضية.</li>
+                                <li><b>الكرة الملتفة:</b> اسحب بشكل <b>منحنٍ</b> يميناً أو يساراً لتجاوز العوائق.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        icon: '⚔️',
+                        title: 'قواعد مبارزات PvP',
+                        sub: '15 تسديدة، الرهانات والإعادات',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>التحدي:</b> اختر منافساً وحدد الرهان (من 100 💰). لديه <b>12 ساعة</b> للقبول.</li>
+                                <li><b>النقاط (15 تسديدة):</b> إصابة الهدف = <b>+1</b>، المنتصف = <b>+2</b>، إضاعة = <b>0</b>.</li>
+                                <li><b>الجائزة:</b> الفائز يحصل على <b>90% من الرهان</b>، وفي التعادل يُرد الرهان.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        icon: '🏆',
+                        title: 'نظام الـ 10 دوريات',
+                        sub: 'من لاعب شوارع إلى دوري أبطال أوروبا',
+                        body: `
+                            <table class="league-mini-table">
+                                <thead><tr><th>الدوري</th><th>الانتصارات</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1. 👟 لاعب شوارع</td><td>0</td></tr>
+                                    <tr><td>2. 🏘️ دوري الحي</td><td>10</td></tr>
+                                    <tr><td>3. 🏙️ دوري المدينة</td><td>50</td></tr>
+                                    <tr><td>4. 🗺️ بطولة المنطقة</td><td>120</td></tr>
+                                    <tr><td>5. 🥉 الدرجة الثانية</td><td>250</td></tr>
+                                    <tr><td>6. 🥈 الدرجة الأولى</td><td>450</td></tr>
+                                    <tr><td>7. 🥇 الدوري الممتاز</td><td>750</td></tr>
+                                    <tr><td>8. ⭐ دوري السوبر</td><td>1,200</td></tr>
+                                    <tr><td>9. 🔥 الدوري الأوروبي</td><td>2,000</td></tr>
+                                    <tr><td>10. 🏆 دوري أبطال أوروبا</td><td>3,500+</td></tr>
+                                </tbody>
+                            </table>
+                        `
+                    },
+                    {
+                        icon: '👕',
+                        title: 'العملات، مكافأة 24 ساعة وخزانة الملابس',
+                        sub: 'كسب 💰 العملات وتخصيص مظهر اللاعب',
+                        body: `
+                            <ul class="rule-list">
+                                <li><b>المكافأة اليومية:</b> اضغط <b>🎁 مكافأة</b> في القائمة الرئيسية كل 24 ساعة للحصول على <b>+150 💰</b>.</li>
+                                <li><b>التدريب:</b> اربح العملات مع مضاعف السلسلة عند إصابة الأهداف.</li>
+                                <li><b>خزانة الملابس:</b> اشترِ القمصان والأحذية والقفازات والكرات واختر <b>رقم قميصك</b>.</li>
+                            </ul>
+                        `
+                    }
+                ]
+            }
+        };
+
+        function renderRulesPage() {
+            const lang = getLang();
+            const data = RULES_I18N[lang] || RULES_I18N.uk;
+            document.documentElement.lang = lang;
+            document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+            document.getElementById('r-back-btn').textContent = data.back;
+            document.getElementById('r-main-title').textContent = data.title;
+            document.getElementById('r-main-sub').textContent = data.sub;
+            document.getElementById('r-play-btn').textContent = data.play;
+            document.getElementById('r-intro-banner').innerHTML = data.intro;
+
+            const container = document.getElementById('rules-accordion');
+            container.innerHTML = '';
+
+            data.sections.forEach((sec) => {
+                const item = document.createElement('div');
+                item.className = 'acc-item' + (sec.open ? ' open' : '');
+                item.innerHTML = `
+                    <button class="acc-header" type="button">
+                        <div class="acc-left">
+                            <div class="acc-icon">${sec.icon}</div>
+                            <div>
+                                <div class="acc-title">${sec.title}</div>
+                                <div class="acc-sub">${sec.sub}</div>
+                            </div>
+                        </div>
+                        <span class="acc-arrow">▾</span>
+                    </button>
+                    <div class="acc-body">${sec.body}</div>
+                `;
+                item.querySelector('.acc-header').addEventListener('click', () => {
+                    const wasOpen = item.classList.contains('open');
+                    container.querySelectorAll('.acc-item').forEach(el => el.classList.remove('open'));
+                    if (!wasOpen) item.classList.add('open');
                 });
-
-                if (!wasOpen) {
-                    currentItem.classList.add('open');
-                }
+                container.appendChild(item);
             });
-        });
+        }
+
+        renderRulesPage();
+        window.addEventListener('pageshow', renderRulesPage);
+        window.addEventListener('storage', renderRulesPage);
     </script>
 </body>
 </html>
