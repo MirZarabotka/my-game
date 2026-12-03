@@ -496,7 +496,7 @@
         <div class="manager-center-dock">
             <a href="menedger/index.html" class="manager-launch-btn">
                 <span>🏟️</span>
-                <span>Футбольний Менеджер</span>
+                <span id="hud-manager-label" data-i18n="football_manager">Футбольний Менеджер</span>
             </a>
         </div>
 
@@ -528,6 +528,14 @@
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
         import { TRANSLATIONS, getLang, applyTranslations, t } from './lang.js';
+
+        const MANAGER_BTN_NAMES = {
+            uk: 'Футбольний Менеджер',
+            ru: 'Футбольный Менеджер',
+            en: 'Football Manager',
+            es: 'Mánager de Fútbol',
+            ar: 'مدرب كرة القدم'
+        };
 
         if (window.location.hash && window.location.hash.includes('tgWebAppData')) {
             sessionStorage.setItem('tg_launch_hash', window.location.hash);
@@ -636,6 +644,18 @@
 
                 const curLang = getLang();
                 const isArabic = curLang === 'ar';
+
+                const mgrLabelEl = document.getElementById('hud-manager-label');
+                if (mgrLabelEl) {
+                    const translatedMgr = (TRANSLATIONS[curLang] && TRANSLATIONS[curLang].football_manager)
+                        || MANAGER_BTN_NAMES[curLang]
+                        || MANAGER_BTN_NAMES.uk;
+                    if (mgrLabelEl.textContent !== translatedMgr) {
+                        mgrLabelEl.textContent = translatedMgr;
+                    }
+                    mgrLabelEl.dir = isArabic ? 'rtl' : 'ltr';
+                }
+
                 const leagueList = t('leagues');
                 const winsWord = t('wins_word');
 
