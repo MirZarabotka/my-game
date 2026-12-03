@@ -192,7 +192,7 @@
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 4 з 14                    ║ -->
-<!-- ║       menedger/index.html (4/14): Body, картка та 3D         ║ -->
+<!-- ║    menedger/index.html (4/14): Body, картка та 2 кнопки рекл.║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <body>
     <div class="wrap">
@@ -239,8 +239,11 @@
 
         <div class="viewport-wrap">
             <div class="vp-top-bar">
-                <div class="vp-title-pill">🏟️ 3D База Академії</div>
-                <button type="button" class="ad-crystals-btn" id="btn-watch-ad">📺 +15 💎 Реклама</button>
+                <div class="vp-title-pill">🏟️ 3D База</div>
+                <div class="vp-ads-group">
+                    <button type="button" class="ad-crystals-btn daily-bonus" id="btn-watch-ad-daily">🎁 +25 💎</button>
+                    <button type="button" class="ad-crystals-btn" id="btn-watch-ad">📺 +10 💎 10/10</button>
+                </div>
             </div>
             <div id="base-3d-canvas"></div>
             <div class="vp-hint">👆 Натисни на ділянку або будівлю • Крути одним пальцем</div>
@@ -406,7 +409,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 7 з 14                    ║ */
-/* ║    menedger/index.html (7/14): Навички, меню, стан гравця    ║ */
+/* ║    menedger/index.html (7/14): Навички, ліміти реклами, стан ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const SKILL_BUILDING_MAP = {
             pac: 'track',
@@ -451,6 +454,27 @@
             { id: 'r3', name: '🥂 VIP-вечірка в клубі', morale: 85, costCrystals: 7, minLvl: 3 }
         ];
 
+        const MAX_DAILY_STD_ADS = 10;
+        const STD_AD_REWARD = 10;
+        const TIMED_AD_REWARD = 25;
+        const TIMED_AD_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+
+        function getTodayDateKey() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function formatCooldownHMS(ms) {
+            const totalSec = Math.max(0, Math.ceil(ms / 1000));
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
         function resolveMyId() {
             const tgObj = window.Telegram && window.Telegram.WebApp;
             if (tgObj) {
@@ -473,8 +497,21 @@
             crystals: 30, xp: 0, energy: 100, morale: 80,
             skills: { pac: 40, sta: 40, pas: 40, dri: 40, sho: 40, phy: 40, def: 40, gk: 40 },
             plots: [null, null, null, null, null, null, null, null],
-            activeTimer: null
+            activeTimer: null,
+            adDaily: { date: getTodayDateKey(), stdCount: 0, bonusNextAt: 0 }
         };
+
+        function syncDailyAdsState() {
+            const today = getTodayDateKey();
+            const prevNextAt = (mgrState.adDaily && Number(mgrState.adDaily.bonusNextAt)) || 0;
+            if (!mgrState.adDaily || mgrState.adDaily.date !== today) {
+                mgrState.adDaily = { date: today, stdCount: 0, bonusNextAt: prevNextAt };
+            }
+            if (typeof mgrState.adDaily.bonusNextAt !== 'number') {
+                mgrState.adDaily.bonusNextAt = 0;
+            }
+            return mgrState.adDaily;
+        }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 7 з 14                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
@@ -882,7 +919,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 11 з 14                    ║ */
-/* ║    menedger/index.html (11/14): Рендер 3D-ділянок та HUD     ║ */
+/* ║   menedger/index.html (11/14): Рендер 3D, картки та лімітів  ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const plotsGroup = new THREE.Group();
         scene.add(plotsGroup);
@@ -965,6 +1002,26 @@
             });
         }
 
+        function renderAdButtons() {
+            const adInfo = syncDailyAdsState();
+            const stdLeft = Math.max(0, MAX_DAILY_STD_ADS - (Number(adInfo.stdCount) || 0));
+            const bonusLeftMs = Math.max(0, (Number(adInfo.bonusNextAt) || 0) - Date.now());
+
+            const btnDaily = document.getElementById('btn-watch-ad-daily');
+            const btnStd = document.getElementById('btn-watch-ad');
+
+            if (btnDaily) {
+                btnDaily.disabled = bonusLeftMs > 0;
+                btnDaily.textContent = bonusLeftMs > 0
+                    ? `⏳ ${formatCooldownHMS(bonusLeftMs)}`
+                    : `🎁 +${TIMED_AD_REWARD} 💎`;
+            }
+            if (btnStd) {
+                btnStd.disabled = stdLeft <= 0;
+                btnStd.textContent = `📺 +${STD_AD_REWARD} 💎 ${stdLeft}/${MAX_DAILY_STD_ADS}`;
+            }
+        }
+
         function renderHUD() {
             const nick = localStorage.getItem('player_nick') || localStorage.getItem('tg_player_name') || 'Гравець';
             const ava = localStorage.getItem('player_avatar') || localStorage.getItem('tg_photo_url') || '⚽';
@@ -995,6 +1052,7 @@
             document.getElementById('ui-morale-bar').style.width = `${mo}%`;
 
             renderPlayerCardSkills();
+            renderAdButtons();
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 11 з 14                    ║ */
@@ -1207,37 +1265,72 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   ПОЧАТОК ЧАСТИНИ 14 з 14                    ║ */
-/* ║   menedger/index.html (14/14): Adsgram, авто, старт гри      ║ */
+/* ║   menedger/index.html (14/14): Adsgram 6год та 10/10, старт  ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
-        document.getElementById('btn-watch-ad').onclick = async () => {
-            const btn = document.getElementById('btn-watch-ad');
+        let isAdPlaying = false;
+
+        async function playRewardedAd(rewardType) {
+            if (isAdPlaying) return;
+            const adInfo = syncDailyAdsState();
+
+            if (rewardType === 'daily') {
+                const leftMs = (Number(adInfo.bonusNextAt) || 0) - Date.now();
+                if (leftMs > 0) {
+                    alert(`⏳ Наступний бонус +${TIMED_AD_REWARD} 💎 буде доступний через ${formatCooldownHMS(leftMs)}.`);
+                    return;
+                }
+            }
+            if (rewardType === 'std' && (Number(adInfo.stdCount) || 0) >= MAX_DAILY_STD_ADS) {
+                alert(`⏳ Ліміт переглядів на сьогодні (${MAX_DAILY_STD_ADS}/${MAX_DAILY_STD_ADS}) вичерпано! Повертайся завтра.`);
+                return;
+            }
+
             if (!window.Adsgram) {
                 alert('⚠️ Скрипт реклами Adsgram не завантажився. Перевір інтернет або вимкни блокувальник реклами (AdBlock).');
                 return;
             }
 
-            btn.disabled = true;
-            btn.textContent = '⏳ Завантаження...';
+            isAdPlaying = true;
+            const btnDaily = document.getElementById('btn-watch-ad-daily');
+            const btnStd = document.getElementById('btn-watch-ad');
+            btnDaily.disabled = true;
+            btnStd.disabled = true;
+            if (rewardType === 'daily') btnDaily.textContent = '⏳ Завантаження...';
+            else btnStd.textContent = '⏳ Завантаження...';
 
             try {
                 const AdController = window.Adsgram.init({ blockId: '63236' });
                 const res = await AdController.show();
                 if (res && res.done) {
-                    mgrState.crystals = (Number(mgrState.crystals) || 0) + 15;
-                    await saveManagerState();
-                    renderHUD();
-                    alert('🎉 Дякуємо за перегляд! Нараховано +15 💎 кристалів!');
+                    const freshInfo = syncDailyAdsState();
+                    if (rewardType === 'daily') {
+                        freshInfo.bonusNextAt = Date.now() + TIMED_AD_COOLDOWN_MS;
+                        mgrState.crystals = (Number(mgrState.crystals) || 0) + TIMED_AD_REWARD;
+                        await saveManagerState();
+                        renderHUD();
+                        alert(`🎉 Бонус отримано! Нараховано +${TIMED_AD_REWARD} 💎 кристалів! Наступний бонус через 6 годин.`);
+                    } else {
+                        freshInfo.stdCount = Math.min(MAX_DAILY_STD_ADS, (Number(freshInfo.stdCount) || 0) + 1);
+                        mgrState.crystals = (Number(mgrState.crystals) || 0) + STD_AD_REWARD;
+                        await saveManagerState();
+                        renderHUD();
+                        const left = MAX_DAILY_STD_ADS - freshInfo.stdCount;
+                        alert(`🎉 Нараховано +${STD_AD_REWARD} 💎 кристалів! Залишилось переглядів сьогодні: ${left}/${MAX_DAILY_STD_ADS}.`);
+                    }
                 } else {
-                    alert('⚠️ Потрібно додивитися відео до кінця, щоб отримати +15 💎.');
+                    alert('⚠️ Потрібно додивитися відео до кінця, щоб отримати нагороду.');
                 }
             } catch (err) {
                 const msg = (err && (err.description || err.message)) || 'немає доступних оголошень або відкрито не через Telegram Mini App';
                 alert(`⏳ Не вдалося показати рекламу: ${msg}`);
             } finally {
-                btn.disabled = false;
-                btn.textContent = '📺 +15 💎 Реклама';
+                isAdPlaying = false;
+                renderAdButtons();
             }
-        };
+        }
+
+        document.getElementById('btn-watch-ad-daily').onclick = () => playRewardedAd('daily');
+        document.getElementById('btn-watch-ad').onclick = () => playRewardedAd('std');
 
         const trafficCars = [];
         [
@@ -1298,12 +1391,15 @@
                 if (typeof pData.crystals === 'number') mgrState.crystals = pData.crystals;
                 if (!mgrState.position && pData.position) mgrState.position = pData.position;
             }
+            syncDailyAdsState();
             checkCompletedTimer();
             renderHUD();
             render3DPlots();
             checkFirstTimeOnboarding();
 
             setInterval(() => {
+                if (!isAdPlaying) renderAdButtons();
+
                 const t = mgrState.activeTimer;
                 if (!t) return;
                 if (checkCompletedTimer()) {
