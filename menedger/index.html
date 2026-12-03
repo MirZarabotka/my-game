@@ -1144,29 +1144,24 @@
             c.width = 1024; c.height = 1024;
             const ctx = c.getContext('2d');
 
-            // Соковитий зелений газон
             ctx.fillStyle = '#5bb447';
             ctx.fillRect(0, 0, 1024, 1024);
 
-            // Тротуарна бруківка (контур навколо лівої зони полів і доріжка до будівель)
             ctx.fillStyle = '#d6d3d1';
             ctx.strokeStyle = '#a8a29e';
             ctx.lineWidth = 4;
 
-            // Рамка доріжки навколо лівої частини (де поля)
             ctx.fillRect(70, 120, 480, 740);
             ctx.strokeRect(70, 120, 480, 740);
             ctx.fillStyle = '#5bb447';
             ctx.fillRect(118, 168, 384, 644);
             ctx.strokeRect(118, 168, 384, 644);
 
-            // Доріжка від верхнього штабу до правого флангу і парковки
             ctx.fillStyle = '#d6d3d1';
             ctx.fillRect(550, 260, 390, 46);
             ctx.fillRect(550, 560, 390, 46);
             ctx.fillRect(680, 260, 46, 346);
 
-            // Асфальтована парковка в правому нижньому куті (як на референсі)
             ctx.fillStyle = '#52525b';
             ctx.beginPath();
             ctx.roundRect(580, 620, 360, 260, 16);
@@ -1175,7 +1170,6 @@
             ctx.lineWidth = 5;
             ctx.stroke();
 
-            // Біла розмітка паркомісць
             ctx.strokeStyle = '#f8fafc';
             ctx.lineWidth = 4;
             for (let px = 615; px <= 885; px += 54) {
@@ -1203,7 +1197,6 @@
         campusPlatform.position.y = -0.6;
         scene.add(campusPlatform);
 
-        // Зовнішня зелена долина без обриву країв
         const outerValley = new THREE.Mesh(
             new THREE.CylinderGeometry(44, 44, 0.8, 32),
             new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.95 })
@@ -1211,7 +1204,6 @@
         outerValley.position.y = -0.9;
         scene.add(outerValley);
 
-        // Далекі пагорби на горизонті
         [
             { x: -24, z: -24, r: 9, h: 4.5, c: 0x4d7c0f },
             { x: -10, z: -28, r: 11, h: 5.2, c: 0x65a30d },
@@ -1227,31 +1219,72 @@
             scene.add(hill);
         });
 
-        // Припарковані авто та клубний автобус на парковці в правому нижньому куті
-        function addParkedVehicle(x, z, colorHex, isBus = false) {
-            const v = new THREE.Group();
-            const w = isBus ? 0.72 : 0.56;
-            const h = isBus ? 0.62 : 0.36;
-            const d = isBus ? 1.65 : 1.05;
-            const body = new THREE.Mesh(
-                new THREE.BoxGeometry(w, h, d),
-                new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35 })
-            );
-            body.position.y = h / 2 + 0.08;
-            const cabin = new THREE.Mesh(
-                new THREE.BoxGeometry(w * 0.88, h * 0.45, d * 0.62),
-                new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.2 })
-            );
-            cabin.position.y = h + 0.06;
-            v.add(body, cabin);
-            v.position.set(x, 0, z);
-            scene.add(v);
+        function addRealisticVehicle(x, z, colorHex, isBus = false, rotY = 0) {
+            const car = new THREE.Group();
+            const paintMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.25, metalness: 0.35 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.1, metalness: 0.8 });
+            const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+            const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.2 });
+            const headLightMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+            const tailLightMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
+
+            const w = isBus ? 0.78 : 0.62;
+            const len = isBus ? 1.85 : 1.24;
+            const chassisH = isBus ? 0.42 : 0.24;
+
+            const chassis = new THREE.Mesh(new THREE.BoxGeometry(w, chassisH, len), paintMat);
+            chassis.position.y = 0.12 + chassisH / 2;
+            car.add(chassis);
+
+            const cabinH = isBus ? 0.34 : 0.22;
+            const cabinLen = isBus ? len * 0.92 : len * 0.56;
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(w * 0.88, cabinH, cabinLen), paintMat);
+            cabin.position.set(0, 0.12 + chassisH + cabinH / 2 - 0.02, isBus ? 0 : -0.06);
+            car.add(cabin);
+
+            const glass = new THREE.Mesh(new THREE.BoxGeometry(w * 0.82, cabinH * 0.78, cabinLen + 0.04), glassMat);
+            glass.position.set(0, 0.12 + chassisH + cabinH / 2 - 0.02, isBus ? 0 : -0.06);
+            car.add(glass);
+
+            if (!isBus) {
+                [-w / 2 - 0.04, w / 2 + 0.04].forEach(mx => {
+                    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, 0.08), paintMat);
+                    mirror.position.set(mx, 0.12 + chassisH + 0.02, 0.22);
+                    car.add(mirror);
+                });
+            }
+
+            [-w * 0.32, w * 0.32].forEach(lx => {
+                const fl = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.06, 0.03), headLightMat);
+                fl.position.set(lx, 0.24, len / 2 + 0.01);
+                const rl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.03), tailLightMat);
+                rl.position.set(lx, 0.24, -len / 2 - 0.01);
+                car.add(fl, rl);
+            });
+
+            const wheelZ = isBus ? [-0.58, 0.58] : [-0.38, 0.38];
+            [-w / 2, w / 2].forEach(wx => {
+                wheelZ.forEach(wz => {
+                    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.09, 14), tireMat);
+                    wheel.rotation.z = Math.PI / 2;
+                    wheel.position.set(wx, 0.13, wz);
+                    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 10), rimMat);
+                    rim.rotation.z = Math.PI / 2;
+                    rim.position.set(wx, 0.13, wz);
+                    car.add(wheel, rim);
+                });
+            });
+
+            car.rotation.y = rotY;
+            car.position.set(x, 0, z);
+            scene.add(car);
         }
-        addParkedVehicle(3.6, 4.4, 0xef4444, false);
-        addParkedVehicle(5.1, 4.4, 0xf8fafc, false);
-        addParkedVehicle(6.6, 4.4, 0x94a3b8, false);
-        addParkedVehicle(4.2, 8.2, 0x334155, false);
-        addParkedVehicle(7.4, 8.1, 0xf8fafc, true);
+
+        addRealisticVehicle(3.3, 4.4, 0xdc2626, false, Math.PI);
+        addRealisticVehicle(4.7, 4.4, 0xf8fafc, false, Math.PI);
+        addRealisticVehicle(6.1, 4.4, 0x64748b, false, Math.PI);
+        addRealisticVehicle(3.6, 8.2, 0x1e293b, false, 0);
+        addRealisticVehicle(7.3, 8.1, 0xf8fafc, true, Math.PI / 2);
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    КІНЕЦЬ ЧАСТИНИ 13 з 22                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
@@ -1287,11 +1320,11 @@
         });
 
         [
-            { x: -2.6, z: -0.9 }, { x: 2.6, z: -0.9 },
-            { x: -2.6, z: 0.9 },  { x: 2.6, z: 0.9 }
+            { x: -2.4, z: -8.6 }, { x: 5.2, z: -8.8 },
+            { x: 0.2, z: 1.6 },   { x: -2.2, z: 8.6 }
         ].forEach(bc => {
-            const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), bushMat);
-            bush.position.set(bc.x, 0.32, bc.z);
+            const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38, 0), bushMat);
+            bush.position.set(bc.x, 0.3, bc.z);
             scene.add(bush);
         });
 
@@ -1299,7 +1332,7 @@
             { x: -6.2, z: -5.8 }, { x: -6.2, z: -0.5 },
             { x: -6.2, z: 5.2 },  { x: 1.8,  z: -7.5 },
             { x: 7.5,  z: -6.8 }, { x: 3.2,  z: -1.6 },
-            { x: 8.2,  z: -1.2 }, { x: 1.2,  z: 4.8 }
+            { x: 8.2,  z: -1.2 }, { x: -1.4, z: 5.4 }
         ];
 
         function drawLabelCanvas(canvas, text, bgColor, borderColor, textColor = '#0f172a') {
@@ -1313,20 +1346,20 @@
             ctx.lineWidth = 5;
             ctx.stroke();
             ctx.fillStyle = textColor;
-            ctx.font = '900 22px "Segoe UI", sans-serif';
+            ctx.font = '900 28px "Segoe UI", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 1);
+            ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
         }
 
         function makeLabelSprite(text, bgColor = '#ffffff', borderColor = '#334155', textColor = '#0f172a') {
             const c = document.createElement('canvas');
-            c.width = 330; c.height = 78;
+            c.width = 360; c.height = 86;
             drawLabelCanvas(c, text, bgColor, borderColor, textColor);
             const tex = new THREE.CanvasTexture(c);
             tex.colorSpace = THREE.SRGBColorSpace;
             const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-            spr.scale.set(3.7, 0.88, 1);
+            spr.scale.set(3.9, 0.94, 1);
             spr.userData.canvas = c;
             spr.userData.tex = tex;
             return spr;
