@@ -267,8 +267,8 @@
         .act-btn.amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
         .act-btn.locked { background: #1e293b; color: #94a3b8; cursor: not-allowed; font-size: 0.7rem; }
 
-        .bottom-dock { position: fixed; bottom: 10px; left: 10px; right: 10px; max-width: 620px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; z-index: 50; }
-        .dock-btn { text-decoration: none; background: rgba(15, 23, 42, 0.95); border: 1.5px solid rgba(56, 189, 248, 0.45); color: #f8fafc; padding: 10px 6px; border-radius: 16px; text-align: center; font-weight: 900; font-size: 0.78rem; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
+        .bottom-dock { position: fixed; bottom: 10px; left: 10px; right: 10px; max-width: 620px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; z-index: 50; }
+        .dock-btn { text-decoration: none; background: rgba(15, 23, 42, 0.95); border: 1.5px solid rgba(56, 189, 248, 0.45); color: #f8fafc; padding: 10px 4px; border-radius: 15px; text-align: center; font-weight: 900; font-size: 0.72rem; box-shadow: 0 8px 20px rgba(0,0,0,0.6); white-space: nowrap; }
         .dock-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; }
     </style>
 </head>
@@ -413,6 +413,7 @@
     <div class="bottom-dock">
         <a href="index.html" class="dock-btn active" id="ui-dock-base" data-i18n="dock_base">🏗️ База</a>
         <a href="clans.html" class="dock-btn" id="ui-dock-clans" data-i18n="dock_clans">🛡️ Клани</a>
+        <a href="reiting.html" class="dock-btn" id="ui-dock-rating" data-i18n="dock_rating">🏆 Рейтинг</a>
         <a href="match.html" class="dock-btn" id="ui-dock-match" data-i18n="dock_match">⚽ Матч</a>
     </div>
 
@@ -420,10 +421,10 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                     КІНЕЦЬ ЧАСТИНИ 6 з 22                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 7 з 22                    ║ -->
-<!-- ║   menedger/index.html (7/22): Модулі, Firebase, i18n (1/2)   ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 22                    ║ */
+/* ║   menedger/index.html (7/22): Модулі, Firebase, i18n (1/2)   ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
     <script type="module">
         import * as THREE from 'three';
         import { GLTFLoader } from '../libs/GLTFLoader.js';
@@ -456,7 +457,7 @@
         const MGR_I18N = {
             uk: {
                 back_penalty: '⚽ Пенальті', base_3d_title: '🏟️ 3D База', vp_hint: '👆 Натисни на ділянку • Крути пальцем',
-                dock_base: '🏗️ База', dock_clans: '🛡️ Клани', dock_match: '⚽ Матч',
+                dock_base: '🏗️ База', dock_clans: '🛡️ Клани', dock_rating: '🏆 Рейтинг', dock_match: '⚽ Матч',
                 lvl_word: 'Рівень', energy_lbl: '⚡ Енергія', morale_lbl: '😎 Настрій',
                 tab_upgrade_title: '📈 Прокачка характеристик', tab_upgrade_cost_hint: '-10% ⚡ за трен.',
                 pos_gk: 'Воротар', pos_def: 'Захисник', pos_mid: 'Півзахисник', pos_fwd: 'Нападник',
@@ -489,7 +490,7 @@
             },
             ru: {
                 back_penalty: '⚽ Пенальти', base_3d_title: '🏟️ 3D База', vp_hint: '👆 Нажми на участок • Крути пальцем',
-                dock_base: '🏗️ База', dock_clans: '🛡️ Кланы', dock_match: '⚽ Матч',
+                dock_base: '🏗️ База', dock_clans: '🛡️ Кланы', dock_rating: '🏆 Рейтинг', dock_match: '⚽ Матч',
                 lvl_word: 'Уровень', energy_lbl: '⚡ Энергия', morale_lbl: '😎 Настрой',
                 tab_upgrade_title: '📈 Прокачка характеристик', tab_upgrade_cost_hint: '-10% ⚡ за трен.',
                 pos_gk: 'Вратарь', pos_def: 'Защитник', pos_mid: 'Полузащитник', pos_fwd: 'Нападающий',
@@ -522,7 +523,7 @@
             },
             en: {
                 back_penalty: '⚽ Penalty', base_3d_title: '🏟️ 3D Base', vp_hint: '👆 Tap plot or building • Drag to rotate',
-                dock_base: '🏗️ Base', dock_clans: '🛡️ Clans', dock_match: '⚽ Match',
+                dock_base: '🏗️ Base', dock_clans: '🛡️ Clans', dock_rating: '🏆 Rating', dock_match: '⚽ Match',
                 lvl_word: 'Level', energy_lbl: '⚡ Energy', morale_lbl: '😎 Morale',
                 tab_upgrade_title: '📈 Upgrade Stats', tab_upgrade_cost_hint: '-10% ⚡ per train',
                 pos_gk: 'Goalkeeper', pos_def: 'Defender', pos_mid: 'Midfielder', pos_fwd: 'Forward',
@@ -562,7 +563,7 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
             es: {
                 back_penalty: '⚽ Penaltis', base_3d_title: '🏟️ Base 3D', vp_hint: '👆 Toca parcela • Arrastra para girar',
-                dock_base: '🏗️ Base', dock_clans: '🛡️ Clanes', dock_match: '⚽ Partido',
+                dock_base: '🏗️ Base', dock_clans: '🛡️ Clanes', dock_rating: '🏆 Ranking', dock_match: '⚽ Partido',
                 lvl_word: 'Nivel', energy_lbl: '⚡ Energía', morale_lbl: '😎 Moral',
                 tab_upgrade_title: '📈 Mejorar Habilidades', tab_upgrade_cost_hint: '-10% ⚡ por entr.',
                 pos_gk: 'Portero', pos_def: 'Defensa', pos_mid: 'Centrocampista', pos_fwd: 'Delantero',
@@ -595,7 +596,7 @@
             },
             ar: {
                 back_penalty: '⚽ ركلات الترجيح', base_3d_title: '🏟️ القاعدة ثلاثية الأبعاد', vp_hint: '👆 اضغط على الأرض • اسحب للتدوير',
-                dock_base: '🏗️ القاعدة', dock_clans: '🛡️ الكلانات', dock_match: '⚽ المباراة',
+                dock_base: '🏗️ القاعدة', dock_clans: '🛡️ الكلانات', dock_rating: '🏆 التصنيف', dock_match: '⚽ المباراة',
                 lvl_word: 'المستوى', energy_lbl: '⚡ الطاقة', morale_lbl: '😎 المعنويات',
                 tab_upgrade_title: '📈 تطوير المهارات', tab_upgrade_cost_hint: '-10% ⚡ لكل تدريب',
                 pos_gk: 'حارس مرمى', pos_def: 'مدافع', pos_mid: 'لاعب وسط', pos_fwd: 'مهاجم',
