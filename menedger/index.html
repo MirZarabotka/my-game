@@ -54,25 +54,25 @@
         .player-card {
             background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(9, 17, 34, 0.98));
             border: 1.5px solid rgba(56, 189, 248, 0.4);
-            border-radius: 18px; padding: 10px; margin-bottom: 8px; box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+            border-radius: 18px; padding: 9px; margin-bottom: 8px; box-shadow: 0 8px 22px rgba(0,0,0,0.45);
         }
         .pc-top-layout {
-            display: flex; align-items: stretch; gap: 10px; margin-bottom: 8px;
+            display: flex; align-items: stretch; gap: 9px; margin-bottom: 7px;
         }
         .pc-model-box {
-            width: 78px; height: 112px; border-radius: 14px; flex-shrink: 0; overflow: hidden;
+            width: 72px; height: 96px; border-radius: 13px; flex-shrink: 0; overflow: hidden;
             background: radial-gradient(circle at 50% 35%, rgba(14, 165, 233, 0.28), rgba(7, 19, 38, 0.95));
             border: 1.5px solid rgba(56, 189, 248, 0.4); position: relative;
         }
         .pc-model-box canvas { width: 100%; height: 100%; display: block; }
-        .pc-main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+        .pc-main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
 
-        .pc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .pc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
         .pc-user { min-width: 0; flex: 1; }
-        .pc-nick-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .pc-nick-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
         .pc-nick {
-            font-size: 0.94rem; font-weight: 900; color: #ffffff;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+            font-size: 0.92rem; font-weight: 900; color: #ffffff;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px;
         }
         .pc-nick.nick-gradient-text {
             -webkit-background-clip: text !important;
@@ -82,46 +82,53 @@
         }
         .pos-tag {
             background: rgba(56, 189, 248, 0.18); border: 1px solid #38bdf8; color: #7dd3fc;
-            font-size: 0.62rem; font-weight: 900; padding: 1px 6px; border-radius: 6px; white-space: nowrap;
+            font-size: 0.6rem; font-weight: 900; padding: 1px 5px; border-radius: 6px; white-space: nowrap;
         }
-        .pc-lvl-row { font-size: 0.68rem; color: #94a3b8; font-weight: 700; margin-top: 2px; }
+        .league-pill-inline {
+            position: relative; overflow: hidden;
+            display: inline-flex; align-items: center; gap: 4px;
+            background: rgba(7, 19, 38, 0.92); border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 6px; padding: 1px 6px 2px; max-width: 100%;
+        }
+        .lpi-icon { font-size: 0.68rem; line-height: 1; }
+        .lpi-name {
+            font-size: 0.6rem; font-weight: 900; color: #38bdf8;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 115px;
+        }
+        .lpi-sub { font-size: 0.56rem; font-weight: 800; color: #cbd5e1; white-space: nowrap; }
+        .lpi-track {
+            position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255,255,255,0.1);
+        }
+        .lpi-fill {
+            height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #38bdf8, #4ade80); transition: width 0.35s;
+        }
+
+        .pc-lvl-row { font-size: 0.66rem; color: #94a3b8; font-weight: 700; margin-top: 2px; }
 
         .ovr-badge {
             background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
-            padding: 4px 9px; border-radius: 11px; text-align: center; flex-shrink: 0;
+            padding: 3px 8px; border-radius: 10px; text-align: center; flex-shrink: 0;
             box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
         }
-        .ovr-num { font-size: 1.05rem; font-weight: 900; line-height: 1; }
-        .ovr-lbl { font-size: 0.55rem; font-weight: 800; letter-spacing: 0.5px; }
+        .ovr-num { font-size: 1rem; font-weight: 900; line-height: 1; }
+        .ovr-lbl { font-size: 0.52rem; font-weight: 800; letter-spacing: 0.5px; }
 
-        .pc-league-box {
-            background: rgba(7, 19, 38, 0.85); border: 1px solid rgba(255, 255, 255, 0.09);
-            border-radius: 10px; padding: 5px 8px;
-        }
-        .pcl-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
-        .pcl-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
-        .pcl-icon { font-size: 0.9rem; line-height: 1; }
-        .pcl-name { font-size: 0.72rem; font-weight: 900; color: #38bdf8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .pcl-sub { font-size: 0.62rem; color: #cbd5e1; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
-        .pcl-track { width: 100%; height: 5px; background: #1e293b; border-radius: 99px; overflow: hidden; }
-        .pcl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #38bdf8, #4ade80); border-radius: 99px; transition: width 0.35s; }
-
-        .bars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
-        .stat-bar-box { background: rgba(7, 19, 38, 0.88); border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; padding: 5px 8px; }
-        .sb-top { display: flex; justify-content: space-between; font-size: 0.65rem; font-weight: 800; margin-bottom: 3px; }
-        .sb-track { height: 5px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+        .bars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+        .stat-bar-box { background: rgba(7, 19, 38, 0.88); border: 1px solid rgba(255,255,255,0.09); border-radius: 9px; padding: 4px 7px; }
+        .sb-top { display: flex; justify-content: space-between; font-size: 0.62rem; font-weight: 800; margin-bottom: 3px; }
+        .sb-track { height: 4px; background: #1e293b; border-radius: 99px; overflow: hidden; }
         .sb-fill { height: 100%; border-radius: 99px; transition: width 0.35s; }
 
         .info-skills-grid {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
         }
         .mini-sk-item {
             background: rgba(7, 19, 38, 0.9); border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 9px; padding: 4px 5px; text-align: center;
+            border-radius: 8px; padding: 3px 4px; text-align: center;
         }
         .mini-sk-item.key-stat { border-color: rgba(250, 204, 21, 0.45); background: rgba(30, 41, 59, 0.65); }
-        .mini-sk-lbl { font-size: 0.62rem; font-weight: 800; color: #94a3b8; display: block; }
-        .mini-sk-val { font-size: 0.84rem; font-weight: 900; color: #f8fafc; }
+        .mini-sk-lbl { font-size: 0.6rem; font-weight: 800; color: #94a3b8; display: block; }
+        .mini-sk-val { font-size: 0.82rem; font-weight: 900; color: #f8fafc; }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 2 з 22                    ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
@@ -288,6 +295,12 @@
                             <div class="pc-nick-row">
                                 <span class="pc-nick" id="ui-nick">Гравець</span>
                                 <span class="pos-tag" id="ui-pos-badge">⚽</span>
+                                <div class="league-pill-inline" id="ui-league-pill">
+                                    <span class="lpi-icon" id="ui-league-icon">👟</span>
+                                    <span class="lpi-name" id="ui-league-name">Дворовий футболіст</span>
+                                    <span class="lpi-sub" id="ui-league-sub">0/10</span>
+                                    <div class="lpi-track"><div class="lpi-fill" id="ui-league-fill"></div></div>
+                                </div>
                             </div>
                             <div class="pc-lvl-row">⭐ <span data-i18n="lvl_word">Рівень</span> <b id="ui-lvl" style="color:#38bdf8;">1</b> • XP: <span id="ui-xp">0/50</span></div>
                         </div>
@@ -297,27 +310,16 @@
                         </div>
                     </div>
 
-                    <div class="pc-league-box">
-                        <div class="pcl-top">
-                            <div class="pcl-left">
-                                <span class="pcl-icon" id="ui-league-icon">👟</span>
-                                <span class="pcl-name" id="ui-league-name">Дворовий футболіст</span>
-                            </div>
-                            <span class="pcl-sub" id="ui-league-sub">🏆 0 / 10</span>
+                    <div class="bars-grid">
+                        <div class="stat-bar-box">
+                            <div class="sb-top"><span data-i18n="energy_lbl">⚡ Енергія</span><span id="ui-energy-txt" style="color:#4ade80;">100%</span></div>
+                            <div class="sb-track"><div class="sb-fill" id="ui-energy-bar" style="width:100%; background:linear-gradient(90deg, #16a34a, #4ade80);"></div></div>
                         </div>
-                        <div class="pcl-track"><div class="pcl-fill" id="ui-league-fill"></div></div>
+                        <div class="stat-bar-box">
+                            <div class="sb-top"><span data-i18n="morale_lbl">😎 Настрій</span><span id="ui-morale-txt" style="color:#facc15;">80%</span></div>
+                            <div class="sb-track"><div class="sb-fill" id="ui-morale-bar" style="width:80%; background:linear-gradient(90deg, #eab308, #facc15);"></div></div>
+                        </div>
                     </div>
-                </div>
-            </div>
-
-            <div class="bars-grid">
-                <div class="stat-bar-box">
-                    <div class="sb-top"><span data-i18n="energy_lbl">⚡ Енергія</span><span id="ui-energy-txt" style="color:#4ade80;">100%</span></div>
-                    <div class="sb-track"><div class="sb-fill" id="ui-energy-bar" style="width:100%; background:linear-gradient(90deg, #16a34a, #4ade80);"></div></div>
-                </div>
-                <div class="stat-bar-box">
-                    <div class="sb-top"><span data-i18n="morale_lbl">😎 Настрій</span><span id="ui-morale-txt" style="color:#facc15;">80%</span></div>
-                    <div class="sb-track"><div class="sb-fill" id="ui-morale-bar" style="width:80%; background:linear-gradient(90deg, #eab308, #facc15);"></div></div>
                 </div>
             </div>
 
@@ -337,7 +339,7 @@
             </div>
         </div>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 5 з 22                    ║ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 5 з 22                    ║ */
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                    ПОЧАТОК ЧАСТИНИ 6 з 22                    ║ -->
@@ -418,10 +420,10 @@
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
 <!-- ║                     КІНЕЦЬ ЧАСТИНИ 6 з 22                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
-<!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                    ПОЧАТОК ЧАСТИНИ 7 з 22                    ║ -->
-<!-- ║   menedger/index.html (7/22): Модулі, Firebase, i18n (1/2)   ║ -->
-<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 22                    ║ */
+/* ║   menedger/index.html (7/22): Модулі, Firebase, i18n (1/2)   ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
     <script type="module">
         import * as THREE from 'three';
         import { GLTFLoader } from '../libs/GLTFLoader.js';
@@ -465,7 +467,15 @@
                 pos_gk_sub: 'Ключові: Воротарство, Фізика, Пас', pos_def_sub: 'Ключові: Відбір, Фізика, Витривалість',
                 pos_mid_sub: 'Ключові: Пас, Дриблінг, Витривалість', pos_fwd_sub: 'Ключові: Сила удару, Швидкість, Дриблінг',
                 ob_start: "Розпочати кар'єру 🚀", wins_word: 'перемог',
-                leagues: ['Дворовий футболіст', 'Районний футбол', 'Міська ліга', 'Обласний чемпіонат', 'Друга ліга', 'Перша ліга', 'Вища ліга', "Прем'єр-ліга", 'Ліга Європи', 'Ліга Чемпіонів']
+                leagues: ['Дворовий футболіст', 'Районний футбол', 'Міська ліга', 'Обласний чемпіонат', 'Друга ліга', 'Перша ліга', 'Вища ліга', "Прем'єр-ліга", 'Ліга Європи', 'Ліга Чемпіонів'],
+                sk_pac: '⚡ Швидкість (PAC)', sk_sta: '🔋 Витривалість (STA)', sk_pas: '🎯 Пас (PAS)', sk_dri: '🕺 Дриблінг (DRI)',
+                sk_sho: '💥 Сила удару (SHO)', sk_phy: '💪 Фізика (PHY)', sk_def: '🛡️ Відбір (DEF)', sk_gk: '🧤 Воротарство (GK)',
+                b_canteen_name: 'Їдальня', b_canteen_short: 'Їдальня', b_track_name: 'Біговий манеж', b_track_short: 'Манеж',
+                b_pitch_name: 'Тренувальне поле', b_pitch_short: 'Поле', b_gym_name: 'Тренажерний зал', b_gym_short: 'Зал',
+                b_club_name: 'Зона відпочинку', b_club_short: 'Клуб', b_tactics_name: 'Тактичний центр', b_tactics_short: 'Тактика',
+                b_personal_name: 'Індивід. тренування', b_personal_short: 'Тренер', b_medcenter_name: 'Медцентр', b_medcenter_short: 'Медцентр',
+                lvl_short: 'Ур.', max_99: 'Макс. 99', need_prefix: 'Потрібен',
+                limit_fmt: 'Ліміт: {cur}/{cap} ({b} Ур.{lvl})', need_build_fmt: 'Потрібно збудувати: {icon} {name}'
             },
             ru: {
                 back_penalty: '⚽ Пенальти', base_3d_title: '🏟️ 3D База', vp_hint: '👆 Нажми на участок • Крути пальцем',
@@ -480,7 +490,15 @@
                 pos_gk_sub: 'Ключевые: Вратарь, Физика, Пас', pos_def_sub: 'Ключевые: Отбор, Физика, Выносливость',
                 pos_mid_sub: 'Ключевые: Пас, Дриблинг, Выносливость', pos_fwd_sub: 'Ключевые: Сила удара, Скорость, Дриблинг',
                 ob_start: 'Начать карьеру 🚀', wins_word: 'побед',
-                leagues: ['Дворовый футболист', 'Районный футбол', 'Городская лига', 'Областной чемпионат', 'Вторая лига', 'Первая лига', 'Высшая лига', 'Премьер-лига', 'Лига Европы', 'Лига Чемпионов']
+                leagues: ['Дворовый футболист', 'Районный футбол', 'Городская лига', 'Областной чемпионат', 'Вторая лига', 'Первая лига', 'Высшая лига', 'Премьер-лига', 'Лига Европы', 'Лига Чемпионов'],
+                sk_pac: '⚡ Скорость (PAC)', sk_sta: '🔋 Выносливость (STA)', sk_pas: '🎯 Пас (PAS)', sk_dri: '🕺 Дриблинг (DRI)',
+                sk_sho: '💥 Сила удара (SHO)', sk_phy: '💪 Физика (PHY)', sk_def: '🛡️ Отбор (DEF)', sk_gk: '🧤 Вратарь (GK)',
+                b_canteen_name: 'Столовая', b_canteen_short: 'Столовая', b_track_name: 'Беговой манеж', b_track_short: 'Манеж',
+                b_pitch_name: 'Тренировочное поле', b_pitch_short: 'Поле', b_gym_name: 'Тренажёрный зал', b_gym_short: 'Зал',
+                b_club_name: 'Зона отдыха', b_club_short: 'Клуб', b_tactics_name: 'Тактический центр', b_tactics_short: 'Тактика',
+                b_personal_name: 'Индив. тренировки', b_personal_short: 'Тренер', b_medcenter_name: 'Медцентр', b_medcenter_short: 'Медцентр',
+                lvl_short: 'Ур.', max_99: 'Макс. 99', need_prefix: 'Нужен',
+                limit_fmt: 'Лимит: {cur}/{cap} ({b} Ур.{lvl})', need_build_fmt: 'Нужно построить: {icon} {name}'
             },
             en: {
                 back_penalty: '⚽ Penalty', base_3d_title: '🏟️ 3D Base', vp_hint: '👆 Tap plot or building • Drag to rotate',
@@ -495,7 +513,15 @@
                 pos_gk_sub: 'Key: Goalkeeping, Physical, Passing', pos_def_sub: 'Key: Defending, Physical, Stamina',
                 pos_mid_sub: 'Key: Passing, Dribbling, Stamina', pos_fwd_sub: 'Key: Shooting, Pace, Dribbling',
                 ob_start: 'Start Career 🚀', wins_word: 'wins',
-                leagues: ['Street Footballer', 'District Football', 'City League', 'Regional Championship', 'Second League', 'First League', 'Premier Division', 'Super League', 'Europa League', 'Champions League']
+                leagues: ['Street Footballer', 'District Football', 'City League', 'Regional Championship', 'Second League', 'First League', 'Premier Division', 'Super League', 'Europa League', 'Champions League'],
+                sk_pac: '⚡ Pace (PAC)', sk_sta: '🔋 Stamina (STA)', sk_pas: '🎯 Passing (PAS)', sk_dri: '🕺 Dribbling (DRI)',
+                sk_sho: '💥 Shooting (SHO)', sk_phy: '💪 Physical (PHY)', sk_def: '🛡️ Defending (DEF)', sk_gk: '🧤 Goalkeeping (GK)',
+                b_canteen_name: 'Canteen', b_canteen_short: 'Canteen', b_track_name: 'Running Track', b_track_short: 'Track',
+                b_pitch_name: 'Training Pitch', b_pitch_short: 'Pitch', b_gym_name: 'Fitness Gym', b_gym_short: 'Gym',
+                b_club_name: 'Rest Lounge', b_club_short: 'Lounge', b_tactics_name: 'Tactics Center', b_tactics_short: 'Tactics',
+                b_personal_name: 'Personal Coach', b_personal_short: 'Coach', b_medcenter_name: 'Medical Center', b_medcenter_short: 'MedCenter',
+                lvl_short: 'Lvl', max_99: 'Max 99', need_prefix: 'Need',
+                limit_fmt: 'Cap: {cur}/{cap} ({b} Lvl {lvl})', need_build_fmt: 'Build required: {icon} {name}'
             },
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                     КІНЕЦЬ ЧАСТИНИ 7 з 22                    ║ */
@@ -517,7 +543,15 @@
                 pos_gk_sub: 'Clave: Portería, Físico, Pase', pos_def_sub: 'Clave: Defensa, Físico, Resistencia',
                 pos_mid_sub: 'Clave: Pase, Regate, Resistencia', pos_fwd_sub: 'Clave: Tiro, Ritmo, Regate',
                 ob_start: 'Iniciar Carrera 🚀', wins_word: 'victorias',
-                leagues: ['Fútbol Callejero', 'Fútbol de Barrio', 'Liga Municipal', 'Campeonato Regional', 'Segunda División', 'Primera División', 'División de Honor', 'Superliga', 'Liga Europa', 'Liga de Campeones']
+                leagues: ['Fútbol Callejero', 'Fútbol de Barrio', 'Liga Municipal', 'Campeonato Regional', 'Segunda División', 'Primera División', 'División de Honor', 'Superliga', 'Liga Europa', 'Liga de Campeones'],
+                sk_pac: '⚡ Ritmo (PAC)', sk_sta: '🔋 Resistencia (STA)', sk_pas: '🎯 Pase (PAS)', sk_dri: '🕺 Regate (DRI)',
+                sk_sho: '💥 Tiro (SHO)', sk_phy: '💪 Físico (PHY)', sk_def: '🛡️ Defensa (DEF)', sk_gk: '🧤 Portería (GK)',
+                b_canteen_name: 'Comedor', b_canteen_short: 'Comedor', b_track_name: 'Pista de Atletismo', b_track_short: 'Pista',
+                b_pitch_name: 'Campo de Entrenamiento', b_pitch_short: 'Campo', b_gym_name: 'Gimnasio', b_gym_short: 'Gimnasio',
+                b_club_name: 'Zona de Descanso', b_club_short: 'Club', b_tactics_name: 'Centro Táctico', b_tactics_short: 'Táctica',
+                b_personal_name: 'Entrenador Personal', b_personal_short: 'Entrenador', b_medcenter_name: 'Centro Médico', b_medcenter_short: 'Médico',
+                lvl_short: 'Niv.', max_99: 'Máx. 99', need_prefix: 'Requiere',
+                limit_fmt: 'Límite: {cur}/{cap} ({b} Niv.{lvl})', need_build_fmt: 'Construir: {icon} {name}'
             },
             ar: {
                 back_penalty: '⚽ ركلات الترجيح', base_3d_title: '🏟️ القاعدة ثلاثية الأبعاد', vp_hint: '👆 اضغط على الأرض • اسحب للتدوير',
@@ -532,15 +566,26 @@
                 pos_gk_sub: 'الأساسية: الحراسة، البدنية، التمرير', pos_def_sub: 'الأساسية: الدفاع، البدنية، التحمل',
                 pos_mid_sub: 'الأساسية: التمرير، المراوغة، التحمل', pos_fwd_sub: 'الأساسية: التسديد، السرعة، المراوغة',
                 ob_start: 'ابدأ المسيرة 🚀', wins_word: 'انتصارات',
-                leagues: ['لاعب شوارع', 'دوري الحي', 'دوري المدينة', 'بطولة المنطقة', 'الدرجة الثانية', 'الدرجة الأولى', 'الدوري الممتاز', 'دوري السوبر', 'الدوري الأوروبي', 'دوري أبطال أوروبا']
+                leagues: ['لاعب شوارع', 'دوري الحي', 'دوري المدينة', 'بطولة المنطقة', 'الدرجة الثانية', 'الدرجة الأولى', 'الدوري الممتاز', 'دوري السوبر', 'الدوري الأوروبي', 'دوري أبطال أوروبا'],
+                sk_pac: '⚡ السرعة (PAC)', sk_sta: '🔋 التحمل (STA)', sk_pas: '🎯 التمرير (PAS)', sk_dri: '🕺 المراوغة (DRI)',
+                sk_sho: '💥 التسديد (SHO)', sk_phy: '💪 البدنية (PHY)', sk_def: '🛡️ الدفاع (DEF)', sk_gk: '🧤 الحراسة (GK)',
+                b_canteen_name: 'المطعم', b_canteen_short: 'المطعم', b_track_name: 'مضمار الجري', b_track_short: 'المضمار',
+                b_pitch_name: 'ملعب التدريب', b_pitch_short: 'الملعب', b_gym_name: 'الصالة الرياضية', b_gym_short: 'الصالة',
+                b_club_name: 'استراحة اللاعبين', b_club_short: 'الاستراحة', b_tactics_name: 'المركز التكتيكي', b_tactics_short: 'التكتيك',
+                b_personal_name: 'مدرب خاص', b_personal_short: 'المدرب', b_medcenter_name: 'المركز الطبي', b_medcenter_short: 'الطبي',
+                lvl_short: 'مستوى', max_99: 'الحد 99', need_prefix: 'مطلوب',
+                limit_fmt: 'الحد: {cur}/{cap} ({b} مستوى {lvl})', need_build_fmt: 'يجب بناء: {icon} {name}'
             }
         };
-
         function t(key) {
             const lang = getLang();
             const dict = MGR_I18N[lang] || MGR_I18N.uk;
             return dict[key] !== undefined ? dict[key] : (MGR_I18N.uk[key] || key);
         }
+
+        function getSkillLabel(sk) { return t(`sk_${sk}`); }
+        function getBuildingName(id) { return t(`b_${id}_name`); }
+        function getBuildingShort(id) { return t(`b_${id}_short`); }
 
         const NICK_STYLES_MAP = {
             c_white: '#ffffff', c_sky: '#38bdf8', c_green: '#4ade80', c_yellow: '#facc15',
@@ -770,21 +815,24 @@
             const curVal = Number(mgrState.skills[sk]) || 40;
             const reqBuildId = SKILL_BUILDING_MAP[sk];
             const reqMeta = BUILDINGS_META[reqBuildId];
+            const bName = getBuildingName(reqBuildId);
+            const bShort = getBuildingShort(reqBuildId);
+            const skName = getSkillLabel(sk);
             const builtPlot = mgrState.plots.find(p => p && p.id === reqBuildId);
             const buildLvl = builtPlot ? Number(builtPlot.lvl) : 0;
             const cap = getSkillCapForLevel(buildLvl);
             const cost = Math.max(3, Math.floor((curVal - 30) / 4));
 
             if (curVal >= 99) {
-                return { canUpgrade: false, reason: 'max', label: 'Макс. 99', curVal, cap: 99, cost, reqMeta, buildLvl };
+                return { canUpgrade: false, reason: 'max', label: t('max_99'), curVal, cap: 99, cost, reqMeta, buildLvl, bName, bShort };
             }
             if (!builtPlot) {
                 return {
                     canUpgrade: false,
                     reason: 'no_building',
-                    label: `Потрібен ${reqMeta.shortName}`,
-                    alertMsg: `🏗️ Щоб покращувати «${SKILLS_LABELS[sk]}», спочатку збудуй на базі «${reqMeta.icon} ${reqMeta.name}»!`,
-                    curVal, cap: 0, cost, reqMeta, buildLvl: 0
+                    label: `${t('need_prefix')} ${bShort}`,
+                    alertMsg: `🏗️ ${skName} → ${reqMeta.icon} ${bName}`,
+                    curVal, cap: 0, cost, reqMeta, buildLvl: 0, bName, bShort
                 };
             }
             if (curVal >= cap) {
@@ -792,16 +840,16 @@
                 return {
                     canUpgrade: false,
                     reason: 'low_building',
-                    label: `${reqMeta.shortName} Ур.${needLvl}`,
-                    alertMsg: `⬆️ Досягнуто ліміту (${curVal}/${cap}) для «${reqMeta.name}» Ур.${buildLvl}!\n\nПокращ «${reqMeta.icon} ${reqMeta.name}» до Ур.${needLvl}, щоб тренувати «${SKILLS_LABELS[sk]}» далі.`,
-                    curVal, cap, cost, reqMeta, buildLvl
+                    label: `${bShort} ${t('lvl_short')}${needLvl}`,
+                    alertMsg: `⬆️ ${skName} (${curVal}/${cap}) → ${reqMeta.icon} ${bName} ${t('lvl_short')}${needLvl}`,
+                    curVal, cap, cost, reqMeta, buildLvl, bName, bShort
                 };
             }
             return {
                 canUpgrade: true,
                 reason: 'ok',
                 label: `+1 (💎 ${cost})`,
-                curVal, cap, cost, reqMeta, buildLvl
+                curVal, cap, cost, reqMeta, buildLvl, bName, bShort
             };
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
@@ -1349,13 +1397,13 @@
                 const row = document.createElement('div');
                 row.className = 'upg-skill-row' + (isKey ? ' key-stat' : '');
                 const capText = st.cap > 0
-                    ? `Ліміт: ${st.curVal}/${st.cap} (${st.reqMeta.shortName} Ур.${st.buildLvl})`
-                    : `Потрібно збудувати: ${st.reqMeta.icon} ${st.reqMeta.name}`;
+                    ? t('limit_fmt').replace('{cur}', st.curVal).replace('{cap}', st.cap).replace('{b}', st.bShort).replace('{lvl}', st.buildLvl)
+                    : t('need_build_fmt').replace('{icon}', st.reqMeta.icon).replace('{name}', st.bName);
                 const btnClass = st.reason === 'max' ? 'maxed' : (st.canUpgrade ? 'ready' : 'need-build');
 
                 row.innerHTML = `
                     <div class="usr-left">
-                        <div class="usr-title">${SKILLS_LABELS[sk]}${isKey ? ' <span style="color:#facc15;">★</span>' : ''}</div>
+                        <div class="usr-title">${getSkillLabel(sk)}${isKey ? ' <span style="color:#facc15;">★</span>' : ''}</div>
                         <div class="usr-sub">${capText}</div>
                     </div>
                     <div class="usr-right">
@@ -1397,10 +1445,10 @@
                 const span = next.minWins - cur.minWins;
                 const earned = w - cur.minWins;
                 const pct = Math.min(100, Math.max(0, Math.round((earned / span) * 100)));
-                if (subEl) subEl.textContent = `🏆 ${w} / ${next.minWins} ${t('wins_word')}`;
+                if (subEl) subEl.textContent = `${w}/${next.minWins}`;
                 if (fillEl) fillEl.style.width = `${pct}%`;
             } else {
-                if (subEl) subEl.textContent = `🏆 ${w} ${t('wins_word')} • MAX`;
+                if (subEl) subEl.textContent = `${w} MAX`;
                 if (fillEl) fillEl.style.width = '100%';
             }
         }
