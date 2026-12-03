@@ -1,0 +1,662 @@
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 4                     ║ -->
+<!-- ║   menedger/reiting.html (1/4): Head та стилі рейтингу        ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Penalty 3D — Рейтинг Гравців Менеджера</title>
+    <script>
+        (function() {
+            var savedHash = sessionStorage.getItem('tg_launch_hash');
+            if ((!window.location.hash || !window.location.hash.includes('tgWebAppData')) && savedHash) {
+                try { history.replaceState(null, '', window.location.pathname + window.location.search + savedHash); } catch (e) {}
+            } else if (window.location.hash && window.location.hash.includes('tgWebAppData')) {
+                sessionStorage.setItem('tg_launch_hash', window.location.hash);
+            }
+            var s1 = document.createElement('script');
+            s1.src = 'https://' + 'telegram.org/js/telegram-web-app.js';
+            document.head.appendChild(s1);
+        })();
+        window.IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (window.IS_IOS) document.documentElement.classList.add('ios-lite');
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { min-height: 100vh; background: radial-gradient(circle at top, #0f172a 0%, #060d1a 70%, #030712 100%); color: #f8fafc; padding: 12px 12px 84px; }
+        .wrap { max-width: 640px; margin: 0 auto; }
+
+        .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .nav-pill {
+            text-decoration: none; background: rgba(15, 23, 42, 0.94); color: #f8fafc;
+            padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.16);
+            font-weight: 800; font-size: 0.8rem; white-space: nowrap;
+        }
+        .page-title { font-weight: 900; font-size: 0.96rem; color: #facc15; text-align: center; }
+        .crystals-pill {
+            background: rgba(14, 165, 233, 0.2); border: 1.5px solid #38bdf8; color: #7dd3fc;
+            padding: 7px 12px; border-radius: 18px; font-weight: 900; font-size: 0.85rem; white-space: nowrap;
+        }
+
+        .pos-tabs {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+            background: #0b1324; padding: 5px; border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 10px;
+        }
+        .pos-tab-btn {
+            padding: 8px 4px; border-radius: 10px; border: none; background: transparent;
+            color: #94a3b8; font-weight: 900; font-size: 0.72rem; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+        }
+        .pos-tab-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; box-shadow: 0 3px 10px rgba(2, 132, 199, 0.4); }
+
+        .search-input {
+            width: 100%; background: #0b1324; border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 13px; padding: 10px 12px; color: #f8fafc; font-size: 0.84rem;
+            outline: none; margin-bottom: 10px; user-select: text; -webkit-user-select: text;
+        }
+
+        .player-row {
+            background: rgba(15, 23, 42, 0.94); border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px; padding: 10px 11px; margin-bottom: 8px;
+            display: flex; align-items: center; justify-content: space-between; gap: 9px;
+            cursor: pointer; transition: transform 0.12s, border-color 0.2s;
+        }
+        .player-row:active { transform: scale(0.98); border-color: #38bdf8; }
+        .player-row.is-me { border-color: rgba(56, 189, 248, 0.65); background: linear-gradient(135deg, rgba(2, 132, 199, 0.18), rgba(15, 23, 42, 0.96)); }
+        .player-row.top-1 { border-color: rgba(250, 204, 21, 0.65); }
+        .player-row.top-2 { border-color: rgba(203, 213, 225, 0.55); }
+        .player-row.top-3 { border-color: rgba(251, 146, 60, 0.55); }
+
+        .pr-rank {
+            width: 26px; text-align: center; font-weight: 900; font-size: 0.88rem; color: #94a3b8; flex-shrink: 0;
+        }
+        .pr-ava {
+            width: 40px; height: 40px; border-radius: 50%; background: #1e293b;
+            border: 1.5px solid #38bdf8; display: flex; align-items: center; justify-content: center;
+            font-size: 1.15rem; font-weight: 900; overflow: hidden; flex-shrink: 0;
+        }
+        .pr-ava img { width: 100%; height: 100%; object-fit: cover; }
+
+        .pr-info { min-width: 0; flex: 1; }
+        .pr-nick-line { display: flex; align-items: center; gap: 6px; }
+        .pr-nick {
+            font-size: 0.88rem; font-weight: 900; color: #ffffff;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .nick-gradient-text {
+            -webkit-background-clip: text !important; background-clip: text !important;
+            -webkit-text-fill-color: transparent !important; color: transparent !important;
+        }
+        .pr-meta-line {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 3px;
+            font-size: 0.68rem; color: #94a3b8; font-weight: 700;
+        }
+        .pos-chip {
+            background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.5);
+            color: #7dd3fc; padding: 1px 6px; border-radius: 6px; font-weight: 900; font-size: 0.62rem;
+        }
+        .clan-mini-tag {
+            color: #4ade80; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;
+        }
+        .free-agent-tag { color: #94a3b8; font-style: italic; }
+
+        .pr-ovr {
+            background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+            padding: 5px 10px; border-radius: 12px; text-align: center; flex-shrink: 0;
+            min-width: 48px; box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+        }
+        .pr-ovr-num { font-size: 0.98rem; font-weight: 900; line-height: 1; }
+        .pr-ovr-lbl { font-size: 0.52rem; font-weight: 800; }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 4                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 4                     ║ */
+/* ║   menedger/reiting.html (2/4): Картка гравця та HTML         ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(3, 7, 18, 0.86);
+            z-index: 120; align-items: flex-end; justify-content: center; padding: 12px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-sheet {
+            width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+            background: linear-gradient(180deg, #0f172a, #081122);
+            border: 1.5px solid #38bdf8; border-radius: 22px; padding: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88);
+        }
+        .ms-head {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .ms-close {
+            background: #1e293b; border: none; color: #fff; width: 32px; height: 32px;
+            border-radius: 10px; font-weight: 900; cursor: pointer;
+        }
+
+        .pcard-hero {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            background: rgba(7, 19, 38, 0.9); border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 16px; padding: 12px; margin-bottom: 12px;
+        }
+        .pcard-ava {
+            width: 56px; height: 56px; border-radius: 50%; background: #1e293b;
+            border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center;
+            font-size: 1.65rem; font-weight: 900; overflow: hidden; flex-shrink: 0;
+        }
+        .pcard-ava img { width: 100%; height: 100%; object-fit: cover; }
+        .pcard-info { min-width: 0; flex: 1; }
+        .pcard-nick { font-size: 1.05rem; font-weight: 900; color: #fff; word-break: break-word; }
+        .pcard-sub { font-size: 0.75rem; color: #94a3b8; font-weight: 700; margin-top: 4px; }
+
+        .skills-grid-modal {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;
+        }
+        .sk-cell {
+            background: #0b1324; border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 11px; padding: 7px 4px; text-align: center;
+        }
+        .sk-cell.key { border-color: rgba(250, 204, 21, 0.55); background: rgba(30, 41, 59, 0.65); }
+        .sk-cell-lbl { font-size: 0.62rem; color: #94a3b8; font-weight: 800; display: block; }
+        .sk-cell-val { font-size: 0.92rem; color: #f8fafc; font-weight: 900; margin-top: 2px; display: block; }
+
+        .clan-status-box {
+            background: #0b1324; border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px; padding: 12px; margin-bottom: 10px;
+        }
+        .invite-btn {
+            width: 100%; padding: 12px; border-radius: 14px; border: none;
+            background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff;
+            font-weight: 900; font-size: 0.88rem; cursor: pointer;
+            box-shadow: 0 6px 18px rgba(34, 197, 94, 0.35);
+        }
+        .invite-btn:disabled { background: #1e293b; color: #94a3b8; box-shadow: none; cursor: not-allowed; }
+
+        .bottom-dock {
+            position: fixed; bottom: 10px; left: 10px; right: 10px; max-width: 620px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; z-index: 50;
+        }
+        .dock-btn {
+            text-decoration: none; background: rgba(15, 23, 42, 0.96); border: 1.5px solid rgba(56, 189, 248, 0.45);
+            color: #f8fafc; padding: 10px 4px; border-radius: 15px; text-align: center; font-weight: 900; font-size: 0.72rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6); white-space: nowrap;
+        }
+        .dock-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="top-bar">
+            <a href="../index.html" class="nav-pill" id="ui-back-btn">⚽ Пенальті</a>
+            <div class="page-title" id="ui-page-title">🏆 Рейтинг гравців</div>
+            <div class="crystals-pill">💎 <span id="ui-crystals">0</span></div>
+        </div>
+
+        <div class="pos-tabs" id="pos-tabs-row">
+            <button type="button" class="pos-tab-btn active" data-pos="all"><span>🌍</span><span id="tab-lbl-all">Всі</span></button>
+            <button type="button" class="pos-tab-btn" data-pos="gk"><span>🧤</span><span>GK</span></button>
+            <button type="button" class="pos-tab-btn" data-pos="def"><span>🛡️</span><span>DEF</span></button>
+            <button type="button" class="pos-tab-btn" data-pos="mid"><span>🎯</span><span>MID</span></button>
+            <button type="button" class="pos-tab-btn" data-pos="fwd"><span>⚡</span><span>FWD</span></button>
+        </div>
+
+        <input type="text" class="search-input" id="search-player-input" placeholder="Пошук гравця за ніком...">
+
+        <div id="rating-players-list"></div>
+    </div>
+
+    <div class="modal-overlay" id="player-card-modal">
+        <div class="modal-sheet">
+            <div class="ms-head">
+                <h3 id="modal-card-title" style="font-size:0.96rem; font-weight:900; color:#38bdf8;">Картка гравця</h3>
+                <button type="button" class="ms-close" id="modal-close-btn">✕</button>
+            </div>
+            <div id="modal-card-body"></div>
+        </div>
+    </div>
+
+    <div class="bottom-dock">
+        <a href="index.html" class="dock-btn" id="dock-base">🏗️ База</a>
+        <a href="clans.html" class="dock-btn" id="dock-clans">🛡️ Клани</a>
+        <a href="reiting.html" class="dock-btn active" id="dock-rating">🏆 Рейтинг</a>
+        <a href="match.html" class="dock-btn" id="dock-match">⚽ Матч</a>
+    </div>
+
+    <script type="module">
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 2 з 4                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 3 з 4                     ║ */
+/* ║   menedger/reiting.html (3/4): i18n 5 мов, ніки та список    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        import { getLang } from '../lang.js';
+
+        const DB_HOST = 'test-d54a5-default-rtdb.europe-west1.firebasedatabase.app';
+        const FIREBASE_DB_URL = 'https://' + DB_HOST;
+
+        function fbRequest(method, path, bodyObj = null) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open(method, `${FIREBASE_DB_URL}${path}`, true);
+                xhr.timeout = 8000;
+                xhr.onload = () => {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        try { resolve(xhr.responseText ? JSON.parse(xhr.responseText) : null); }
+                        catch (e) { resolve(null); }
+                    } else { reject(new Error(`HTTP ${xhr.status}`)); }
+                };
+                xhr.onerror = () => reject(new Error('Помилка мережі'));
+                xhr.ontimeout = () => reject(new Error('Таймаут Firebase'));
+                xhr.send(bodyObj ? JSON.stringify(bodyObj) : null);
+            });
+        }
+
+        const RATING_I18N = {
+            uk: {
+                back: '⚽ Пенальті', title: '🏆 Рейтинг гравців', tab_all: 'Всі',
+                search_ph: 'Пошук гравця за ніком...', card_title: 'Картка гравця',
+                dock_base: '🏗️ База', dock_clans: '🛡️ Клани', dock_rating: '🏆 Рейтинг', dock_match: '⚽ Матч',
+                pos_gk: 'Воротар', pos_def: 'Захисник', pos_mid: 'Півзахисник', pos_fwd: 'Нападник',
+                lvl: 'Рівень', free_agent: 'Вільний агент (без команди)',
+                in_clan: 'У команді', skills_title: '📊 Характеристики гравця',
+                invite_btn: '📩 Запросити в клан', invited_done: '✅ Запрошення надіслано',
+                clan_full: '⚠️ У твоєму клані немає вільних місць',
+                invite_confirm: 'Надіслати гравцю {nick} запрошення вступити до клану «{clan}»?',
+                invite_sent_alert: '✅ Запрошення надіслано гравцю {nick}!',
+                empty_list: 'Гравців у цій категорії поки немає.'
+            },
+            ru: {
+                back: '⚽ Пенальти', title: '🏆 Рейтинг игроков', tab_all: 'Все',
+                search_ph: 'Поиск игрока по нику...', card_title: 'Карточка игрока',
+                dock_base: '🏗️ База', dock_clans: '🛡️ Кланы', dock_rating: '🏆 Рейтинг', dock_match: '⚽ Матч',
+                pos_gk: 'Вратарь', pos_def: 'Защитник', pos_mid: 'Полузащитник', pos_fwd: 'Нападающий',
+                lvl: 'Уровень', free_agent: 'Свободный агент (без команды)',
+                in_clan: 'В команде', skills_title: '📊 Характеристики игрока',
+                invite_btn: '📩 Пригласить в клан', invited_done: '✅ Приглашение отправлено',
+                clan_full: '⚠️ В твоём клане нет свободных мест',
+                invite_confirm: 'Отправить игроку {nick} приглашение вступить в клан «{clan}»?',
+                invite_sent_alert: '✅ Приглашение отправлено игроку {nick}!',
+                empty_list: 'Игроков в этой категории пока нет.'
+            },
+            en: {
+                back: '⚽ Penalty', title: '🏆 Players Rating', tab_all: 'All',
+                search_ph: 'Search player by nickname...', card_title: 'Player Card',
+                dock_base: '🏗️ Base', dock_clans: '🛡️ Clans', dock_rating: '🏆 Rating', dock_match: '⚽ Match',
+                pos_gk: 'Goalkeeper', pos_def: 'Defender', pos_mid: 'Midfielder', pos_fwd: 'Forward',
+                lvl: 'Level', free_agent: 'Free Agent (no club)',
+                in_clan: 'Club', skills_title: '📊 Player Attributes',
+                invite_btn: '📩 Invite to Clan', invited_done: '✅ Invitation Sent',
+                clan_full: '⚠️ Your clan is full',
+                invite_confirm: 'Send {nick} an invitation to join "{clan}"?',
+                invite_sent_alert: '✅ Invitation sent to {nick}!',
+                empty_list: 'No players found in this category.'
+            },
+            es: {
+                back: '⚽ Penaltis', title: '🏆 Ranking de Jugadores', tab_all: 'Todos',
+                search_ph: 'Buscar jugador por nombre...', card_title: 'Ficha del Jugador',
+                dock_base: '🏗️ Base', dock_clans: '🛡️ Clanes', dock_rating: '🏆 Ranking', dock_match: '⚽ Partido',
+                pos_gk: 'Portero', pos_def: 'Defensa', pos_mid: 'Centrocampista', pos_fwd: 'Delantero',
+                lvl: 'Nivel', free_agent: 'Agente libre (sin equipo)',
+                in_clan: 'Equipo', skills_title: '📊 Atributos del Jugador',
+                invite_btn: '📩 Invitar al Clan', invited_done: '✅ Invitación enviada',
+                clan_full: '⚠️ Tu clan está lleno',
+                invite_confirm: '¿Enviar a {nick} una invitación para unirse a «{clan}»?',
+                invite_sent_alert: '✅ ¡Invitación enviada a {nick}!',
+                empty_list: 'No hay jugadores en esta categoría.'
+            },
+            ar: {
+                back: '⚽ ركلات الترجيح', title: '🏆 تصنيف اللاعبين', tab_all: 'الكل',
+                search_ph: 'البحث عن لاعب بالاسم...', card_title: 'بطاقة اللاعب',
+                dock_base: '🏗️ القاعدة', dock_clans: '🛡️ الكلانات', dock_rating: '🏆 التصنيف', dock_match: '⚽ المباراة',
+                pos_gk: 'حارس مرمى', pos_def: 'مدافع', pos_mid: 'لاعب وسط', pos_fwd: 'مهاجم',
+                lvl: 'المستوى', free_agent: 'لاعب حر (بدون فريق)',
+                in_clan: 'الفريق', skills_title: '📊 مهارات اللاعب',
+                invite_btn: '📩 دعوة إلى الكلان', invited_done: '✅ تم إرسال الدعوة',
+                clan_full: '⚠️ كلانك ممتلئ بالكامل',
+                invite_confirm: 'هل تريد إرسال دعوة إلى {nick} للانضمام إلى «{clan}»؟',
+                invite_sent_alert: '✅ تم إرسال الدعوة إلى {nick}!',
+                empty_list: 'لا يوجد لاعبون في هذه الفئة حالياً.'
+            }
+        };
+
+        function t(key) {
+            const lang = getLang();
+            const dict = RATING_I18N[lang] || RATING_I18N.uk;
+            return dict[key] !== undefined ? dict[key] : (RATING_I18N.uk[key] || key);
+        }
+
+        const NICK_STYLES_MAP = {
+            c_white: '#ffffff', c_sky: '#38bdf8', c_green: '#4ade80', c_yellow: '#facc15',
+            c_orange: '#fb923c', c_red: '#f87171', c_pink: '#f472b6', c_purple: '#c084fc', c_cyan: '#22d3ee',
+            g_gold: 'linear-gradient(90deg, #fde047, #f59e0b, #fef08a)',
+            g_cyber: 'linear-gradient(90deg, #38bdf8, #e879f9)',
+            g_fire: 'linear-gradient(90deg, #ef4444, #f97316, #facc15)',
+            g_toxic: 'linear-gradient(90deg, #4ade80, #22d3ee)',
+            g_royal: 'linear-gradient(90deg, #818cf8, #c084fc, #f472b6)',
+            g_ice: 'linear-gradient(90deg, #e0f2fe, #38bdf8, #0284c7)',
+            g_sunset: 'linear-gradient(90deg, #fb7185, #fdba74, #fef08a)',
+            g_emerald: 'linear-gradient(90deg, #10b981, #a3e635, #4ade80)',
+            g_ocean: 'linear-gradient(90deg, #2563eb, #06b6d4, #67e8f9)',
+            g_magma: 'linear-gradient(90deg, #dc2626, #f43f5e, #fb923c)',
+            g_amethyst: 'linear-gradient(90deg, #7c3aed, #d946ef, #f0abfc)',
+            g_platinum: 'linear-gradient(90deg, #94a3b8, #f8fafc, #38bdf8)'
+        };
+
+        const POSITIONS_META = {
+            gk:  { id: 'gk',  icon: '🧤', short: 'GK',  nameKey: 'pos_gk',  keySkills: ['gk', 'phy', 'pas'] },
+            def: { id: 'def', icon: '🛡️', short: 'DEF', nameKey: 'pos_def', keySkills: ['def', 'phy', 'sta'] },
+            mid: { id: 'mid', icon: '🎯', short: 'MID', nameKey: 'pos_mid', keySkills: ['pas', 'dri', 'sta'] },
+            fwd: { id: 'fwd', icon: '⚡', short: 'FWD', nameKey: 'pos_fwd', keySkills: ['sho', 'pac', 'dri'] }
+        };
+
+        const SKILLS_ORDER = ['pac', 'sho', 'pas', 'dri', 'def', 'phy', 'sta', 'gk'];
+        const SKILLS_CODE_LABELS = {
+            pac: '⚡ PAC', sho: '💥 SHO', pas: '🎯 PAS', dri: '🕺 DRI',
+            def: '🛡️ DEF', phy: '💪 PHY', sta: '🔋 STA', gk:  '🧤 GK'
+        };
+
+        function resolveMyId() {
+            const tgObj = window.Telegram && window.Telegram.WebApp;
+            if (tgObj) {
+                tgObj.ready(); tgObj.expand();
+                const u = tgObj.initDataUnsafe && tgObj.initDataUnsafe.user;
+                if (u && u.id) {
+                    const id = 'tg_' + String(u.id);
+                    localStorage.setItem('tg_player_id', id);
+                    return id;
+                }
+            }
+            return localStorage.getItem('tg_player_id') || 'web_guest';
+        }
+
+        const myId = resolveMyId();
+        let allPlayers = {};
+        let allClans = {};
+        let myClan = null;
+        let activePosFilter = 'all';
+
+        function getPlayerPos(p) {
+            const raw = p?.position || p?.manager?.position;
+            if (POSITIONS_META[raw]) return raw;
+            const sk = p?.manager?.skills || {};
+            const gk = Number(sk.gk) || 40;
+            const def = ((Number(sk.def) || 40) + (Number(sk.phy) || 40)) / 2;
+            const mid = ((Number(sk.pas) || 40) + (Number(sk.dri) || 40)) / 2;
+            const att = ((Number(sk.sho) || 40) + (Number(sk.pac) || 40)) / 2;
+            const m = Math.max(gk, def, mid, att);
+            if (m === gk && gk > 40) return 'gk';
+            if (m === def) return 'def';
+            if (m === mid) return 'mid';
+            return 'fwd';
+        }
+
+        function calcPlayerOVR(p, posId) {
+            if (typeof p?.ovr === 'number' && p.ovr > 0) return Math.round(p.ovr);
+            const s = p?.manager?.skills || {};
+            const meta = POSITIONS_META[posId];
+            let sum = 0, wSum = 0;
+            SKILLS_ORDER.forEach(sk => {
+                const w = meta && meta.keySkills.includes(sk) ? 2.2 : 1.0;
+                sum += (Number(s[sk]) || 40) * w;
+                wSum += w;
+            });
+            return Math.round(sum / wSum);
+        }
+
+        function findPlayerClan(pid, pObj) {
+            if (pObj?.clanId && allClans[pObj.clanId]?.members?.[pid]) {
+                return allClans[pObj.clanId];
+            }
+            return Object.values(allClans || {}).find(c => c && c.members && c.members[pid]) || null;
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 3 з 4                     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 4 з 4                     ║ */
+/* ║   menedger/reiting.html (4/4): Рендер, картка та запрошення  ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        function cleanNick(pObj) {
+            const raw = pObj?.name || 'Гравець';
+            return String(raw).replace(/\s*\(@[^)]+\)/g, '').trim() || 'Гравець';
+        }
+
+        function buildNickSpan(pObj, extraClass = '') {
+            const nick = cleanNick(pObj);
+            const styleId = pObj?.nickStyleId || 'c_white';
+            const styleVal = NICK_STYLES_MAP[styleId] || '#ffffff';
+            if (styleId.startsWith('g_')) {
+                return `<span class="${extraClass} nick-gradient-text" style="background-image:${styleVal};">${nick}</span>`;
+            }
+            return `<span class="${extraClass}" style="color:${styleVal};">${nick}</span>`;
+        }
+
+        function buildAvaInner(pObj) {
+            const ava = String(pObj?.avatar || '⚽').trim();
+            if (ava.startsWith('http') || ava.startsWith('data:image')) {
+                return `<img src="${ava}" alt="ava" onerror="this.parentElement.textContent='⚽'">`;
+            }
+            return ava || '⚽';
+        }
+
+        function renderRatingList() {
+            const listEl = document.getElementById('rating-players-list');
+            const query = (document.getElementById('search-player-input')?.value || '').trim().toLowerCase();
+            listEl.innerHTML = '';
+
+            const items = Object.entries(allPlayers || {})
+                .map(([pid, pObj]) => {
+                    if (!pObj || typeof pObj !== 'object') return null;
+                    const posId = getPlayerPos(pObj);
+                    const ovr = calcPlayerOVR(pObj, posId);
+                    const lvl = Number(pObj.mgrLevel) || (Math.floor(Math.sqrt((Number(pObj.manager?.xp) || 0) / 50)) + 1);
+                    const clan = findPlayerClan(pid, pObj);
+                    return { pid, pObj, posId, ovr, lvl, clan };
+                })
+                .filter(item => {
+                    if (!item) return false;
+                    if (activePosFilter !== 'all' && item.posId !== activePosFilter) return false;
+                    if (query && !cleanNick(item.pObj).toLowerCase().includes(query)) return false;
+                    return true;
+                })
+                .sort((a, b) => (b.ovr - a.ovr) || (b.lvl - a.lvl));
+
+            if (!items.length) {
+                listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:24px;font-size:0.84rem;">${t('empty_list')}</div>`;
+                return;
+            }
+
+            items.forEach((item, idx) => {
+                const posMeta = POSITIONS_META[item.posId] || POSITIONS_META.fwd;
+                const rankIcon = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+                const rankCls = idx < 3 ? `top-${idx + 1}` : '';
+                const meCls = item.pid === myId ? 'is-me' : '';
+
+                const clanHtml = item.clan
+                    ? `<span class="clan-mini-tag">${item.clan.emblem || '🛡️'} ${item.clan.name}</span>`
+                    : `<span class="free-agent-tag">${t('free_agent')}</span>`;
+
+                const row = document.createElement('div');
+                row.className = `player-row ${rankCls} ${meCls}`;
+                row.innerHTML = `
+                    <div class="pr-rank">${rankIcon}</div>
+                    <div class="pr-ava">${buildAvaInner(item.pObj)}</div>
+                    <div class="pr-info">
+                        <div class="pr-nick-line">${buildNickSpan(item.pObj, 'pr-nick')}</div>
+                        <div class="pr-meta-line">
+                            <span class="pos-chip">${posMeta.icon} ${posMeta.short}</span>
+                            <span>LVL ${item.lvl}</span>
+                            <span>•</span>
+                            ${clanHtml}
+                        </div>
+                    </div>
+                    <div class="pr-ovr">
+                        <div class="pr-ovr-num">${item.ovr}</div>
+                        <div class="pr-ovr-lbl">OVR</div>
+                    </div>
+                `;
+                row.onclick = () => openPlayerCardModal(item);
+                listEl.appendChild(row);
+            });
+        }
+        const modalEl = document.getElementById('player-card-modal');
+        const modalBody = document.getElementById('modal-card-body');
+        document.getElementById('modal-close-btn').onclick = () => modalEl.classList.remove('show');
+        modalEl.onclick = (e) => { if (e.target === modalEl) modalEl.classList.remove('show'); };
+
+        function openPlayerCardModal(item) {
+            const { pid, pObj, posId, ovr, lvl, clan } = item;
+            const posMeta = POSITIONS_META[posId] || POSITIONS_META.fwd;
+            const keySet = new Set(posMeta.keySkills);
+            const skills = pObj.manager?.skills || { pac: 40, sho: 40, pas: 40, dri: 40, def: 40, phy: 40, sta: 40, gk: 40 };
+
+            document.getElementById('modal-card-title').textContent = t('card_title');
+
+            const skillsHtml = SKILLS_ORDER.map(sk => {
+                const isKey = keySet.has(sk);
+                const val = Number(skills[sk]) || 40;
+                return `
+                    <div class="sk-cell ${isKey ? 'key' : ''}">
+                        <span class="sk-cell-lbl">${SKILLS_CODE_LABELS[sk]}${isKey ? ' ★' : ''}</span>
+                        <span class="sk-cell-val">${val}</span>
+                    </div>
+                `;
+            }).join('');
+
+            let clanBlockHtml = '';
+            if (clan) {
+                clanBlockHtml = `
+                    <div class="clan-status-box" style="border-color:rgba(74, 222, 128, 0.45);">
+                        <div style="font-size:0.72rem; color:#94a3b8; margin-bottom:4px;">${t('in_clan')}:</div>
+                        <div style="font-size:0.95rem; font-weight:900; color:#4ade80;">
+                            ${clan.emblem || '🛡️'} ${clan.name} <span style="color:#38bdf8; font-size:0.78rem;">[LVL ${clan.level || 1}]</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const canInvite = Boolean(myClan) && pid !== myId;
+                const maxMembers = myClan ? (10 + ((Number(myClan.level) || 1) - 1) * 3) : 0;
+                const curMembers = myClan ? Object.keys(myClan.members || {}).length : 0;
+                const isFull = curMembers >= maxMembers;
+                const alreadyInvited = Boolean(myClan && pObj.clanInvites && pObj.clanInvites[myClan.id]);
+
+                let inviteActionHtml = '';
+                if (canInvite) {
+                    if (isFull) {
+                        inviteActionHtml = `<button type="button" class="invite-btn" disabled>${t('clan_full')}</button>`;
+                    } else if (alreadyInvited) {
+                        inviteActionHtml = `<button type="button" class="invite-btn" disabled>${t('invited_done')}</button>`;
+                    } else {
+                        inviteActionHtml = `<button type="button" class="invite-btn" id="btn-send-clan-invite">${t('invite_btn')} (${myClan.emblem || '🛡️'} ${myClan.name})</button>`;
+                    }
+                }
+
+                clanBlockHtml = `
+                    <div class="clan-status-box">
+                        <div style="font-size:0.82rem; color:#cbd5e1; font-weight:800; margin-bottom:${canInvite ? '10px' : '0'};">
+                            🆓 ${t('free_agent')}
+                        </div>
+                        ${inviteActionHtml}
+                    </div>
+                `;
+            }
+
+            modalBody.innerHTML = `
+                <div class="pcard-hero">
+                    <div class="pcard-ava">${buildAvaInner(pObj)}</div>
+                    <div class="pcard-info">
+                        <div>${buildNickSpan(pObj, 'pcard-nick')}</div>
+                        <div class="pcard-sub">${posMeta.icon} ${t(posMeta.nameKey)} (${posMeta.short}) • ⭐ ${t('lvl')} ${lvl}</div>
+                    </div>
+                    <div class="pr-ovr">
+                        <div class="pr-ovr-num">${ovr}</div>
+                        <div class="pr-ovr-lbl">OVR</div>
+                    </div>
+                </div>
+                <div style="font-size:0.76rem; font-weight:900; color:#94a3b8; margin-bottom:6px;">${t('skills_title')}</div>
+                <div class="skills-grid-modal">${skillsHtml}</div>
+                ${clanBlockHtml}
+            `;
+
+            const invBtn = document.getElementById('btn-send-clan-invite');
+            if (invBtn && myClan) {
+                invBtn.onclick = async () => {
+                    const nick = cleanNick(pObj);
+                    const msg = t('invite_confirm').replace('{nick}', nick).replace('{clan}', myClan.name);
+                    if (!confirm(msg)) return;
+                    invBtn.disabled = true;
+                    invBtn.textContent = '...';
+
+                    const inviteObj = {
+                        clanId: myClan.id,
+                        clanName: myClan.name,
+                        emblem: myClan.emblem || '🛡️',
+                        level: Number(myClan.level) || 1,
+                        fromId: myId,
+                        sentAt: Date.now()
+                    };
+                    await fbRequest('PUT', `/players/${pid}/clanInvites/${myClan.id}.json`, inviteObj);
+                    if (!allPlayers[pid].clanInvites) allPlayers[pid].clanInvites = {};
+                    allPlayers[pid].clanInvites[myClan.id] = inviteObj;
+                    alert(t('invite_sent_alert').replace('{nick}', nick));
+                    openPlayerCardModal(item);
+                };
+            }
+
+            modalEl.classList.add('show');
+        }
+
+        document.querySelectorAll('#pos-tabs-row .pos-tab-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('#pos-tabs-row .pos-tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activePosFilter = btn.dataset.pos || 'all';
+                renderRatingList();
+            };
+        });
+        document.getElementById('search-player-input').oninput = () => renderRatingList();
+
+        function applyLocalizations() {
+            const lang = getLang();
+            document.documentElement.lang = lang;
+            document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('ui-back-btn').textContent = t('back');
+            document.getElementById('ui-page-title').textContent = t('title');
+            document.getElementById('tab-lbl-all').textContent = t('tab_all');
+            document.getElementById('search-player-input').placeholder = t('search_ph');
+            document.getElementById('dock-base').textContent = t('dock_base');
+            document.getElementById('dock-clans').textContent = t('dock_clans');
+            document.getElementById('dock-rating').textContent = t('dock_rating');
+            document.getElementById('dock-match').textContent = t('dock_match');
+        }
+
+        async function initRatingPage() {
+            applyLocalizations();
+            const [pData, cData] = await Promise.all([
+                fbRequest('GET', '/players.json').catch(() => ({})),
+                fbRequest('GET', '/clans.json').catch(() => ({}))
+            ]);
+            allPlayers = pData || {};
+            allClans = cData || {};
+            const me = allPlayers[myId] || {};
+            document.getElementById('ui-crystals').textContent = String(me.crystals || 0);
+            myClan = findPlayerClan(myId, me);
+            renderRatingList();
+        }
+
+        window.addEventListener('pageshow', () => { applyLocalizations(); renderRatingList(); });
+        window.addEventListener('storage', () => { applyLocalizations(); renderRatingList(); });
+        initRatingPage();
+    </script>
+</body>
+</html>
+    </script>
+</body>
+</html>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 4 з 4                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
