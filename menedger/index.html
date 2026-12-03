@@ -1,4 +1,7 @@
-<!-- === ЧАСТИНА 1 з 6: Стилі HUD та картки гравця === -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 1 з 14                    ║ -->
+<!-- ║       menedger/index.html (1/14): Head, скрипти, HUD         ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -41,33 +44,112 @@
             border: 1.5px solid #38bdf8; color: #7dd3fc; padding: 6px 13px; border-radius: 18px;
             font-weight: 900; font-size: 0.88rem; display: flex; align-items: center; gap: 6px;
         }
-
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 1 з 14                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 2 з 14                    ║ */
+/* ║     menedger/index.html (2/14): Стилі картки та навичок      ║ -->
+/* ╚══════════════════════════════════════════════════════════════╝ */
         .player-card {
-            background: rgba(15, 23, 42, 0.94); border: 1.5px solid rgba(56, 189, 248, 0.35);
+            background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(9, 17, 34, 0.98));
+            border: 1.5px solid rgba(56, 189, 248, 0.4);
             border-radius: 18px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.45);
         }
         .pc-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
         .pc-user { display: flex; align-items: center; gap: 9px; min-width: 0; }
         .pc-ava {
-            width: 38px; height: 38px; border-radius: 50%; background: #1e293b; border: 2px solid #38bdf8;
-            display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 900; overflow: hidden; flex-shrink: 0;
+            width: 40px; height: 40px; border-radius: 50%; background: #1e293b; border: 2px solid #38bdf8;
+            display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 900; overflow: hidden; flex-shrink: 0;
         }
         .pc-ava img { width: 100%; height: 100%; object-fit: cover; }
-        .pc-nick { font-size: 0.9rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .pc-lvl-row { font-size: 0.7rem; color: #94a3b8; font-weight: 700; margin-top: 1px; }
-        .ovr-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; padding: 5px 10px; border-radius: 12px; text-align: center; flex-shrink: 0; }
-        .ovr-num { font-size: 1.05rem; font-weight: 900; line-height: 1; }
-        .ovr-lbl { font-size: 0.58rem; font-weight: 800; }
+        .pc-nick-row { display: flex; align-items: center; gap: 6px; }
+        .pc-nick { font-size: 0.92rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pos-tag {
+            background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; color: #7dd3fc;
+            font-size: 0.64rem; font-weight: 900; padding: 2px 6px; border-radius: 7px; text-transform: uppercase;
+        }
+        .pc-lvl-row { font-size: 0.7rem; color: #94a3b8; font-weight: 700; margin-top: 2px; }
+        .ovr-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; padding: 5px 11px; border-radius: 12px; text-align: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35); }
+        .ovr-num { font-size: 1.12rem; font-weight: 900; line-height: 1; }
+        .ovr-lbl { font-size: 0.58rem; font-weight: 800; letter-spacing: 0.5px; }
 
-        .bars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .bars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 9px; }
         .stat-bar-box { background: rgba(7, 19, 38, 0.88); border: 1px solid rgba(255,255,255,0.1); border-radius: 11px; padding: 6px 8px; }
         .sb-top { display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 800; margin-bottom: 3px; }
         .sb-track { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; }
         .sb-fill { height: 100%; border-radius: 99px; transition: width 0.35s; }
-/* === КІНЕЦЬ ЧАСТИНИ 1 з 6 === */
-/* === ЧАСТИНА 2 з 6: Стилі 3D-вікна та HTML-розмітка === */
+
+        .skills-panel-head {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 0.68rem; color: #94a3b8; font-weight: 800; margin-bottom: 6px;
+            padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .skills-card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+        .sk-cell {
+            background: rgba(7, 19, 38, 0.92); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 11px; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+        }
+        .sk-cell.key-stat { border-color: rgba(250, 204, 21, 0.45); background: rgba(30, 41, 59, 0.65); }
+        .sk-info { min-width: 0; }
+        .sk-name { font-size: 0.7rem; font-weight: 800; color: #cbd5e1; white-space: nowrap; }
+        .sk-val-row { font-size: 0.82rem; font-weight: 900; color: #38bdf8; line-height: 1.15; }
+        .sk-cap { font-size: 0.64rem; color: #64748b; font-weight: 700; }
+        .sk-upg-btn {
+            padding: 5px 8px; border-radius: 9px; border: none; font-weight: 900; font-size: 0.66rem;
+            cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: transform 0.1s;
+        }
+        .sk-upg-btn:active { transform: scale(0.94); }
+        .sk-upg-btn.ready { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; box-shadow: 0 2px 8px rgba(34, 197, 94, 0.35); }
+        .sk-upg-btn.need-build { background: #1e293b; border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-size: 0.6rem; }
+        .sk-upg-btn.maxed { background: #1e293b; color: #64748b; cursor: default; }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 2 з 14                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 3 з 14                    ║ */
+/* ║     menedger/index.html (3/14): Стилі вітання, 3D, модалок   ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        .onboard-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(3, 7, 18, 0.94);
+            z-index: 250; align-items: center; justify-content: center; padding: 14px;
+            backdrop-filter: blur(6px);
+        }
+        .onboard-overlay.show { display: flex; }
+        .onboard-card {
+            width: 100%; max-width: 460px; background: linear-gradient(180deg, #0f172a, #091224);
+            border: 2px solid #38bdf8; border-radius: 24px; padding: 20px 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9); text-align: center;
+        }
+        .ob-step-badge {
+            display: inline-block; background: rgba(56, 189, 248, 0.18); border: 1px solid #38bdf8;
+            color: #7dd3fc; font-size: 0.7rem; font-weight: 900; padding: 4px 10px; border-radius: 99px; margin-bottom: 10px;
+        }
+        .ob-title { font-size: 1.25rem; font-weight: 900; color: #f8fafc; margin-bottom: 10px; }
+        .ob-desc { font-size: 0.84rem; color: #cbd5e1; line-height: 1.5; text-align: left; background: rgba(7, 19, 38, 0.85); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 13px; margin-bottom: 16px; }
+        .ob-desc p { margin-bottom: 8px; }
+        .ob-desc p:last-child { margin-bottom: 0; }
+        .ob-primary-btn {
+            width: 100%; padding: 13px; border-radius: 15px; border: none;
+            background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff;
+            font-weight: 900; font-size: 0.95rem; cursor: pointer; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.45);
+        }
+        .ob-primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .pos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; text-align: left; }
+        .pos-option {
+            background: #0b1528; border: 2px solid rgba(255,255,255,0.12); border-radius: 16px;
+            padding: 12px; cursor: pointer; transition: all 0.15s;
+        }
+        .pos-option.selected {
+            border-color: #38bdf8; background: linear-gradient(145deg, rgba(2, 132, 199, 0.25), rgba(15, 23, 42, 0.95));
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+        }
+        .pos-opt-icon { font-size: 1.5rem; margin-bottom: 4px; }
+        .pos-opt-title { font-size: 0.88rem; font-weight: 900; color: #f8fafc; }
+        .pos-opt-sub { font-size: 0.68rem; color: #94a3b8; margin-top: 3px; line-height: 1.3; }
+
         .viewport-wrap {
-            position: relative; width: 100%; height: 430px; border-radius: 22px;
+            position: relative; width: 100%; height: 390px; border-radius: 22px;
             border: 2px solid rgba(56, 189, 248, 0.45); overflow: hidden;
             background: radial-gradient(circle at top, #0c4a6e, #041322); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
         }
@@ -105,6 +187,13 @@
         .dock-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; }
     </style>
 </head>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 3 з 14                    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 4 з 14                    ║ -->
+<!-- ║       menedger/index.html (4/14): Body, картка та 3D         ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
 <body>
     <div class="wrap">
         <div class="top-bar">
@@ -117,7 +206,10 @@
                 <div class="pc-user">
                     <div class="pc-ava" id="ui-ava">⚽</div>
                     <div>
-                        <div class="pc-nick" id="ui-nick">Гравець</div>
+                        <div class="pc-nick-row">
+                            <span class="pc-nick" id="ui-nick">Гравець</span>
+                            <span class="pos-tag" id="ui-pos-badge">Амплуа</span>
+                        </div>
                         <div class="pc-lvl-row">⭐ Рівень <b id="ui-lvl" style="color:#38bdf8;">1</b> • XP: <span id="ui-xp">0/50</span></div>
                     </div>
                 </div>
@@ -126,6 +218,7 @@
                     <div class="ovr-lbl">OVR</div>
                 </div>
             </div>
+
             <div class="bars-grid">
                 <div class="stat-bar-box">
                     <div class="sb-top"><span>⚡ Енергія / Ситість</span><span id="ui-energy-txt" style="color:#4ade80;">100%</span></div>
@@ -136,6 +229,12 @@
                     <div class="sb-track"><div class="sb-fill" id="ui-morale-bar" style="width:80%; background:linear-gradient(90deg, #eab308, #facc15);"></div></div>
                 </div>
             </div>
+
+            <div class="skills-panel-head">
+                <span>📊 Характеристики гравця (★ — ключові для позиції)</span>
+                <span>-10% ⚡ за тренування</span>
+            </div>
+            <div class="skills-card-grid" id="ui-skills-grid"></div>
         </div>
 
         <div class="viewport-wrap">
@@ -145,6 +244,54 @@
             </div>
             <div id="base-3d-canvas"></div>
             <div class="vp-hint">👆 Натисни на ділянку або будівлю • Крути одним пальцем</div>
+        </div>
+    </div>
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 4 з 14                    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 5 з 14                    ║ -->
+<!-- ║     menedger/index.html (5/14): Вітання, модалка, док-бар    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+    <div class="onboard-overlay" id="onboard-overlay">
+        <div class="onboard-card" id="onboard-step-1">
+            <div class="ob-step-badge">Крок 1 з 2 • Ласкаво просимо</div>
+            <div class="ob-title">⚽ Penalty 3D: Кар'єра Футболіста</div>
+            <div class="ob-desc">
+                <p>🏗️ <b>Будуй власну академію:</b> зводь на 3D-базі манеж, тренувальне поле, спортзал, їдальню та інші споруди.</p>
+                <p>📈 <b>Прокачуй скіли гравця:</b> покращуй швидкість, удар, пас, дриблінг та інші навички за 💎 кристали прямо у своїй картці. Для вищого рівня навичок потрібні відповідні будівлі!</p>
+                <p>⚡ <b>Слідкуй за формою:</b> тренування витрачають енергію — відновлюй її в Їдальні, а настрій піднімай у Зоні відпочинку, щоб перемагати в кланових матчах.</p>
+            </div>
+            <button type="button" class="ob-primary-btn" id="btn-ob-next">Далі ➡️</button>
+        </div>
+
+        <div class="onboard-card" id="onboard-step-2" style="display:none;">
+            <div class="ob-step-badge">Крок 2 з 2 • Амплуа на полі</div>
+            <div class="ob-title">Обери свою позицію</div>
+            <p style="font-size:0.78rem; color:#94a3b8; margin-bottom:12px;">Від позиції залежить, які характеристики найбільше впливатимуть на твій загальний рейтинг (OVR).</p>
+            <div class="pos-grid" id="pos-options-grid">
+                <div class="pos-option" data-pos="gk">
+                    <div class="pos-opt-icon">🧤</div>
+                    <div class="pos-opt-title">Воротар (GK)</div>
+                    <div class="pos-opt-sub">Ключові: Воротарство, Фізика, Пас</div>
+                </div>
+                <div class="pos-option" data-pos="def">
+                    <div class="pos-opt-icon">🛡️</div>
+                    <div class="pos-opt-title">Захисник (DEF)</div>
+                    <div class="pos-opt-sub">Ключові: Відбір, Фізика, Витривалість</div>
+                </div>
+                <div class="pos-option" data-pos="mid">
+                    <div class="pos-opt-icon">🎯</div>
+                    <div class="pos-opt-title">Півзахисник (MID)</div>
+                    <div class="pos-opt-sub">Ключові: Пас, Дриблінг, Витривалість</div>
+                </div>
+                <div class="pos-option" data-pos="fwd">
+                    <div class="pos-opt-icon">⚡</div>
+                    <div class="pos-opt-title">Нападник (FWD)</div>
+                    <div class="pos-opt-sub">Ключові: Сила удару, Швидкість, Дриблінг</div>
+                </div>
+            </div>
+            <button type="button" class="ob-primary-btn" id="btn-ob-finish" disabled>Розпочати кар'єру 🚀</button>
         </div>
     </div>
 
@@ -165,8 +312,13 @@
     </div>
 
     <script type="importmap">{ "imports": { "three": "../libs/three.module.js" } }</script>
-<!-- === КІНЕЦЬ ЧАСТИНИ 2 з 6 === -->
-<!-- === ЧАСТИНА 3 з 6: Конфігурація будівель та Firebase === -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                     КІНЕЦЬ ЧАСТИНИ 5 з 14                    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
+<!-- ╔══════════════════════════════════════════════════════════════╗ -->
+<!-- ║                    ПОЧАТОК ЧАСТИНИ 6 з 14                    ║ -->
+<!-- ║    menedger/index.html (6/14): Firebase, позиції, будівлі    ║ -->
+<!-- ╚══════════════════════════════════════════════════════════════╝ -->
     <script type="module">
         import * as THREE from 'three';
         import { OrbitControls } from '../libs/OrbitControls.js';
@@ -192,55 +344,92 @@
             });
         }
 
+        const POSITIONS_META = {
+            gk:  { id: 'gk',  badge: '🧤 Воротар',     short: 'GK',  keySkills: ['gk', 'phy', 'pas'] },
+            def: { id: 'def', badge: '🛡️ Захисник',    short: 'DEF', keySkills: ['def', 'phy', 'sta'] },
+            mid: { id: 'mid', badge: '🎯 Півзахисник', short: 'MID', keySkills: ['pas', 'dri', 'sta'] },
+            fwd: { id: 'fwd', badge: '⚡ Нападник',    short: 'FWD', keySkills: ['sho', 'pac', 'dri'] }
+        };
+
         const BUILDINGS_META = {
             canteen: {
-                id: 'canteen', icon: '🍽️', name: 'Їдальня',
+                id: 'canteen', icon: '🍽️', name: 'Їдальня', shortName: 'Їдальня',
                 desc: 'Годування гравця для відновлення ⚡ Енергії перед тренуваннями та матчами.',
                 effectFn: (lvl) => `Відкриває страви до ${lvl}-го рівня та прискорює відновлення сил на +${lvl * 5}%.`,
                 reqLvl: 1, upgReqStep: 1, baseCost: 10, baseSec: 30, type: 'food'
             },
             track: {
-                id: 'track', icon: '🏃', name: 'Біговий манеж',
+                id: 'track', icon: '🏃', name: 'Біговий манеж', shortName: 'Манеж',
                 desc: 'Легкоатлетичний комплекс для розвитку швидкості та витривалості.',
                 effectFn: (lvl) => `Дозволяє качати ⚡ Швидкість (PAC) та 🔋 Витривалість (STA) до ${Math.min(99, 25 + lvl * 12)}.`,
                 reqLvl: 1, upgReqStep: 1, baseCost: 15, baseSec: 45, type: 'skills', skills: ['pac', 'sta']
             },
             pitch: {
-                id: 'pitch', icon: '⚽', name: 'Тренувальне поле',
+                id: 'pitch', icon: '⚽', name: 'Тренувальне поле', shortName: 'Поле',
                 desc: 'Професійний газон для відпрацювання техніки контролю м’яча та передач.',
                 effectFn: (lvl) => `Дозволяє качати 🎯 Пас (PAS) та 🕺 Дриблінг (DRI) до ${Math.min(99, 25 + lvl * 12)}.`,
                 reqLvl: 2, upgReqStep: 1, reqBuild: { id: 'track', lvl: 1 }, baseCost: 25, baseSec: 120, type: 'skills', skills: ['pas', 'dri']
             },
             gym: {
-                id: 'gym', icon: '🏋️', name: 'Тренажерний зал',
+                id: 'gym', icon: '🏋️', name: 'Тренажерний зал', shortName: 'Зал',
                 desc: 'Силовий комплекс для потужного удару та боротьби корпусом.',
                 effectFn: (lvl) => `Дозволяє качати 💥 Силу удару (SHO) та 💪 Фізику (PHY) до ${Math.min(99, 25 + lvl * 12)}.`,
                 reqLvl: 3, upgReqStep: 1, reqBuild: { id: 'canteen', lvl: 2 }, baseCost: 40, baseSec: 300, type: 'skills', skills: ['sho', 'phy']
             },
             club: {
-                id: 'club', icon: '🍸', name: 'Зона відпочинку',
+                id: 'club', icon: '🍸', name: 'Зона відпочинку', shortName: 'Клуб',
                 desc: 'Клуб і SPA-зона для зняття стресу та підняття бойового духу гравця.',
                 effectFn: (lvl) => `Відкриває розваги до ${lvl}-го рівня; висока мораль дає +${lvl * 2}% бонусу в матчах.`,
                 reqLvl: 3, upgReqStep: 1, baseCost: 35, baseSec: 240, type: 'relax'
             },
             tactics: {
-                id: 'tactics', icon: '🛡️', name: 'Тактичний центр',
+                id: 'tactics', icon: '🛡️', name: 'Тактичний центр', shortName: 'Тактика',
                 desc: 'Аналітичний штаб для відпрацювання оборони та воротарської реакції.',
                 effectFn: (lvl) => `Дозволяє качати 🛡️ Відбір (DEF) та 🧤 Воротарство (GK) до ${Math.min(99, 25 + lvl * 12)}.`,
                 reqLvl: 4, upgReqStep: 1, reqBuild: { id: 'pitch', lvl: 2 }, baseCost: 60, baseSec: 600, type: 'skills', skills: ['def', 'gk']
             },
             personal: {
-                id: 'personal', icon: '🎯', name: 'Індивід. тренування',
+                id: 'personal', icon: '🎯', name: 'Індивід. тренування', shortName: 'Тренер',
                 desc: 'Персональний тренер для прискореного набору досвіду XP та росту рівня гравця.',
                 effectFn: (lvl) => `Персональне тренування дає +${40 * lvl} XP до рівня гравця.`,
                 reqLvl: 5, upgReqStep: 1, baseCost: 85, baseSec: 900, type: 'personal'
             },
             medcenter: {
-                id: 'medcenter', icon: '🏥', name: 'Медцентр',
+                id: 'medcenter', icon: '🏥', name: 'Медцентр', shortName: 'Медцентр',
                 desc: 'Спортивна медицина та реабілітація гравця після важких ігор.',
                 effectFn: (lvl) => `Знижує втому гравця в 20-хвилинних кланових матчах на ${lvl * 8}%.`,
                 reqLvl: 6, upgReqStep: 1, baseCost: 120, baseSec: 1200, type: 'passive'
             }
+        };
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 6 з 14                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 7 з 14                    ║ */
+/* ║    menedger/index.html (7/14): Навички, меню, стан гравця    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        const SKILL_BUILDING_MAP = {
+            pac: 'track',
+            sta: 'track',
+            pas: 'pitch',
+            dri: 'pitch',
+            sho: 'gym',
+            phy: 'gym',
+            def: 'tactics',
+            gk:  'tactics'
+        };
+
+        const SKILLS_ORDER = ['pac', 'sho', 'pas', 'dri', 'def', 'phy', 'sta', 'gk'];
+
+        const SKILLS_SHORT_LABELS = {
+            pac: '⚡ PAC • Швидкість',
+            sho: '💥 SHO • Удар',
+            pas: '🎯 PAS • Пас',
+            dri: '🕺 DRI • Дриблінг',
+            def: '🛡️ DEF • Відбір',
+            phy: '💪 PHY • Фізика',
+            sta: '🔋 STA • Витривал.',
+            gk:  '🧤 GK • Воротар'
         };
 
         const SKILLS_LABELS = {
@@ -261,8 +450,7 @@
             { id: 'r2', name: '🧖‍♂️ SPA та сауна', morale: 45, costCrystals: 4, minLvl: 2 },
             { id: 'r3', name: '🥂 VIP-вечірка в клубі', morale: 85, costCrystals: 7, minLvl: 3 }
         ];
-/* === КІНЕЦЬ ЧАСТИНИ 3 з 6 === */
-/* === ЧАСТИНА 4 з 6: Стан гравця, 3D-місто, асфальт і фонтан === */
+
         function resolveMyId() {
             const tgObj = window.Telegram && window.Telegram.WebApp;
             if (tgObj) {
@@ -281,19 +469,125 @@
         const myId = resolveMyId();
 
         let mgrState = {
+            position: null,
             crystals: 30, xp: 0, energy: 100, morale: 80,
             skills: { pac: 40, sta: 40, pas: 40, dri: 40, sho: 40, phy: 40, def: 40, gk: 40 },
             plots: [null, null, null, null, null, null, null, null],
             activeTimer: null
         };
-
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 7 з 14                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 8 з 14                    ║ */
+/* ║   menedger/index.html (8/14): Логіка прокачки навичок        ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         function getPlayerLevel(xp) { return Math.floor(Math.sqrt((Number(xp) || 0) / 50)) + 1; }
         function getNextLevelXp(lvl) { return Math.pow(lvl, 2) * 50; }
-        function calcOVR(skills) {
-            const vals = Object.values(skills || {});
-            if (!vals.length) return 40;
-            return Math.round(vals.reduce((a, b) => a + (Number(b) || 40), 0) / vals.length);
+
+        function calcOVR(skills, posId = mgrState.position) {
+            const s = skills || {};
+            const posMeta = POSITIONS_META[posId];
+            if (!posMeta) {
+                const vals = Object.values(s);
+                if (!vals.length) return 40;
+                return Math.round(vals.reduce((a, b) => a + (Number(b) || 40), 0) / vals.length);
+            }
+            let weightedSum = 0;
+            let totalWeight = 0;
+            SKILLS_ORDER.forEach(sk => {
+                const isKey = posMeta.keySkills.includes(sk);
+                const w = isKey ? 2.2 : 1.0;
+                weightedSum += (Number(s[sk]) || 40) * w;
+                totalWeight += w;
+            });
+            return Math.round(weightedSum / totalWeight);
         }
+
+        function getSkillCapForLevel(buildLvl) {
+            if (!buildLvl || buildLvl <= 0) return 0;
+            return Math.min(99, 25 + buildLvl * 12);
+        }
+
+        function getMinBuildingLvlForSkill(targetSkillVal) {
+            if (targetSkillVal >= 99) return 7;
+            return Math.max(1, Math.ceil((targetSkillVal - 25) / 12));
+        }
+
+        function getSkillUpgradeStatus(sk) {
+            const curVal = Number(mgrState.skills[sk]) || 40;
+            const reqBuildId = SKILL_BUILDING_MAP[sk];
+            const reqMeta = BUILDINGS_META[reqBuildId];
+            const builtPlot = mgrState.plots.find(p => p && p.id === reqBuildId);
+            const buildLvl = builtPlot ? Number(builtPlot.lvl) : 0;
+            const cap = getSkillCapForLevel(buildLvl);
+            const cost = Math.max(3, Math.floor((curVal - 30) / 4));
+
+            if (curVal >= 99) {
+                return { canUpgrade: false, reason: 'max', label: 'Макс. 99', curVal, cap: 99, cost, reqMeta, buildLvl };
+            }
+            if (!builtPlot) {
+                return {
+                    canUpgrade: false,
+                    reason: 'no_building',
+                    label: `Потрібен ${reqMeta.shortName}`,
+                    alertMsg: `🏗️ Щоб покращувати «${SKILLS_LABELS[sk]}», спочатку збудуй на базі «${reqMeta.icon} ${reqMeta.name}»!`,
+                    curVal, cap: 0, cost, reqMeta, buildLvl: 0
+                };
+            }
+            if (curVal >= cap) {
+                const needLvl = getMinBuildingLvlForSkill(curVal + 1);
+                return {
+                    canUpgrade: false,
+                    reason: 'low_building',
+                    label: `${reqMeta.shortName} Ур.${needLvl}`,
+                    alertMsg: `⬆️ Досягнуто ліміту (${curVal}/${cap}) для «${reqMeta.name}» Ур.${buildLvl}!\n\nПокращ «${reqMeta.icon} ${reqMeta.name}» до Ур.${needLvl}, щоб тренувати «${SKILLS_LABELS[sk]}» далі.`,
+                    curVal, cap, cost, reqMeta, buildLvl
+                };
+            }
+            return {
+                canUpgrade: true,
+                reason: 'ok',
+                label: `+1 (💎 ${cost})`,
+                curVal, cap, cost, reqMeta, buildLvl
+            };
+        }
+
+        function upgradePlayerSkill(sk, onSuccessCallback = null) {
+            const st = getSkillUpgradeStatus(sk);
+            if (!st.canUpgrade) {
+                if (st.alertMsg) alert(st.alertMsg);
+                return false;
+            }
+            if (mgrState.energy < 10) {
+                alert('⚡ Гравець втомлений (потрібно мінімум 10% енергії)! Зайди в Їдальню, щоб поїсти.');
+                return false;
+            }
+            if (mgrState.crystals < st.cost) {
+                alert(`💎 Не вистачає кристалів! Потрібно ${st.cost} 💎.`);
+                return false;
+            }
+            if (!confirm(`Тренування «${SKILLS_LABELS[sk]}»:\n\nПокращити навичку (${st.curVal} → ${st.curVal + 1})?\n💎 Вартість: ${st.cost} • ⚡ Енергія: -10% • ⭐ +15 XP`)) {
+                return false;
+            }
+
+            mgrState.crystals -= st.cost;
+            mgrState.energy = Math.max(0, (Number(mgrState.energy) || 0) - 10);
+            mgrState.skills[sk] = st.curVal + 1;
+            mgrState.xp = (Number(mgrState.xp) || 0) + 15;
+
+            saveManagerState();
+            renderHUD();
+            if (typeof onSuccessCallback === 'function') onSuccessCallback();
+            return true;
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 8 з 14                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    ПОЧАТОК ЧАСТИНИ 9 з 14                    ║ */
+/* ║    menedger/index.html (9/14): Таймери, збереження, 3D-світ  ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         function getUpgradeCost(meta, nextLvl) { return Math.round(meta.baseCost * Math.pow(1.65, nextLvl - 1)); }
         function getUpgradeDurationSec(meta, nextLvl) { return Math.round(meta.baseSec * Math.pow(1.9, nextLvl - 1)); }
 
@@ -307,11 +601,16 @@
         }
 
         async function saveManagerState() {
-            const ovr = calcOVR(mgrState.skills);
+            const ovr = calcOVR(mgrState.skills, mgrState.position);
             const lvl = getPlayerLevel(mgrState.xp);
             localStorage.setItem('mgr_state_cache', JSON.stringify(mgrState));
             await fbRequest('PATCH', `/players/${myId}.json`, {
-                crystals: mgrState.crystals, ovr, mgrLevel: lvl, manager: mgrState, updatedAt: Date.now()
+                crystals: mgrState.crystals,
+                ovr,
+                position: mgrState.position,
+                mgrLevel: lvl,
+                manager: mgrState,
+                updatedAt: Date.now()
             }).catch(() => {});
         }
 
@@ -419,8 +718,13 @@
         fountainWater.position.y = 0.23;
         plaza.add(plazaGrass, fountainRim, fountainWater);
         scene.add(plaza);
-/* === КІНЕЦЬ ЧАСТИНИ 4 з 6 === */
-/* === ЧАСТИНА 5 з 6: Дерева, будівлі з вікнами та ділянки === */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                     КІНЕЦЬ ЧАСТИНИ 9 з 14                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 10 з 14                    ║ */
+/* ║     menedger/index.html (10/14): Дерева, фасади, споруди     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
         const leavesMat = new THREE.MeshStandardMaterial({ color: 0x16a34a });
         const treeCoords = [
@@ -573,7 +877,13 @@
             g.add(spr);
             return g;
         }
-
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 10 з 14                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 11 з 14                    ║ */
+/* ║    menedger/index.html (11/14): Рендер 3D-ділянок та HUD     ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         const plotsGroup = new THREE.Group();
         scene.add(plotsGroup);
         let interactiveMeshes = [];
@@ -619,8 +929,42 @@
                 plotsGroup.add(obj);
             }
         }
-/* === КІНЕЦЬ ЧАСТИНИ 5 з 6 === */
-/* === ЧАСТИНА 6 з 8: HUD, Raycaster та запуск будівництва === */
+
+        function renderPlayerCardSkills() {
+            const grid = document.getElementById('ui-skills-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const posMeta = POSITIONS_META[mgrState.position];
+            const keySet = new Set(posMeta ? posMeta.keySkills : []);
+
+            SKILLS_ORDER.forEach(sk => {
+                const st = getSkillUpgradeStatus(sk);
+                const isKey = keySet.has(sk);
+
+                const cell = document.createElement('div');
+                cell.className = 'sk-cell' + (isKey ? ' key-stat' : '');
+
+                const capLabel = st.cap > 0 ? `/${st.cap}` : ` (нема ${st.reqMeta.shortName})`;
+                const btnClass = st.reason === 'max' ? 'maxed' : (st.canUpgrade ? 'ready' : 'need-build');
+
+                cell.innerHTML = `
+                    <div class="sk-info">
+                        <div class="sk-name">${SKILLS_SHORT_LABELS[sk]}${isKey ? ' <span style="color:#facc15;">★</span>' : ''}</div>
+                        <div class="sk-val-row">${st.curVal}<span class="sk-cap">${capLabel}</span></div>
+                    </div>
+                    <button type="button" class="sk-upg-btn ${btnClass}">${st.label}</button>
+                `;
+
+                const btn = cell.querySelector('button');
+                if (st.reason !== 'max') {
+                    btn.onclick = () => upgradePlayerSkill(sk);
+                }
+
+                grid.appendChild(cell);
+            });
+        }
+
         function renderHUD() {
             const nick = localStorage.getItem('player_nick') || localStorage.getItem('tg_player_name') || 'Гравець';
             const ava = localStorage.getItem('player_avatar') || localStorage.getItem('tg_photo_url') || '⚽';
@@ -630,12 +974,18 @@
                 avaEl.innerHTML = `<img src="${ava}" alt="ava" onerror="this.parentElement.textContent='⚽'">`;
             } else { avaEl.textContent = ava; }
 
+            const posMeta = POSITIONS_META[mgrState.position];
+            const posBadge = document.getElementById('ui-pos-badge');
+            if (posBadge) {
+                posBadge.textContent = posMeta ? posMeta.badge : '⚽ Новачок';
+            }
+
             const lvl = getPlayerLevel(mgrState.xp);
             const nextXp = getNextLevelXp(lvl);
             document.getElementById('ui-crystals').textContent = String(mgrState.crystals);
             document.getElementById('ui-lvl').textContent = String(lvl);
             document.getElementById('ui-xp').textContent = `${mgrState.xp}/${nextXp}`;
-            document.getElementById('ui-ovr').textContent = String(calcOVR(mgrState.skills));
+            document.getElementById('ui-ovr').textContent = String(calcOVR(mgrState.skills, mgrState.position));
 
             const en = Math.min(100, Math.max(0, Number(mgrState.energy) || 0));
             const mo = Math.min(100, Math.max(0, Number(mgrState.morale) || 0));
@@ -643,6 +993,62 @@
             document.getElementById('ui-energy-bar').style.width = `${en}%`;
             document.getElementById('ui-morale-txt').textContent = `${mo}%`;
             document.getElementById('ui-morale-bar').style.width = `${mo}%`;
+
+            renderPlayerCardSkills();
+        }
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 11 з 14                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 12 з 14                    ║ */
+/* ║   menedger/index.html (12/14): Вітання, кліки 3D, будівля    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+        function setupOnboarding() {
+            const overlay = document.getElementById('onboard-overlay');
+            const step1 = document.getElementById('onboard-step-1');
+            const step2 = document.getElementById('onboard-step-2');
+            const btnNext = document.getElementById('btn-ob-next');
+            const btnFinish = document.getElementById('btn-ob-finish');
+            const posOptions = document.querySelectorAll('#pos-options-grid .pos-option');
+
+            let selectedPos = null;
+
+            btnNext.onclick = () => {
+                step1.style.display = 'none';
+                step2.style.display = 'block';
+            };
+
+            posOptions.forEach(card => {
+                card.onclick = () => {
+                    posOptions.forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    selectedPos = card.dataset.pos;
+                    btnFinish.disabled = false;
+                };
+            });
+
+            btnFinish.onclick = async () => {
+                if (!selectedPos || !POSITIONS_META[selectedPos]) return;
+                btnFinish.disabled = true;
+                btnFinish.textContent = 'Збереження...';
+
+                mgrState.position = selectedPos;
+                await saveManagerState();
+                renderHUD();
+                overlay.classList.remove('show');
+            };
+        }
+        setupOnboarding();
+
+        function checkFirstTimeOnboarding() {
+            const overlay = document.getElementById('onboard-overlay');
+            if (!mgrState.position || !POSITIONS_META[mgrState.position]) {
+                document.getElementById('onboard-step-1').style.display = 'block';
+                document.getElementById('onboard-step-2').style.display = 'none';
+                overlay.classList.add('show');
+            } else {
+                overlay.classList.remove('show');
+            }
         }
 
         const raycaster = new THREE.Raycaster();
@@ -681,8 +1087,13 @@
             saveManagerState(); renderHUD(); render3DPlots();
             modalEl.classList.remove('show');
         }
-/* === КІНЕЦЬ ЧАСТИНИ 6 з 8 === */
-/* === ЧАСТИНА 7 з 8: Модальні вікна будівель та прокачка === */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 12 з 14                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 13 з 14                    ║ */
+/* ║     menedger/index.html (13/14): Модальні вікна споруд       ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
         function openPlotModal(plotIdx) {
             const slot = mgrState.plots[plotIdx];
             const t = mgrState.activeTimer;
@@ -764,21 +1175,16 @@
                     modalBody.appendChild(r);
                 });
             } else if (meta.type === 'skills') {
-                const cap = Math.min(99, 25 + slot.lvl * 12);
+                const cap = getSkillCapForLevel(slot.lvl);
                 meta.skills.forEach(sk => {
-                    const curVal = Number(mgrState.skills[sk]) || 40;
-                    const skCost = Math.max(3, Math.floor((curVal - 30) / 4));
-                    const atCap = curVal >= cap;
+                    const st = getSkillUpgradeStatus(sk);
+                    const atCap = st.curVal >= cap;
                     const r = document.createElement('div');
                     r.className = 'action-row';
-                    r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">${SKILLS_LABELS[sk]}: <b style="color:#38bdf8;">${curVal}</b>/${cap}</div><div style="font-size:0.68rem;color:#94a3b8;">-10% ⚡ • +15 XP</div></div><button type="button" class="act-btn ${atCap ? 'locked' : 'green'}">${atCap ? 'Макс.' : `+1 (💎 ${skCost})`}</button>`;
-                    if (!atCap) r.querySelector('button').onclick = () => {
-                        if (mgrState.energy < 10) return alert('⚡ Гравець голодний! Зайди в Їдальню.');
-                        if (mgrState.crystals < skCost) return alert('💎 Не вистачає кристалів!');
-                        if (!confirm(`Покращити «${SKILLS_LABELS[sk]}» (${curVal} → ${curVal + 1}) за ${skCost} 💎?`)) return;
-                        mgrState.crystals -= skCost; mgrState.energy -= 10; mgrState.skills[sk] = curVal + 1; mgrState.xp += 15;
-                        saveManagerState(); renderHUD(); openPlotModal(plotIdx);
-                    };
+                    r.innerHTML = `<div><div style="font-weight:900;font-size:0.84rem;">${SKILLS_LABELS[sk]}: <b style="color:#38bdf8;">${st.curVal}</b>/${cap}</div><div style="font-size:0.68rem;color:#94a3b8;">-10% ⚡ • +15 XP</div></div><button type="button" class="act-btn ${atCap ? 'locked' : 'green'}">${atCap ? 'Покращ будівлю' : `+1 (💎 ${st.cost})`}</button>`;
+                    if (!atCap) {
+                        r.querySelector('button').onclick = () => upgradePlayerSkill(sk, () => openPlotModal(plotIdx));
+                    }
                     modalBody.appendChild(r);
                 });
             } else if (meta.type === 'personal') {
@@ -796,10 +1202,12 @@
             }
             modalEl.classList.add('show');
         }
-/* === КІНЕЦЬ ЧАСТИНИ 7 з 8 === */
 /* ╔══════════════════════════════════════════════════════════════╗ */
-/* ║                    ПОЧАТОК ЧАСТИНИ 8 з 8                     ║ */
-/* ║   menedger/index.html (8/8): Adsgram 63236, авто та старт    ║ */
+/* ║                    КІНЕЦЬ ЧАСТИНИ 13 з 14                    ║ */
+/* ╚══════════════════════════════════════════════════════════════╝ */
+/* ╔══════════════════════════════════════════════════════════════╗ */
+/* ║                   ПОЧАТОК ЧАСТИНИ 14 з 14                    ║ */
+/* ║   menedger/index.html (14/14): Adsgram, авто, старт гри      ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         document.getElementById('btn-watch-ad').onclick = async () => {
             const btn = document.getElementById('btn-watch-ad');
@@ -888,13 +1296,20 @@
             if (pData) {
                 if (pData.manager) mgrState = { ...mgrState, ...pData.manager };
                 if (typeof pData.crystals === 'number') mgrState.crystals = pData.crystals;
+                if (!mgrState.position && pData.position) mgrState.position = pData.position;
             }
-            checkCompletedTimer(); renderHUD(); render3DPlots();
+            checkCompletedTimer();
+            renderHUD();
+            render3DPlots();
+            checkFirstTimeOnboarding();
+
             setInterval(() => {
                 const t = mgrState.activeTimer;
                 if (!t) return;
-                if (checkCompletedTimer()) { render3DPlots(); renderHUD(); }
-                else if (activeTimerSprite && activeTimerSprite.userData.canvas) {
+                if (checkCompletedTimer()) {
+                    render3DPlots();
+                    renderHUD();
+                } else if (activeTimerSprite && activeTimerSprite.userData.canvas) {
                     const meta = BUILDINGS_META[t.buildId];
                     const leftSec = Math.max(0, (Number(t.finishAt) - Date.now()) / 1000);
                     drawLabelCanvas(activeTimerSprite.userData.canvas, `⏳ ${meta.name} (${formatDuration(leftSec)})`, '#713f12', '#facc15');
@@ -907,5 +1322,5 @@
 </body>
 </html>
 <!-- ╔══════════════════════════════════════════════════════════════╗ -->
-<!-- ║                     КІНЕЦЬ ЧАСТИНИ 8 з 8                     ║ -->
+<!-- ║                    КІНЕЦЬ ЧАСТИНИ 14 з 14                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════╝ -->
