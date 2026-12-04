@@ -387,20 +387,25 @@
 
         function getPlayerRoleMeta(pid) {
             const p = allPlayers[pid] || {};
-            const explicitPos = String(p.manager?.position || p.position || '').toLowerCase();
-            if (explicitPos === 'gk') return { key: 'gk', order: 0, code: tm('pos_gk'), cls: 'gk' };
-            if (explicitPos === 'def') return { key: 'def', order: 1, code: tm('pos_def'), cls: 'def' };
-            if (explicitPos === 'mid') return { key: 'mid', order: 2, code: tm('pos_mid'), cls: 'mid' };
-            if (explicitPos === 'fwd' || explicitPos === 'att') return { key: 'att', order: 3, code: tm('pos_att'), cls: 'att' };
+            const explicitPos = String(p.manager?.position || p.position || '').toLowerCase().trim();
+            if (explicitPos === 'gk' || explicitPos === 'goalkeeper' || explicitPos === 'врт') {
+                return { key: 'gk', order: 0, code: tm('pos_gk'), cls: 'gk' };
+            }
+            if (explicitPos === 'def' || explicitPos === 'defender' || explicitPos === 'зах') {
+                return { key: 'def', order: 1, code: tm('pos_def'), cls: 'def' };
+            }
+            if (explicitPos === 'mid' || explicitPos === 'midfielder' || explicitPos === 'пів') {
+                return { key: 'mid', order: 2, code: tm('pos_mid'), cls: 'mid' };
+            }
+            if (explicitPos === 'fwd' || explicitPos === 'att' || explicitPos === 'forward' || explicitPos === 'атк') {
+                return { key: 'att', order: 3, code: tm('pos_att'), cls: 'att' };
+            }
 
             const sk = (p.manager?.skills) || {};
-            const gk = Number(sk.gk) || 40;
             const def = ((Number(sk.def) || 40) + (Number(sk.phy) || 40)) / 2;
             const mid = ((Number(sk.pas) || 40) + (Number(sk.dri) || 40)) / 2;
             const att = ((Number(sk.sho) || 40) + (Number(sk.pac) || 40)) / 2;
-
-            const maxVal = Math.max(gk, def, mid, att);
-            if (maxVal === gk && gk >= 44) return { key: 'gk', order: 0, code: tm('pos_gk'), cls: 'gk' };
+            const maxVal = Math.max(def, mid, att);
             if (maxVal === def) return { key: 'def', order: 1, code: tm('pos_def'), cls: 'def' };
             if (maxVal === mid) return { key: 'mid', order: 2, code: tm('pos_mid'), cls: 'mid' };
             return { key: 'att', order: 3, code: tm('pos_att'), cls: 'att' };
@@ -421,41 +426,41 @@
                 : ['GK', 'LB', 'RB', 'LM', 'CM', 'RM', 'ST'];
 
             const byOvrDesc = (a, b) => (Number(allPlayers[b]?.ovr) || 40) - (Number(allPlayers[a]?.ovr) || 40);
-            const pool = [...memberIds].sort(byOvrDesc);
+            const pool = [...new Set(memberIds)].sort(byOvrDesc);
             const used = new Set();
-            const lineup = {};
+            const result = {};
 
             const takeBest = (roleKey) => {
                 const found = pool.find(pid => !used.has(pid) && getPlayerRoleMeta(pid).key === roleKey);
                 if (found) used.add(found);
-                return found || '';
+                return found || null;
             };
 
             slotNames.forEach((slotCode, idx) => {
                 if (slotCode === 'GK') {
-                    lineup[idx] = takeBest('gk');
+                    result[idx] = takeBest('gk');
                 } else if (['LB', 'CB', 'RB', 'CDM'].includes(slotCode)) {
-                    lineup[idx] = takeBest('def');
+                    result[idx] = takeBest('def');
                 } else if (['LM', 'CM', 'RM'].includes(slotCode)) {
-                    lineup[idx] = takeBest('mid');
+                    result[idx] = takeBest('mid');
                 } else {
-                    lineup[idx] = takeBest('att');
+                    result[idx] = takeBest('att');
                 }
             });
 
             slotNames.forEach((slotCode, idx) => {
                 if (slotCode === 'GK') return;
-                if (!lineup[idx]) {
-                    const nextOutfield = pool.find(pid => !used.has(pid) && getPlayerRoleMeta(pid).key !== 'gk')
+                if (!result[idx]) {
+                    const nextPlayer = pool.find(pid => !used.has(pid) && getPlayerRoleMeta(pid).key !== 'gk')
                         || pool.find(pid => !used.has(pid));
-                    if (nextOutfield) {
-                        used.add(nextOutfield);
-                        lineup[idx] = nextOutfield;
+                    if (nextPlayer) {
+                        used.add(nextPlayer);
+                        result[idx] = nextPlayer;
                     }
                 }
             });
 
-            return lineup;
+            return result;
         }
 
         function calcTeamRatings(sideObj, clanObj, minuteGame) {
@@ -1455,10 +1460,20 @@
             if (isStaff) {
                 document.querySelectorAll('.prep-slot-sel').forEach(sel => {
                     sel.onchange = async (e) => {
-                        const slotIdx = e.target.dataset.slot;
+                        const slotIdx = String(e.target.dataset.slot);
                         const chosenPid = e.target.value || null;
                         e.target.blur();
-                        await fbRequest('PUT', `/clan_matches/${prepMatch.id}/${sideKey}/lineup/${slotIdx}.json`, chosenPid);
+
+                        const nextLineup = { ...(sideData.lineup || {}) };
+                        if (chosenPid) {
+                            Object.keys(nextLineup).forEach(k => {
+                                if (k !== slotIdx && nextLineup[k] === chosenPid) {
+                                    nextLineup[k] = null;
+                                }
+                            });
+                        }
+                        nextLineup[slotIdx] = chosenPid;
+                        await fbRequest('PUT', `/clan_matches/${prepMatch.id}/${sideKey}/lineup.json`, nextLineup);
                         await loadMatchPage(true);
                     };
                 });
