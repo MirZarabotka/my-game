@@ -1640,6 +1640,7 @@
 /* ║   menedger/match.html (8.2.1): Склад, позиції та перестановка ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         let selectedSwapFieldPid = null;
+        let isTacticsCollapsed = false;
 
         function renderLiveMatchUI(m) {
             const root = document.getElementById('match-root');
@@ -1758,29 +1759,34 @@
 
                 rosterPanelHTML = `
                     <div class="card-box" style="border-color:#f59e0b;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                        <div id="btn-toggle-tactics" style="display:flex; justify-content:space-between; align-items:center; gap:6px; cursor:pointer; ${isTacticsCollapsed ? '' : 'margin-bottom:6px;'}">
                             <span style="font-weight:900; font-size:0.84rem; color:#facc15;">${tm('tactics_head')}</span>
+                            <span style="background:#071326; border:1px solid rgba(250,204,21,0.45); color:#facc15; padding:3px 9px; border-radius:9px; font-size:0.72rem; font-weight:900;">
+                                ${isTacticsCollapsed ? '▶️ Розгорнути' : '🔽 Згорнути'}
+                            </span>
                         </div>
-                        ${isStaff ? `<div style="font-size:0.68rem; color:#38bdf8; margin-bottom:6px; font-weight:800;">${swapHintText}</div>` : ''}
-                        ${isStaff ? `
-                            <select id="live-form-select">
-                                <option value="2-3-1" ${curForm === '2-3-1' ? 'selected' : ''}>${tm('form_0')}</option>
-                                <option value="3-2-1" ${curForm === '3-2-1' ? 'selected' : ''}>${tm('form_1')}</option>
-                                <option value="2-2-2" ${curForm === '2-2-2' ? 'selected' : ''}>${tm('form_2')}</option>
-                                <option value="3-1-2" ${curForm === '3-1-2' ? 'selected' : ''}>${tm('form_3')}</option>
-                            </select>
-                        ` : `<div style="font-size:0.74rem; color:#94a3b8; margin-bottom:6px;">${tm('scheme_cur').replace('{f}', curForm)}</div>`}
+                        <div id="tactics-collapsible-body" style="display:${isTacticsCollapsed ? 'none' : 'block'};">
+                            ${isStaff ? `<div style="font-size:0.68rem; color:#38bdf8; margin-bottom:6px; font-weight:800;">${swapHintText}</div>` : ''}
+                            ${isStaff ? `
+                                <select id="live-form-select">
+                                    <option value="2-3-1" ${curForm === '2-3-1' ? 'selected' : ''}>${tm('form_0')}</option>
+                                    <option value="3-2-1" ${curForm === '3-2-1' ? 'selected' : ''}>${tm('form_1')}</option>
+                                    <option value="2-2-2" ${curForm === '2-2-2' ? 'selected' : ''}>${tm('form_2')}</option>
+                                    <option value="3-1-2" ${curForm === '3-1-2' ? 'selected' : ''}>${tm('form_3')}</option>
+                                </select>
+                            ` : `<div style="font-size:0.74rem; color:#94a3b8; margin-bottom:6px;">${tm('scheme_cur').replace('{f}', curForm)}</div>`}
 
-                        <div class="roster-group-title">${tm('on_field').replace('{n}', lineupEntries.length)}</div>
-                        <div class="chips-grid">${lineupEntries.map(entry => renderFieldSlotChip(entry)).join('')}</div>
+                            <div class="roster-group-title">${tm('on_field').replace('{n}', lineupEntries.length)}</div>
+                            <div class="chips-grid">${lineupEntries.map(entry => renderFieldSlotChip(entry)).join('')}</div>
 
-                        <div class="roster-group-title">${tm('bench_head')} (${tm('pos_gk')} → ${tm('pos_def')} → ${tm('pos_mid')} → ${tm('pos_att')})</div>
-                        <div class="chips-grid">${benchIds.length ? benchIds.map(pid => renderOtherChip(pid, 'bench')).join('') : `<div style="font-size:0.72rem;color:#64748b;">${tm('no_bench')}</div>`}</div>
+                            <div class="roster-group-title">${tm('bench_head')} (${tm('pos_gk')} → ${tm('pos_def')} → ${tm('pos_mid')} → ${tm('pos_att')})</div>
+                            <div class="chips-grid">${benchIds.length ? benchIds.map(pid => renderOtherChip(pid, 'bench')).join('') : `<div style="font-size:0.72rem;color:#64748b;">${tm('no_bench')}</div>`}</div>
 
-                        ${outIds.length ? `
-                            <div class="roster-group-title" style="color:#f87171;">${tm('out_head')}</div>
-                            <div class="chips-grid">${outIds.map(pid => renderOtherChip(pid, 'out')).join('')}</div>
-                        ` : ''}
+                            ${outIds.length ? `
+                                <div class="roster-group-title" style="color:#f87171;">${tm('out_head')}</div>
+                                <div class="chips-grid">${outIds.map(pid => renderOtherChip(pid, 'out')).join('')}</div>
+                            ` : ''}
+                        </div>
                     </div>
                 `;
             }
@@ -1846,6 +1852,14 @@
 /* ║   menedger/match.html (9/9): Обробники замін, 60fps і старт  ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         function attachMatchEvents(m, sideKey, sideData, isHome, startAt) {
+            const toggleTacticsBtn = document.getElementById('btn-toggle-tactics');
+            if (toggleTacticsBtn) {
+                toggleTacticsBtn.onclick = () => {
+                    isTacticsCollapsed = !isTacticsCollapsed;
+                    renderLiveMatchUI(currentMatch);
+                };
+            }
+
             const focusBtn = document.getElementById('btn-resolve-focus');
             if (focusBtn && sideKey) {
                 focusBtn.onclick = async () => {
