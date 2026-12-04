@@ -386,17 +386,24 @@
         }
 
         function getPlayerRoleMeta(pid) {
-            const sk = (allPlayers[pid]?.manager?.skills) || {};
+            const p = allPlayers[pid] || {};
+            const explicitPos = String(p.manager?.position || p.position || '').toLowerCase();
+            if (explicitPos === 'gk') return { key: 'gk', order: 0, code: tm('pos_gk'), cls: 'gk' };
+            if (explicitPos === 'def') return { key: 'def', order: 1, code: tm('pos_def'), cls: 'def' };
+            if (explicitPos === 'mid') return { key: 'mid', order: 2, code: tm('pos_mid'), cls: 'mid' };
+            if (explicitPos === 'fwd' || explicitPos === 'att') return { key: 'att', order: 3, code: tm('pos_att'), cls: 'att' };
+
+            const sk = (p.manager?.skills) || {};
             const gk = Number(sk.gk) || 40;
             const def = ((Number(sk.def) || 40) + (Number(sk.phy) || 40)) / 2;
             const mid = ((Number(sk.pas) || 40) + (Number(sk.dri) || 40)) / 2;
             const att = ((Number(sk.sho) || 40) + (Number(sk.pac) || 40)) / 2;
 
             const maxVal = Math.max(gk, def, mid, att);
-            if (maxVal === gk && gk >= 42) return { order: 0, code: tm('pos_gk'), cls: 'gk' };
-            if (maxVal === def) return { order: 1, code: tm('pos_def'), cls: 'def' };
-            if (maxVal === mid) return { order: 2, code: tm('pos_mid'), cls: 'mid' };
-            return { order: 3, code: tm('pos_att'), cls: 'att' };
+            if (maxVal === gk && gk >= 44) return { key: 'gk', order: 0, code: tm('pos_gk'), cls: 'gk' };
+            if (maxVal === def) return { key: 'def', order: 1, code: tm('pos_def'), cls: 'def' };
+            if (maxVal === mid) return { key: 'mid', order: 2, code: tm('pos_mid'), cls: 'mid' };
+            return { key: 'att', order: 3, code: tm('pos_att'), cls: 'att' };
         }
 
         function sortPidsByPosition(pids) {
@@ -406,6 +413,49 @@
                 if (ra !== rb) return ra - rb;
                 return (Number(allPlayers[b]?.ovr) || 40) - (Number(allPlayers[a]?.ovr) || 40);
             });
+        }
+
+        function buildSmartInitialLineup(memberIds, formation = '2-3-1') {
+            const slotNames = (typeof FORMATIONS_MAP !== 'undefined' && FORMATIONS_MAP[formation])
+                ? FORMATIONS_MAP[formation]
+                : ['GK', 'LB', 'RB', 'LM', 'CM', 'RM', 'ST'];
+
+            const byOvrDesc = (a, b) => (Number(allPlayers[b]?.ovr) || 40) - (Number(allPlayers[a]?.ovr) || 40);
+            const pool = [...memberIds].sort(byOvrDesc);
+            const used = new Set();
+            const lineup = {};
+
+            const takeBest = (roleKey) => {
+                const found = pool.find(pid => !used.has(pid) && getPlayerRoleMeta(pid).key === roleKey);
+                if (found) used.add(found);
+                return found || '';
+            };
+
+            slotNames.forEach((slotCode, idx) => {
+                if (slotCode === 'GK') {
+                    lineup[idx] = takeBest('gk');
+                } else if (['LB', 'CB', 'RB', 'CDM'].includes(slotCode)) {
+                    lineup[idx] = takeBest('def');
+                } else if (['LM', 'CM', 'RM'].includes(slotCode)) {
+                    lineup[idx] = takeBest('mid');
+                } else {
+                    lineup[idx] = takeBest('att');
+                }
+            });
+
+            slotNames.forEach((slotCode, idx) => {
+                if (slotCode === 'GK') return;
+                if (!lineup[idx]) {
+                    const nextOutfield = pool.find(pid => !used.has(pid) && getPlayerRoleMeta(pid).key !== 'gk')
+                        || pool.find(pid => !used.has(pid));
+                    if (nextOutfield) {
+                        used.add(nextOutfield);
+                        lineup[idx] = nextOutfield;
+                    }
+                }
+            });
+
+            return lineup;
         }
 
         function calcTeamRatings(sideObj, clanObj, minuteGame) {
@@ -526,18 +576,17 @@
             }
 
             try {
-                const tpl = modeIdx === -1
-                    ? BOT_CLUBS[Math.floor(Math.random() * BOT_CLUBS.length)]
-                    : (BOT_CLUBS[modeIdx] || BOT_CLUBS[0]);
+                const parsedIdx = Number(modeIdx);
+                const tpl = (parsedIdx >= 0 && parsedIdx < BOT_CLUBS.length)
+                    ? BOT_CLUBS[parsedIdx]
+                    : BOT_CLUBS[Math.floor(Math.random() * BOT_CLUBS.length)];
                 const botOvr = Math.floor(tpl.minOvr + Math.random() * (tpl.maxOvr - tpl.minOvr + 1));
 
                 const allMembers = Object.keys(myClan.members || {});
-                const healthyMembers = sortPidsByPosition(
-                    allMembers.filter(pid => (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) === 0)
-                );
+                const healthyMembers = allMembers.filter(pid => (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) === 0);
                 const rosterForMatch = healthyMembers.length ? healthyMembers : allMembers;
-                const initialLineup = {};
-                rosterForMatch.slice(0, 7).forEach((pid, idx) => { initialLineup[idx] = pid; });
+                const initialLineup = buildSmartInitialLineup(rosterForMatch, '2-3-1');
+                const firstStarter = Object.values(initialLineup).find(Boolean) || '';
 
                 const matchId = 'bot_' + Date.now();
                 const matchObj = {
@@ -558,7 +607,7 @@
                     lastTickIdx: -1,
                     fromX: 50, fromY: 50,
                     ballX: 50, ballY: 50,
-                    ballHolderName: rosterForMatch[0] ? cleanNick(rosterForMatch[0]) : '',
+                    ballHolderName: firstStarter ? cleanNick(firstStarter) : '',
                     ballHolderIsAway: false,
                     moveType: 'kickoff',
                     events: [{ min: 1, text: `🏁 Тренувальний матч проти ${tpl.name} (OVR ${botOvr}) розпочався!`, type: 'info' }],
@@ -587,16 +636,11 @@
         }
         async function challengeRivalClanFromMatch(rival) {
             if (!myClan || !rival) return;
-            const myMembers = sortPidsByPosition(
-                Object.keys(myClan.members || {}).filter(pid => (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) === 0)
-            );
-            const rivalMembers = sortPidsByPosition(
-                Object.keys(rival.members || {}).filter(pid => (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) === 0)
-            );
-            const homeLineup = {};
-            const awayLineup = {};
-            myMembers.slice(0, 7).forEach((pid, idx) => { homeLineup[idx] = pid; });
-            rivalMembers.slice(0, 7).forEach((pid, idx) => { awayLineup[idx] = pid; });
+            const myMembers = Object.keys(myClan.members || {}).filter(pid => (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) === 0);
+            const rivalMembers = Object.keys(rival.members || {}).filter(pid => (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) === 0);
+            const homeLineup = buildSmartInitialLineup(myMembers.length ? myMembers : Object.keys(myClan.members || {}), '2-3-1');
+            const awayLineup = buildSmartInitialLineup(rivalMembers.length ? rivalMembers : Object.keys(rival.members || {}), '2-3-1');
+            const firstStarter = Object.values(homeLineup).find(Boolean) || '';
 
             const matchId = 'cm_' + Date.now();
             const matchObj = {
@@ -616,7 +660,7 @@
                 lastTickIdx: -1,
                 fromX: 50, fromY: 50,
                 ballX: 50, ballY: 50,
-                ballHolderName: myMembers[0] ? cleanNick(myMembers[0]) : '',
+                ballHolderName: firstStarter ? cleanNick(firstStarter) : '',
                 ballHolderIsAway: false,
                 moveType: 'kickoff',
                 events: [{ min: 1, text: `🏁 Клановий матч ${myClan.name} 🆚 ${rival.name} розпочався!`, type: 'info' }],
@@ -1258,14 +1302,21 @@
             const now = Date.now();
             const startAt = Number(m.startAt) || now;
             const elapsed = Math.max(0, now - startAt);
-            if (m.status === 'finished' || elapsed >= TOTAL_MS) return { label: tm('m_finished'), cls: 'ended', time: '10:00 (90\')' };
+            if (m.status === 'finished' || elapsed >= TOTAL_MS) return { label: tm('m_finished'), cls: 'ended', time: '90:00' };
             if (elapsed >= HALF_MS && elapsed < HALF_MS + BREAK_MS) {
                 const remBreak = Math.max(0, Math.ceil((HALF_MS + BREAK_MS - elapsed) / 1000));
-                return { label: tm('m_break'), cls: 'break', time: `${Math.floor(remBreak / 60)}:${String(remBreak % 60).padStart(2, '0')}` };
+                return { label: tm('m_break'), cls: 'break', time: `45:00 (${Math.floor(remBreak / 60)}:${String(remBreak % 60).padStart(2, '0')})` };
             }
             const isSecond = elapsed >= HALF_MS + BREAK_MS;
-            const playSec = Math.floor((isSecond ? (elapsed - BREAK_MS) : elapsed) / 1000);
-            return { label: isSecond ? tm('m_half2') : tm('m_half1'), cls: '', time: `${String(Math.floor(playSec / 60)).padStart(2, '0')}:${String(playSec % 60).padStart(2, '0')}` };
+            const purePlayMs = isSecond ? (elapsed - BREAK_MS) : elapsed;
+            const footballSec = Math.min(5400, Math.floor((purePlayMs / (HALF_MS * 2)) * 5400));
+            const fMin = Math.floor(footballSec / 60);
+            const fSec = footballSec % 60;
+            return {
+                label: isSecond ? tm('m_half2') : tm('m_half1'),
+                cls: '',
+                time: `${String(fMin).padStart(2, '0')}:${String(fSec).padStart(2, '0')}`
+            };
         }
 
         function updateLiveClockDOM() {
@@ -1320,10 +1371,10 @@
                 const pid = lineup[idx] || '';
                 const isReady = pid && Boolean(confirmed[pid]);
                 const statusBadge = !pid
-                    ? `<span style="padding:4px 8px;border-radius:8px;background:#1e293b;color:#64748b;font-size:0.7rem;font-weight:900;">⚪ Порожньо</span>`
+                    ? `<span style="padding:4px 7px;border-radius:8px;background:#1e293b;color:#64748b;font-size:0.68rem;font-weight:900;white-space:nowrap;">⚪ Порожньо</span>`
                     : (isReady
-                        ? `<span style="padding:4px 8px;border-radius:8px;background:rgba(34,197,94,0.22);border:1px solid #22c55e;color:#4ade80;font-size:0.7rem;font-weight:900;">🟢 Готовий</span>`
-                        : `<span style="padding:4px 8px;border-radius:8px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#f87171;font-size:0.7rem;font-weight:900;">🔴 Не підтвердив</span>`);
+                        ? `<span style="padding:4px 7px;border-radius:8px;background:rgba(34,197,94,0.22);border:1px solid #22c55e;color:#4ade80;font-size:0.68rem;font-weight:900;white-space:nowrap;">🟢 Готовий</span>`
+                        : `<span style="padding:4px 7px;border-radius:8px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#f87171;font-size:0.68rem;font-weight:900;white-space:nowrap;">🔴 Не підтвердив</span>`);
 
                 if (isStaff) {
                     const opts = [`<option value="">— Не призначено —</option>`].concat(
@@ -1335,16 +1386,16 @@
                         })
                     ).join('');
                     return `
-                        <div class="lineup-slot-row">
-                            <span class="slot-pos-pill">${posLabel}</span>
-                            <select class="prep-slot-sel" data-slot="${idx}" style="margin:0;padding:6px 8px;font-size:0.78rem;flex:1;">${opts}</select>
+                        <div style="background:#071326;border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:7px 8px;margin-bottom:6px;display:flex;align-items:center;gap:7px;">
+                            <span style="background:#1e293b;color:#38bdf8;font-weight:900;font-size:0.72rem;padding:5px 7px;border-radius:8px;min-width:42px;text-align:center;flex-shrink:0;">${posLabel}</span>
+                            <select class="prep-slot-sel" data-slot="${idx}" style="margin:0;padding:6px 8px;font-size:0.76rem;flex:1;min-width:0;">${opts}</select>
                             ${statusBadge}
                         </div>
                     `;
                 }
                 return `
-                    <div class="lineup-slot-row">
-                        <span class="slot-pos-pill">${posLabel}</span>
+                    <div style="background:#071326;border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:7px 8px;margin-bottom:6px;display:flex;align-items:center;gap:7px;">
+                        <span style="background:#1e293b;color:#38bdf8;font-weight:900;font-size:0.72rem;padding:5px 7px;border-radius:8px;min-width:42px;text-align:center;flex-shrink:0;">${posLabel}</span>
                         <div style="flex:1;min-width:0;font-weight:900;font-size:0.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
                             ${pid ? `${styledNickHTML(pid)} <span style="color:#94a3b8;font-size:0.7rem;">(OVR ${allPlayers[pid]?.ovr || 40})</span>` : '<span style="color:#64748b;">Очікується призначення</span>'}
                         </div>
@@ -1356,8 +1407,8 @@
             root.innerHTML = `
                 <div class="card-box" style="border-color:#facc15;">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                        <span style="font-weight:900;color:#facc15;font-size:0.88rem;">${prepMatch.isBotMatch ? '🤖 Підготовка до тренування (3 хв)' : '⚔️ Підготовка до кланового матчу (12 год)'}</span>
-                        <span id="prep-countdown-text" data-start-at="${prepMatch.startAt}" style="background:#071326;border:1px solid #38bdf8;color:#38bdf8;padding:3px 9px;border-radius:10px;font-weight:900;font-size:0.76rem;">--:--</span>
+                        <span style="font-weight:900;color:#facc15;font-size:0.86rem;">${prepMatch.isBotMatch ? '🤖 Підготовка до тренування (3 хв)' : '⚔️ Підготовка до кланового матчу (12 год)'}</span>
+                        <span id="prep-countdown-text" data-start-at="${prepMatch.startAt}" style="background:#071326;border:1px solid #38bdf8;color:#38bdf8;padding:3px 9px;border-radius:10px;font-weight:900;font-size:0.76rem;white-space:nowrap;">--:--</span>
                     </div>
                     <div style="font-size:0.92rem;font-weight:900;text-align:center;padding:6px 0;">
                         ${prepMatch.homeClanName} <span style="color:#facc15;">🆚</span> ${prepMatch.awayClanName}
@@ -1393,7 +1444,11 @@
 
             if (isStaff && document.getElementById('prep-formation-sel')) {
                 document.getElementById('prep-formation-sel').onchange = async (e) => {
-                    await fbRequest('PATCH', `/clan_matches/${prepMatch.id}/${sideKey}.json`, { formation: e.target.value });
+                    const val = e.target.value;
+                    e.target.blur();
+                    const healthyMembers = Object.keys(myClan?.members || {}).filter(pid => (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) === 0);
+                    const smartLineup = buildSmartInitialLineup(healthyMembers.length ? healthyMembers : Object.keys(myClan?.members || {}), val);
+                    await fbRequest('PATCH', `/clan_matches/${prepMatch.id}/${sideKey}.json`, { formation: val, lineup: smartLineup });
                     await loadMatchPage(true);
                 };
             }
@@ -1402,6 +1457,7 @@
                     sel.onchange = async (e) => {
                         const slotIdx = e.target.dataset.slot;
                         const chosenPid = e.target.value || null;
+                        e.target.blur();
                         await fbRequest('PUT', `/clan_matches/${prepMatch.id}/${sideKey}/lineup/${slotIdx}.json`, chosenPid);
                         await loadMatchPage(true);
                     };
@@ -1422,13 +1478,17 @@
                 };
             }
         }
+        let savedBotSelectVal = '0';
+
         function renderNoLiveMatchScreen(prepMatch) {
             if (prepMatch) {
                 renderPreparingMatchScreen(prepMatch);
                 return;
             }
             const root = document.getElementById('match-root');
-            const prevSelVal = document.getElementById('bot-difficulty-sel')?.value ?? '-1';
+            const existingSel = document.getElementById('bot-difficulty-sel');
+            if (existingSel) savedBotSelectVal = existingSel.value;
+
             const myRole = myClan?.members?.[myId]?.role || 'member';
             const isStaff = myRole === 'owner' || myRole === 'vice';
 
@@ -1483,11 +1543,11 @@
                     </div>
                     ${myClan ? (isStaff ? (leftToday > 0 ? `
                         <select id="bot-difficulty-sel">
-                            <option value="-1" ${prevSelVal === '-1' ? 'selected' : ''}>${tm('bot_opt_rnd')}</option>
-                            <option value="0" ${prevSelVal === '0' ? 'selected' : ''}>${tm('bot_opt_0')}</option>
-                            <option value="1" ${prevSelVal === '1' ? 'selected' : ''}>${tm('bot_opt_1')}</option>
-                            <option value="2" ${prevSelVal === '2' ? 'selected' : ''}>${tm('bot_opt_2')}</option>
-                            <option value="3" ${prevSelVal === '3' ? 'selected' : ''}>${tm('bot_opt_3')}</option>
+                            <option value="0" ${savedBotSelectVal === '0' ? 'selected' : ''}>${tm('bot_opt_0')}</option>
+                            <option value="1" ${savedBotSelectVal === '1' ? 'selected' : ''}>${tm('bot_opt_1')}</option>
+                            <option value="2" ${savedBotSelectVal === '2' ? 'selected' : ''}>${tm('bot_opt_2')}</option>
+                            <option value="3" ${savedBotSelectVal === '3' ? 'selected' : ''}>${tm('bot_opt_3')}</option>
+                            <option value="-1" ${savedBotSelectVal === '-1' ? 'selected' : ''}>${tm('bot_opt_rnd')}</option>
                         </select>
                         <button type="button" class="btn btn-green" id="btn-start-bot-match">${tm('btn_start_bot')}</button>
                     ` : `<div style="font-size:0.8rem; color:#f87171; font-weight:800; text-align:center; padding:8px; background:#0b1324; border-radius:10px;">${tm('bot_limit_done').replaceAll('{max}', MAX_DAILY_BOT_MATCHES)}</div>`)
@@ -1496,8 +1556,17 @@
                 </div>
                 ${rivalsBlockHtml}
             `;
+            const botSel = document.getElementById('bot-difficulty-sel');
+            if (botSel) {
+                botSel.onchange = () => { savedBotSelectVal = botSel.value; };
+            }
             const startBtn = document.getElementById('btn-start-bot-match');
-            if (startBtn) startBtn.onclick = () => startBotTrainingMatch(Number(document.getElementById('bot-difficulty-sel').value));
+            if (startBtn) {
+                startBtn.onclick = () => {
+                    const chosenMode = Number(document.getElementById('bot-difficulty-sel').value);
+                    startBotTrainingMatch(chosenMode);
+                };
+            }
 
             document.querySelectorAll('.btn-challenge-clan').forEach(btn => {
                 btn.onclick = async () => {
