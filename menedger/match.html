@@ -1433,7 +1433,7 @@
             const isStaff = myRole === 'owner' || myRole === 'vice';
 
             const todayKey = new Date().toISOString().slice(0, 10);
-            const usedToday = myClan && myClan.botMatchesDate === todayKey ? (Number(myClan.botMatchesCount) || 0 : 0);
+            const usedToday = myClan && myClan.botMatchesDate === todayKey ? (Number(myClan.botMatchesCount) || 0) : 0;
             const leftToday = Math.max(0, MAX_DAILY_BOT_MATCHES - usedToday);
             const limitColor = leftToday > 2 ? '#4ade80' : (leftToday > 0 ? '#facc15' : '#f87171');
 
