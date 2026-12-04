@@ -2082,7 +2082,6 @@
             renderer.render(scene, camera);
         }
         animate3D();
-
         function applyAllLocalizations() {
             const curLang = getLang();
             document.documentElement.lang = curLang;
@@ -2099,11 +2098,32 @@
             renderHUD();
         }
 
+        function normalizeManagerState() {
+            const rawPlots = mgrState.plots;
+            const fixedPlots = [null, null, null, null, null, null, null, null];
+            if (Array.isArray(rawPlots)) {
+                for (let i = 0; i < 8; i++) fixedPlots[i] = rawPlots[i] || null;
+            } else if (rawPlots && typeof rawPlots === 'object') {
+                Object.keys(rawPlots).forEach(k => {
+                    const idx = Number(k);
+                    if (idx >= 0 && idx < 8 && rawPlots[k]) fixedPlots[idx] = rawPlots[k];
+                });
+            }
+            mgrState.plots = fixedPlots;
+
+            const defSkills = { pac: 40, sta: 40, pas: 40, dri: 40, sho: 40, phy: 40, def: 40, gk: 40 };
+            mgrState.skills = { ...defSkills, ...(mgrState.skills && typeof mgrState.skills === 'object' ? mgrState.skills : {}) };
+        }
+
         async function initManagerBase() {
             try {
                 const cached = JSON.parse(localStorage.getItem('mgr_state_cache') || 'null');
                 if (cached) mgrState = { ...mgrState, ...cached };
             } catch (e) {}
+            normalizeManagerState();
+            applyAllLocalizations();
+            render3DPlots();
+
             const pData = await fbRequest('GET', `/players/${myId}.json`).catch(() => null);
             if (pData) {
                 if (pData.manager) mgrState = { ...mgrState, ...pData.manager };
@@ -2114,6 +2134,7 @@
                     localStorage.setItem('matches_won', String(syncedWins));
                 }
             }
+            normalizeManagerState();
             syncDailyAdsState();
             checkCompletedTimer();
             applyAllLocalizations();
