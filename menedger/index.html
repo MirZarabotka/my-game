@@ -1113,6 +1113,17 @@
 /* ║                   ПОЧАТОК ЧАСТИНИ 13 з 22                    ║ */
 /* ║   menedger/index.html (13/22): 3D-сцена бази, кампус, парк   ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+        function safeRoundRect(ctx, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+
         const vpEl = document.getElementById('base-3d-canvas');
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x93c5fd);
@@ -1164,8 +1175,7 @@
             ctx.fillRect(680, 260, 46, 346);
 
             ctx.fillStyle = '#52525b';
-            ctx.beginPath();
-            ctx.roundRect(580, 620, 360, 260, 16);
+            safeRoundRect(ctx, 580, 620, 360, 260, 16);
             ctx.fill();
             ctx.strokeStyle = '#3f3f46';
             ctx.lineWidth = 5;
@@ -1340,8 +1350,7 @@
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = bgColor;
-            ctx.beginPath();
-            ctx.roundRect(8, 8, canvas.width - 16, canvas.height - 16, 16);
+            safeRoundRect(ctx, 8, 8, canvas.width - 16, canvas.height - 16, 16);
             ctx.fill();
             ctx.strokeStyle = borderColor;
             ctx.lineWidth = 5;
@@ -1578,24 +1587,32 @@
                 } else {
                     obj = new THREE.Group();
                     const pad = new THREE.Mesh(
-                        new THREE.BoxGeometry(3.25, 0.14, 3.25),
-                        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 })
+                        new THREE.BoxGeometry(3.35, 0.22, 3.35),
+                        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.75 })
                     );
-                    pad.position.y = 0.07;
-                    const border = new THREE.Mesh(
-                        new THREE.RingGeometry(0.95, 1.25, 24),
-                        new THREE.MeshBasicMaterial({ color: 0x0284c7, side: THREE.DoubleSide })
+                    pad.position.y = 0.11;
+
+                    const innerPad = new THREE.Mesh(
+                        new THREE.BoxGeometry(2.95, 0.24, 2.95),
+                        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.6 })
                     );
-                    border.rotation.x = -Math.PI / 2;
-                    border.position.y = 0.16;
+                    innerPad.position.y = 0.12;
+
+                    const postMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 });
+                    [[-1.55, -1.55], [1.55, -1.55], [-1.55, 1.55], [1.55, 1.55]].forEach(([px, pz]) => {
+                        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.55, 8), postMat);
+                        post.position.set(px, 0.32, pz);
+                        obj.add(post);
+                    });
+
                     const spr = makeLabelSprite(`+ #${i + 1}`, '#ffffff', '#0284c7', '#0f172a');
-                    spr.position.y = 1.25;
-                    obj.add(pad, border, spr);
+                    spr.position.y = 1.45;
+                    obj.add(pad, innerPad, spr);
                 }
 
                 obj.position.set(coord.x, 0, coord.z);
                 obj.traverse(ch => {
-                    if (ch.isMesh) {
+                    if (ch.isMesh || ch.isSprite) {
                         ch.userData.plotIdx = i;
                         interactiveMeshes.push(ch);
                     }
