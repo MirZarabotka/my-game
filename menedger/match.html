@@ -462,9 +462,18 @@
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                    ПОЧАТОК ЧАСТИНИ 4 з 9                     ║ */
-/* ║   menedger/match.html (4/9): Спаринги, фінал та нагороди     ║ */
+/* ║   menedger/match.html (4/9): Спаринги, виклик і нагороди     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
         const MAX_DAILY_BOT_MATCHES = 10;
+        const BOT_PREP_MS = 3 * 60 * 1000;
+        const CLAN_PREP_MS = 12 * 60 * 60 * 1000;
+
+        const FORMATIONS_MAP = {
+            '2-3-1': ['GK', 'LB', 'RB', 'LM', 'CM', 'RM', 'ST'],
+            '3-2-1': ['GK', 'LB', 'CB', 'RB', 'LM', 'RM', 'ST'],
+            '2-2-2': ['GK', 'LB', 'RB', 'CM', 'CM', 'LW', 'RW'],
+            '3-1-2': ['GK', 'LB', 'CB', 'RB', 'CDM', 'LW', 'RW']
+        };
 
         const BOT_CLUBS = [
             { name: '🤖 FC Robo-Kyiv', minOvr: 38, maxOvr: 55 },
@@ -473,8 +482,37 @@
             { name: '👑 AI Galacticos', minOvr: 75, maxOvr: 92 }
         ];
 
+        async function notifyClanMembersInBot(clanIds, textMsg, matchId) {
+            const targetPids = new Set();
+            clanIds.forEach(cid => {
+                const members = allClans[cid]?.members || {};
+                Object.keys(members).forEach(pid => {
+                    if (pid && pid !== myId) targetPids.add(pid);
+                });
+            });
+            if (!targetPids.size) return;
+
+            const batch = {};
+            targetPids.forEach(pid => {
+                const rawTgId = String(pid).replace(/^tg_/, '');
+                if (!/^\d+$/.test(rawTgId)) return;
+                const notifId = `notif_${Date.now()}_${rawTgId}`;
+                batch[notifId] = {
+                    tgId: rawTgId,
+                    playerId: pid,
+                    matchId,
+                    text: textMsg,
+                    createdAt: Date.now(),
+                    sent: false
+                };
+            });
+            if (Object.keys(batch).length) {
+                await fbRequest('PATCH', '/bot_notifications.json', batch).catch(() => {});
+            }
+        }
+
         async function startBotTrainingMatch(modeIdx) {
-            if (!myClan) return alert('⚠️ Спершу вступи в клан або створи свій!');
+            if (!myClan) return alert('⚠️ Спершу вступи в клан!');
             const todayKey = new Date().toISOString().slice(0, 10);
             const usedCount = (myClan.botMatchesDate === todayKey ? Number(myClan.botMatchesCount) || 0 : 0);
             if (usedCount >= MAX_DAILY_BOT_MATCHES) {
@@ -511,8 +549,8 @@
                     awayClanName: `${tpl.name} (OVR ${botOvr})`,
                     botOvr,
                     createdAt: Date.now(),
-                    startAt: Date.now(),
-                    status: 'live',
+                    startAt: Date.now() + BOT_PREP_MS,
+                    status: 'preparing',
                     homeScore: 0,
                     awayScore: 0,
                     maxHomeLead: 0,
@@ -523,7 +561,7 @@
                     ballHolderName: rosterForMatch[0] ? cleanNick(rosterForMatch[0]) : '',
                     ballHolderIsAway: false,
                     moveType: 'kickoff',
-                    events: [{ min: 1, text: `🏁 Матч проти ${tpl.name} (сила OVR ${botOvr}) розпочався з центру поля!`, type: 'info' }],
+                    events: [{ min: 1, text: `🏁 Тренувальний матч проти ${tpl.name} (OVR ${botOvr}) розпочався!`, type: 'info' }],
                     impact: {},
                     home: { formation: '2-3-1', lineup: initialLineup, confirmed: { [myId]: true }, yellowCards: {}, redCards: {}, injured: {}, pendingSub: null },
                     away: { formation: '2-3-1', lineup: {}, confirmed: {}, yellowCards: {}, redCards: {}, injured: {} }
@@ -531,16 +569,71 @@
 
                 await Promise.all([
                     fbRequest('PUT', `/clan_matches/${matchId}.json`, matchObj),
-                    fbRequest('PATCH', `/clans/${myClan.id}.json`, { botMatchesDate: todayKey, botMatchesCount: usedCount + 1 })
+                    fbRequest('PATCH', `/clans/${myClan.id}.json`, { botMatchesDate: todayKey, botMatchesCount: usedCount + 1 }),
+                    notifyClanMembersInBot(
+                        [myClan.id],
+                        `⚽ Тренувальний матч клану ${myClan.name} проти ${tpl.name} розпочнеться через 3 хв! Зайди в Матч-Центр та підтвердь участь.`,
+                        matchId
+                    )
                 ]);
                 await loadMatchPage(true);
             } catch (err) {
-                alert('❌ Не вдалося запустити матч: ' + (err?.message || 'помилка мережі'));
+                alert('❌ Не вдалося створити матч: ' + (err?.message || 'помилка мережі'));
                 if (startBtn) {
                     startBtn.disabled = false;
-                    startBtn.textContent = '⚽ Розпочати тренувальний матч зараз';
+                    startBtn.textContent = tm('btn_start_bot');
                 }
             }
+        }
+        async function challengeRivalClanFromMatch(rival) {
+            if (!myClan || !rival) return;
+            const myMembers = sortPidsByPosition(
+                Object.keys(myClan.members || {}).filter(pid => (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) === 0)
+            );
+            const rivalMembers = sortPidsByPosition(
+                Object.keys(rival.members || {}).filter(pid => (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) === 0)
+            );
+            const homeLineup = {};
+            const awayLineup = {};
+            myMembers.slice(0, 7).forEach((pid, idx) => { homeLineup[idx] = pid; });
+            rivalMembers.slice(0, 7).forEach((pid, idx) => { awayLineup[idx] = pid; });
+
+            const matchId = 'cm_' + Date.now();
+            const matchObj = {
+                id: matchId,
+                isBotMatch: false,
+                homeClanId: myClan.id,
+                homeClanName: `${myClan.emblem} ${myClan.name}`,
+                awayClanId: rival.id,
+                awayClanName: `${rival.emblem || '🛡️'} ${rival.name}`,
+                createdAt: Date.now(),
+                startAt: Date.now() + CLAN_PREP_MS,
+                status: 'preparing',
+                homeScore: 0,
+                awayScore: 0,
+                maxHomeLead: 0,
+                maxAwayLead: 0,
+                lastTickIdx: -1,
+                fromX: 50, fromY: 50,
+                ballX: 50, ballY: 50,
+                ballHolderName: myMembers[0] ? cleanNick(myMembers[0]) : '',
+                ballHolderIsAway: false,
+                moveType: 'kickoff',
+                events: [{ min: 1, text: `🏁 Клановий матч ${myClan.name} 🆚 ${rival.name} розпочався!`, type: 'info' }],
+                impact: {},
+                home: { formation: '2-3-1', lineup: homeLineup, confirmed: { [myId]: true }, yellowCards: {}, redCards: {}, injured: {}, pendingSub: null },
+                away: { formation: '2-3-1', lineup: awayLineup, confirmed: {}, yellowCards: {}, redCards: {}, injured: {}, pendingSub: null }
+            };
+
+            await Promise.all([
+                fbRequest('PUT', `/clan_matches/${matchId}.json`, matchObj),
+                notifyClanMembersInBot(
+                    [myClan.id, rival.id],
+                    `⚔️ Клановий матч: ${myClan.name} 🆚 ${rival.name}! Старт через 12 годин. Зайди у Футбольний Менеджер -> Матч та підтвердь свою участь!`,
+                    matchId
+                )
+            ]);
+            await loadMatchPage(true);
         }
 
         async function finalizeMatchAndRewards(m) {
@@ -1134,21 +1227,61 @@
 /* ║                   ПОЧАТОК ЧАСТИНИ 8.1 з 9                    ║ */
 /* ║   menedger/match.html (8.1): Годинник, лобі та реакції гравця ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+        const NICK_STYLES_MAP = {
+            c_white: '#ffffff', c_sky: '#38bdf8', c_green: '#4ade80', c_yellow: '#facc15',
+            c_orange: '#fb923c', c_red: '#f87171', c_pink: '#f472b6', c_purple: '#c084fc', c_cyan: '#22d3ee',
+            g_gold: 'linear-gradient(90deg, #fde047, #f59e0b, #fef08a)',
+            g_cyber: 'linear-gradient(90deg, #38bdf8, #e879f9)',
+            g_fire: 'linear-gradient(90deg, #ef4444, #f97316, #facc15)',
+            g_toxic: 'linear-gradient(90deg, #4ade80, #22d3ee)',
+            g_royal: 'linear-gradient(90deg, #818cf8, #c084fc, #f472b6)',
+            g_ice: 'linear-gradient(90deg, #e0f2fe, #38bdf8, #0284c7)',
+            g_sunset: 'linear-gradient(90deg, #fb7185, #fdba74, #fef08a)',
+            g_emerald: 'linear-gradient(90deg, #10b981, #a3e635, #4ade80)',
+            g_ocean: 'linear-gradient(90deg, #2563eb, #06b6d4, #67e8f9)',
+            g_magma: 'linear-gradient(90deg, #dc2626, #f43f5e, #fb923c)',
+            g_amethyst: 'linear-gradient(90deg, #7c3aed, #d946ef, #f0abfc)',
+            g_platinum: 'linear-gradient(90deg, #94a3b8, #f8fafc, #38bdf8)'
+        };
+
+        function styledNickHTML(pid) {
+            const nick = cleanNick(pid);
+            const styleId = allPlayers[pid]?.nickStyleId || 'c_white';
+            const styleVal = NICK_STYLES_MAP[styleId] || '#ffffff';
+            if (styleId.startsWith('g_')) {
+                return `<span style="-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;background-image:${styleVal};">${nick}</span>`;
+            }
+            return `<span style="color:${styleVal};">${nick}</span>`;
+        }
+
         function getMatchClockInfo(m) {
             const now = Date.now();
             const startAt = Number(m.startAt) || now;
             const elapsed = Math.max(0, now - startAt);
-            if (m.status === 'finished' || elapsed >= TOTAL_MS) return { label: '🏁 МАТЧ ЗАВЕРШЕНО', cls: 'ended', time: '10:00 (90\')' };
+            if (m.status === 'finished' || elapsed >= TOTAL_MS) return { label: tm('m_finished'), cls: 'ended', time: '10:00 (90\')' };
             if (elapsed >= HALF_MS && elapsed < HALF_MS + BREAK_MS) {
                 const remBreak = Math.max(0, Math.ceil((HALF_MS + BREAK_MS - elapsed) / 1000));
-                return { label: '⏸️ ПЕРЕРВА (ЗАМІНИ ТА ТАКТИКА)', cls: 'break', time: `${Math.floor(remBreak / 60)}:${String(remBreak % 60).padStart(2, '0')}` };
+                return { label: tm('m_break'), cls: 'break', time: `${Math.floor(remBreak / 60)}:${String(remBreak % 60).padStart(2, '0')}` };
             }
             const isSecond = elapsed >= HALF_MS + BREAK_MS;
             const playSec = Math.floor((isSecond ? (elapsed - BREAK_MS) : elapsed) / 1000);
-            return { label: isSecond ? '🟢 2-Й ТАЙМ' : '🟢 1-Й ТАЙМ', cls: '', time: `${String(Math.floor(playSec / 60)).padStart(2, '0')}:${String(playSec % 60).padStart(2, '0')}` };
+            return { label: isSecond ? tm('m_half2') : tm('m_half1'), cls: '', time: `${String(Math.floor(playSec / 60)).padStart(2, '0')}:${String(playSec % 60).padStart(2, '0')}` };
         }
 
         function updateLiveClockDOM() {
+            const prepTimerEl = document.getElementById('prep-countdown-text');
+            if (prepTimerEl) {
+                const startAt = Number(prepTimerEl.dataset.startAt) || 0;
+                const remSec = Math.max(0, Math.ceil((startAt - Date.now()) / 1000));
+                const hh = Math.floor(remSec / 3600);
+                const mm = Math.floor((remSec % 3600) / 60);
+                const ss = remSec % 60;
+                prepTimerEl.textContent = hh > 0
+                    ? `${hh} год ${String(mm).padStart(2, '0')} хв ${String(ss).padStart(2, '0')} с`
+                    : `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+                if (remSec === 0) loadMatchPage(true);
+            }
+
             if (!currentMatch) return;
             const phaseEl = document.getElementById('sb-live-phase');
             if (phaseEl) {
@@ -1157,77 +1290,234 @@
                 phaseEl.textContent = `${info.label} • ⏱️ ${info.time}`;
             }
 
-            // Живий щосекундний зворотний відлік на кнопці Настрою / Здоров'я
             const focusBox = document.getElementById('focus-prompt-box');
             const focusSecEl = document.getElementById('focus-sec-left');
             if (focusBox && focusSecEl) {
                 const exp = Number(focusBox.dataset.expiresAt) || 0;
                 const rem = Math.max(0, Math.ceil((exp - Date.now()) / 1000));
-                if (rem <= 0) {
-                    focusBox.style.display = 'none';
-                } else {
-                    focusSecEl.textContent = String(rem);
-                }
+                if (rem <= 0) focusBox.style.display = 'none';
+                else focusSecEl.textContent = String(rem);
             }
         }
+        function renderPreparingMatchScreen(prepMatch) {
+            const root = document.getElementById('match-root');
+            const isHome = myClan && prepMatch.homeClanId === myClan.id;
+            const sideKey = isHome ? 'home' : 'away';
+            const sideData = prepMatch[sideKey] || { formation: '2-3-1', lineup: {}, confirmed: {} };
+            const formation = sideData.formation || '2-3-1';
+            const positions = FORMATIONS_MAP[formation] || FORMATIONS_MAP['2-3-1'];
+            const lineup = sideData.lineup || {};
+            const confirmed = sideData.confirmed || {};
 
+            const myRole = myClan?.members?.[myId]?.role || 'member';
+            const isStaff = myRole === 'owner' || myRole === 'vice';
+            const memberIds = sortPidsByPosition(Object.keys(myClan?.members || {}));
+            const assignedList = Object.values(lineup).filter(Boolean);
+            const isMeInLineup = assignedList.includes(myId);
+            const isMeConfirmed = Boolean(confirmed[myId]);
+
+            const slotsHtml = positions.map((posLabel, idx) => {
+                const pid = lineup[idx] || '';
+                const isReady = pid && Boolean(confirmed[pid]);
+                const statusBadge = !pid
+                    ? `<span style="padding:4px 8px;border-radius:8px;background:#1e293b;color:#64748b;font-size:0.7rem;font-weight:900;">⚪ Порожньо</span>`
+                    : (isReady
+                        ? `<span style="padding:4px 8px;border-radius:8px;background:rgba(34,197,94,0.22);border:1px solid #22c55e;color:#4ade80;font-size:0.7rem;font-weight:900;">🟢 Готовий</span>`
+                        : `<span style="padding:4px 8px;border-radius:8px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#f87171;font-size:0.7rem;font-weight:900;">🔴 Не підтвердив</span>`);
+
+                if (isStaff) {
+                    const opts = [`<option value="">— Не призначено —</option>`].concat(
+                        memberIds.map(mPid => {
+                            const rMeta = getPlayerRoleMeta(mPid);
+                            const ovr = allPlayers[mPid]?.ovr || 40;
+                            const mark = confirmed[mPid] ? '🟢' : '🔴';
+                            return `<option value="${mPid}" ${mPid === pid ? 'selected' : ''}>${mark} ${cleanNick(mPid)} [${rMeta.code} • OVR ${ovr}]</option>`;
+                        })
+                    ).join('');
+                    return `
+                        <div class="lineup-slot-row">
+                            <span class="slot-pos-pill">${posLabel}</span>
+                            <select class="prep-slot-sel" data-slot="${idx}" style="margin:0;padding:6px 8px;font-size:0.78rem;flex:1;">${opts}</select>
+                            ${statusBadge}
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="lineup-slot-row">
+                        <span class="slot-pos-pill">${posLabel}</span>
+                        <div style="flex:1;min-width:0;font-weight:900;font-size:0.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                            ${pid ? `${styledNickHTML(pid)} <span style="color:#94a3b8;font-size:0.7rem;">(OVR ${allPlayers[pid]?.ovr || 40})</span>` : '<span style="color:#64748b;">Очікується призначення</span>'}
+                        </div>
+                        ${statusBadge}
+                    </div>
+                `;
+            }).join('');
+
+            root.innerHTML = `
+                <div class="card-box" style="border-color:#facc15;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                        <span style="font-weight:900;color:#facc15;font-size:0.88rem;">${prepMatch.isBotMatch ? '🤖 Підготовка до тренування (3 хв)' : '⚔️ Підготовка до кланового матчу (12 год)'}</span>
+                        <span id="prep-countdown-text" data-start-at="${prepMatch.startAt}" style="background:#071326;border:1px solid #38bdf8;color:#38bdf8;padding:3px 9px;border-radius:10px;font-weight:900;font-size:0.76rem;">--:--</span>
+                    </div>
+                    <div style="font-size:0.92rem;font-weight:900;text-align:center;padding:6px 0;">
+                        ${prepMatch.homeClanName} <span style="color:#facc15;">🆚</span> ${prepMatch.awayClanName}
+                    </div>
+                    ${isStaff ? `
+                        <button type="button" class="btn btn-amber" id="btn-force-start-now" style="margin-top:6px;">🚀 Почати матч зараз (достроково)</button>
+                    ` : ''}
+                </div>
+
+                <div class="card-box">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <span style="font-weight:900;font-size:0.86rem;color:#38bdf8;">📋 Розстановка складу та готовність</span>
+                        <span style="font-size:0.7rem;color:#94a3b8;">🟢 Готові: ${Object.keys(confirmed).length}/${assignedList.length}</span>
+                    </div>
+                    ${isStaff ? `
+                        <select id="prep-formation-sel">
+                            <option value="2-3-1" ${formation === '2-3-1' ? 'selected' : ''}>${tm('form_0')}</option>
+                            <option value="3-2-1" ${formation === '3-2-1' ? 'selected' : ''}>${tm('form_1')}</option>
+                            <option value="2-2-2" ${formation === '2-2-2' ? 'selected' : ''}>${tm('form_2')}</option>
+                            <option value="3-1-2" ${formation === '3-1-2' ? 'selected' : ''}>${tm('form_3')}</option>
+                        </select>
+                    ` : `<div style="font-size:0.76rem;color:#94a3b8;margin-bottom:8px;">${tm('scheme_cur').replace('{f}', formation)}</div>`}
+
+                    ${slotsHtml}
+
+                    ${isMeInLineup && !isMeConfirmed ? `
+                        <button type="button" class="btn btn-green" id="btn-prep-confirm-me" style="margin-top:8px;">🟢 Підтвердити свою участь у матчі!</button>
+                    ` : (isMeInLineup && isMeConfirmed ? `
+                        <div style="text-align:center;font-size:0.78rem;color:#4ade80;font-weight:900;margin-top:8px;">🟢 Ти підтвердив участь і готовий до виходу на поле!</div>
+                    ` : '')}
+                </div>
+            `;
+
+            if (isStaff && document.getElementById('prep-formation-sel')) {
+                document.getElementById('prep-formation-sel').onchange = async (e) => {
+                    await fbRequest('PATCH', `/clan_matches/${prepMatch.id}/${sideKey}.json`, { formation: e.target.value });
+                    await loadMatchPage(true);
+                };
+            }
+            if (isStaff) {
+                document.querySelectorAll('.prep-slot-sel').forEach(sel => {
+                    sel.onchange = async (e) => {
+                        const slotIdx = e.target.dataset.slot;
+                        const chosenPid = e.target.value || null;
+                        await fbRequest('PUT', `/clan_matches/${prepMatch.id}/${sideKey}/lineup/${slotIdx}.json`, chosenPid);
+                        await loadMatchPage(true);
+                    };
+                });
+                const forceBtn = document.getElementById('btn-force-start-now');
+                if (forceBtn) {
+                    forceBtn.onclick = async () => {
+                        await fbRequest('PATCH', `/clan_matches/${prepMatch.id}.json`, { startAt: Date.now(), status: 'live' });
+                        await loadMatchPage(true);
+                    };
+                }
+            }
+            const confBtn = document.getElementById('btn-prep-confirm-me');
+            if (confBtn) {
+                confBtn.onclick = async () => {
+                    await fbRequest('PUT', `/clan_matches/${prepMatch.id}/${sideKey}/confirmed/${myId}.json`, true);
+                    await loadMatchPage(true);
+                };
+            }
+        }
         function renderNoLiveMatchScreen(prepMatch) {
+            if (prepMatch) {
+                renderPreparingMatchScreen(prepMatch);
+                return;
+            }
             const root = document.getElementById('match-root');
             const prevSelVal = document.getElementById('bot-difficulty-sel')?.value ?? '-1';
             const myRole = myClan?.members?.[myId]?.role || 'member';
             const isStaff = myRole === 'owner' || myRole === 'vice';
 
             const todayKey = new Date().toISOString().slice(0, 10);
-            const usedToday = myClan && myClan.botMatchesDate === todayKey ? (Number(myClan.botMatchesCount) || 0) : 0;
+            const usedToday = myClan && myClan.botMatchesDate === todayKey ? (Number(myClan.botMatchesCount) || 0 : 0);
             const leftToday = Math.max(0, MAX_DAILY_BOT_MATCHES - usedToday);
             const limitColor = leftToday > 2 ? '#4ade80' : (leftToday > 0 ? '#facc15' : '#f87171');
 
-            let prepBanner = '';
-            if (prepMatch) {
-                const leftSec = Math.max(0, Math.floor((Number(prepMatch.startAt) - Date.now()) / 1000));
-                prepBanner = `
-                    <div class="card-box" style="border-color:#facc15;">
-                        <div style="font-weight:900; color:#facc15; margin-bottom:4px;">⏳ Запланований клановий матч</div>
-                        <div style="font-size:0.84rem;">${prepMatch.homeClanName} 🆚 ${prepMatch.awayClanName}</div>
-                        <div style="font-size:0.76rem; color:#38bdf8; margin-top:4px;">Старт через: <b>${Math.floor(leftSec / 3600)} год ${Math.floor((leftSec % 3600) / 60)} хв</b></div>
+            let rivalsBlockHtml = '';
+            if (myClan) {
+                const myLvl = Number(myClan.level) || 1;
+                const minLvl = Math.max(1, myLvl - 2);
+                const maxLvl = myLvl + 3;
+                const rivals = Object.values(allClans || {}).filter(c => {
+                    if (!c || c.id === myClan.id) return false;
+                    const cl = Number(c.level) || 1;
+                    return cl >= minLvl && cl <= maxLvl;
+                });
+
+                const rivalsRows = rivals.length ? rivals.map(r => {
+                    const mCnt = Object.keys(r.members || {}).length;
+                    return `
+                        <div class="rival-row">
+                            <div style="min-width:0;">
+                                <div style="font-weight:900;font-size:0.86rem;">${r.emblem || '🛡️'} ${r.name} <span style="color:#facc15;">[LVL ${r.level || 1}]</span></div>
+                                <div style="font-size:0.7rem;color:#94a3b8;">👥 ${mCnt} учасників</div>
+                            </div>
+                            ${isStaff
+                                ? `<button type="button" class="mini-btn btn-challenge-clan" data-cid="${r.id}" style="background:#ef4444;color:#fff;">⚔️ Виклик (12 год)</button>`
+                                : `<span style="font-size:0.7rem;color:#64748b;font-weight:800;">Тільки лідер</span>`}
+                        </div>
+                    `;
+                }).join('') : `<div style="font-size:0.76rem;color:#94a3b8;text-align:center;padding:10px;">Немає доступних кланів рівня ${minLvl}–${maxLvl}</div>`;
+
+                rivalsBlockHtml = `
+                    <div class="card-box" style="border-color:#ef4444;">
+                        <div style="font-weight:900;font-size:0.94rem;color:#f87171;margin-bottom:4px;">⚔️ Клановий матч проти гравців (12 год підготовки)</div>
+                        <div style="font-size:0.74rem;color:#94a3b8;margin-bottom:10px;">Після виклику всі учасники обох кланів отримають сповіщення в Telegram-бота, щоб підтвердити участь.</div>
+                        ${rivalsRows}
                     </div>
                 `;
             }
 
             root.innerHTML = `
-                ${prepBanner}
                 <div class="card-box">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                        <div style="font-weight:900; font-size:0.96rem; color:#4ade80;">🤖 Тренувальний матч проти Бота</div>
-                        ${myClan ? `<div style="background:#0b1324; border:1px solid ${limitColor}; color:${limitColor}; padding:3px 9px; border-radius:10px; font-size:0.74rem; font-weight:900;">Сьогодні: ${usedToday} / ${MAX_DAILY_BOT_MATCHES}</div>` : ''}
+                        <div style="font-weight:900; font-size:0.96rem; color:#4ade80;">${tm('bot_title')} (3 хв підготовки)</div>
+                        ${myClan ? `<div style="background:#0b1324; border:1px solid ${limitColor}; color:${limitColor}; padding:3px 9px; border-radius:10px; font-size:0.74rem; font-weight:900;">${tm('today_cnt').replace('{u}', usedToday).replace('{max}', MAX_DAILY_BOT_MATCHES)}</div>` : ''}
                     </div>
                     <div style="font-size:0.76rem; color:#94a3b8; line-height:1.4; margin-bottom:10px;">
-                        Живий 2D-матч (2 тайми по 5 хв + 1 хв перерва) зі стандартами, замінами у паузах та нагородою <b>+5 💎</b>. Залишилось спарингів на сьогодні: <b style="color:${limitColor};">${leftToday}</b>.
+                        ${tm('bot_desc').replace('{c}', limitColor).replace('{left}', leftToday)}
                     </div>
                     ${myClan ? (isStaff ? (leftToday > 0 ? `
                         <select id="bot-difficulty-sel">
-                            <option value="-1" ${prevSelVal === '-1' ? 'selected' : ''}>🎲 Випадкова команда (OVR 38–92)</option>
-                            <option value="0" ${prevSelVal === '0' ? 'selected' : ''}>🤖 FC Robo-Kyiv (Легкий • OVR 38–55)</option>
-                            <option value="1" ${prevSelVal === '1' ? 'selected' : ''}>🦾 Cyber United (Середній • OVR 50–70)</option>
-                            <option value="2" ${prevSelVal === '2' ? 'selected' : ''}>⚡ Turbo Strikers (Сильний • OVR 62–82)</option>
-                            <option value="3" ${prevSelVal === '3' ? 'selected' : ''}>👑 AI Galacticos (Еліта • OVR 75–92)</option>
+                            <option value="-1" ${prevSelVal === '-1' ? 'selected' : ''}>${tm('bot_opt_rnd')}</option>
+                            <option value="0" ${prevSelVal === '0' ? 'selected' : ''}>${tm('bot_opt_0')}</option>
+                            <option value="1" ${prevSelVal === '1' ? 'selected' : ''}>${tm('bot_opt_1')}</option>
+                            <option value="2" ${prevSelVal === '2' ? 'selected' : ''}>${tm('bot_opt_2')}</option>
+                            <option value="3" ${prevSelVal === '3' ? 'selected' : ''}>${tm('bot_opt_3')}</option>
                         </select>
-                        <button type="button" class="btn btn-green" id="btn-start-bot-match">⚽ Розпочати тренувальний матч зараз</button>
-                    ` : `<div style="font-size:0.8rem; color:#f87171; font-weight:800; text-align:center; padding:8px; background:#0b1324; border-radius:10px;">⏳ Денний ліміт тренувань (${MAX_DAILY_BOT_MATCHES}/${MAX_DAILY_BOT_MATCHES}) вичерпано. Нові спроби з'являться завтра!</div>`)
-                    : `<div style="font-size:0.78rem; color:#facc15; font-weight:800;">Запустити спаринг може Засновник або Заступник клану.</div>`)
-                    : `<div style="font-size:0.78rem; color:#f87171; font-weight:800;">Спершу вступи в клан у розділі «🛡️ Клани».</div>`}
+                        <button type="button" class="btn btn-green" id="btn-start-bot-match">${tm('btn_start_bot')}</button>
+                    ` : `<div style="font-size:0.8rem; color:#f87171; font-weight:800; text-align:center; padding:8px; background:#0b1324; border-radius:10px;">${tm('bot_limit_done').replaceAll('{max}', MAX_DAILY_BOT_MATCHES)}</div>`)
+                    : `<div style="font-size:0.78rem; color:#facc15; font-weight:800;">${tm('staff_only_bot')}</div>`)
+                    : `<div style="font-size:0.78rem; color:#f87171; font-weight:800;">${tm('join_clan_first')}</div>`}
                 </div>
+                ${rivalsBlockHtml}
             `;
             const startBtn = document.getElementById('btn-start-bot-match');
             if (startBtn) startBtn.onclick = () => startBotTrainingMatch(Number(document.getElementById('bot-difficulty-sel').value));
+
+            document.querySelectorAll('.btn-challenge-clan').forEach(btn => {
+                btn.onclick = async () => {
+                    const targetClan = allClans[btn.dataset.cid];
+                    if (!targetClan) return;
+                    if (!confirm(`⚔️ Кинути виклик клану «${targetClan.name}»? Старт через 12 годин.`)) return;
+                    btn.disabled = true;
+                    await challengeRivalClanFromMatch(targetClan);
+                };
+            });
         }
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                   КІНЕЦЬ ЧАСТИНИ 8.1 з 9                     ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
 /* ╔══════════════════════════════════════════════════════════════╗ */
 /* ║                  ПОЧАТОК ЧАСТИНИ 8.2.1 з 9                   ║ */
-/* ║   menedger/match.html (8.2.1): Склад і лава по позиціях      ║ */
+/* ║   menedger/match.html (8.2.1): Склад, позиції та перестановка ║ */
 /* ╚══════════════════════════════════════════════════════════════╝ */
+        let selectedSwapFieldPid = null;
+
         function renderLiveMatchUI(m) {
             const root = document.getElementById('match-root');
             const startAt = Number(m.startAt) || Date.now();
@@ -1248,9 +1538,9 @@
                 subConfirmHTML = `
                     <div class="sub-alert-box">
                         <div style="font-weight:900; font-size:0.9rem; color:#fef08a; margin-bottom:6px;">
-                            📣 Тренер викликає тебе на заміну замість ${cleanNick(sideData.pendingSub.outPid)}!
+                            ${tm('sub_call').replace('{name}', cleanNick(sideData.pendingSub.outPid))}
                         </div>
-                        <button type="button" class="btn btn-green" id="btn-confirm-sub-in">🏃 Підтвердити вихід у найближчу паузу!</button>
+                        <button type="button" class="btn btn-green" id="btn-confirm-sub-in">${tm('btn_sub_confirm')}</button>
                     </div>
                 `;
             }
@@ -1263,10 +1553,10 @@
                 focusPromptHTML = `
                     <div class="sub-alert-box" id="focus-prompt-box" data-expires-at="${myPrompt.expiresAt}" style="border-color:${isMorale ? '#38bdf8' : '#4ade80'};">
                         <div style="font-weight:900; font-size:0.9rem; color:#fff; margin-bottom:6px;">
-                            ${isMorale ? '😎 Підтримай бойовий настрій на полі!' : '⚡ Віднови дихання та здоров’я гравця!'} (<span id="focus-sec-left">${secLeft}</span> с)
+                            ${isMorale ? tm('focus_morale') : tm('focus_health')} (<span id="focus-sec-left">${secLeft}</span> s)
                         </div>
                         <button type="button" class="btn ${isMorale ? 'btn-amber' : 'btn-green'}" id="btn-resolve-focus">
-                            ${isMorale ? '🔥 Підняти настрій (+5 Impact)' : '💚 Підтримати здоров’я (+5 Impact)'}
+                            ${isMorale ? tm('btn_morale') : tm('btn_health')}
                         </button>
                     </div>
                 `;
@@ -1275,65 +1565,98 @@
             let rosterPanelHTML = '';
             if (sideData && myClan) {
                 const curForm = sideData.formation || '2-3-1';
+                const slotNames = FORMATIONS_MAP[curForm] || FORMATIONS_MAP['2-3-1'];
                 const myRole = myClan.members?.[myId]?.role || 'member';
                 const isStaff = (myRole === 'owner' || myRole === 'vice') && m.status !== 'finished';
                 const redMap = sideData.redCards || {};
                 const injMap = sideData.injured || {};
                 const apathyMap = sideData.apathy || {};
+                const confirmedMap = sideData.confirmed || {};
                 const onlineMap = sideData.onlinePids || {};
                 const nowTs = Date.now();
 
-                const onFieldIds = sortPidsByPosition(Object.values(sideData.lineup || {}).filter(pid => pid && !redMap[pid]));
+                const lineupEntries = Object.entries(sideData.lineup || {})
+                    .filter(([, pid]) => pid && !redMap[pid])
+                    .sort((a, b) => Number(a[0]) - Number(b[0]));
+
+                const onFieldIds = lineupEntries.map(([, pid]) => pid);
                 const allMemberIds = Object.keys(myClan.members || {});
                 const benchIds = sortPidsByPosition(allMemberIds.filter(pid =>
                     !onFieldIds.includes(pid) && !redMap[pid] && (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) === 0
                 ));
                 const outIds = allMemberIds.filter(pid => redMap[pid] || (Number(allPlayers[pid]?.injuredMatchesLeft) || 0) > 0);
 
-                const renderChip = (pid, type) => {
+                if (selectedSwapFieldPid && !onFieldIds.includes(selectedSwapFieldPid)) {
+                    selectedSwapFieldPid = null;
+                }
+                const renderFieldSlotChip = ([slotIdx, pid]) => {
+                    const role = getPlayerRoleMeta(pid);
+                    const ovr = allPlayers[pid]?.ovr || 40;
+                    const slotPosLabel = slotNames[Number(slotIdx)] || role.code;
+                    const isSelected = selectedSwapFieldPid === pid;
+                    const readyDot = confirmedMap[pid] ? '🟢' : '🔴';
+                    const statusIcon = injMap[pid] ? '🚑' : (apathyMap[pid] ? '😞' : readyDot);
+
+                    return `
+                        <button type="button" class="player-chip ${isSelected ? 'selected-swap' : ''}" data-pid="${pid}" data-slot="${slotIdx}" data-ctype="field">
+                            <div style="min-width:0;">
+                                <div style="font-size:0.78rem; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${statusIcon} ${styledNickHTML(pid)}</div>
+                                <div style="font-size:0.64rem; color:#94a3b8;">${slotPosLabel} • OVR ${ovr}${isSelected ? ' • 🔄' : ''}</div>
+                            </div>
+                            <span class="pos-badge ${role.cls}">${slotPosLabel}</span>
+                        </button>
+                    `;
+                };
+
+                const renderOtherChip = (pid, type) => {
                     const role = getPlayerRoleMeta(pid);
                     const ovr = allPlayers[pid]?.ovr || 40;
                     const isOnline = (nowTs - (Number(onlineMap[pid]) || 0)) < 25000;
                     const isSubReady = sideData.pendingSub?.inPid === pid && sideData.pendingSub?.ready;
+                    const readyDot = confirmedMap[pid] ? '🟢' : '🔴';
                     const statusIcon = type === 'out'
                         ? (redMap[pid] ? '🟥' : '🚑')
-                        : (injMap[pid] ? '🚑' : (apathyMap[pid] ? '😞' : (isSubReady ? '⏳' : (type === 'bench' ? (isOnline ? '🟢' : '⚪') : '⚽'))));
+                        : (isSubReady ? '⏳' : (isOnline ? readyDot : '⚪'));
 
                     return `
                         <button type="button" class="player-chip ${type === 'bench' ? 'bench' : ''} ${isSubReady ? 'ready' : ''} ${type === 'out' ? 'out-bad' : ''}" data-pid="${pid}" data-ctype="${type}">
                             <div style="min-width:0;">
-                                <div style="font-size:0.78rem; font-weight:900; color:#f8fafc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${statusIcon} ${cleanNick(pid)}</div>
-                                <div style="font-size:0.64rem; color:#94a3b8;">OVR ${ovr}${isSubReady ? ' • Готовий до виходу' : ''}</div>
+                                <div style="font-size:0.78rem; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${statusIcon} ${styledNickHTML(pid)}</div>
+                                <div style="font-size:0.64rem; color:#94a3b8;">OVR ${ovr}${isSubReady ? tm('ready_sub') : ''}</div>
                             </div>
                             <span class="pos-badge ${role.cls}">${role.code}</span>
                         </button>
                     `;
                 };
 
+                const swapHintText = selectedSwapFieldPid
+                    ? `🔄 Обрано: ${cleanNick(selectedSwapFieldPid)} — натисни іншого гравця на полі (поміняти місцями) або запасного (заміна)`
+                    : 'Натисни гравця на полі для перестановки або запасного для заміни';
+
                 rosterPanelHTML = `
                     <div class="card-box" style="border-color:#f59e0b;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                            <span style="font-weight:900; font-size:0.84rem; color:#facc15;">📋 Тактика та Склад команди</span>
-                            ${isStaff ? `<span style="font-size:0.68rem; color:#38bdf8;">Натисни на запасного для заміни</span>` : ''}
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                            <span style="font-weight:900; font-size:0.84rem; color:#facc15;">${tm('tactics_head')}</span>
                         </div>
+                        ${isStaff ? `<div style="font-size:0.68rem; color:#38bdf8; margin-bottom:6px; font-weight:800;">${swapHintText}</div>` : ''}
                         ${isStaff ? `
                             <select id="live-form-select">
-                                <option value="2-3-1" ${curForm === '2-3-1' ? 'selected' : ''}>Схема 2-3-1 (Збалансована)</option>
-                                <option value="3-2-1" ${curForm === '3-2-1' ? 'selected' : ''}>Схема 3-2-1 (Утримання рахунку)</option>
-                                <option value="2-2-2" ${curForm === '2-2-2' ? 'selected' : ''}>Схема 2-2-2 (Тотальна атака)</option>
-                                <option value="3-1-2" ${curForm === '3-1-2' ? 'selected' : ''}>Схема 3-1-2 (Контратаки)</option>
+                                <option value="2-3-1" ${curForm === '2-3-1' ? 'selected' : ''}>${tm('form_0')}</option>
+                                <option value="3-2-1" ${curForm === '3-2-1' ? 'selected' : ''}>${tm('form_1')}</option>
+                                <option value="2-2-2" ${curForm === '2-2-2' ? 'selected' : ''}>${tm('form_2')}</option>
+                                <option value="3-1-2" ${curForm === '3-1-2' ? 'selected' : ''}>${tm('form_3')}</option>
                             </select>
-                        ` : `<div style="font-size:0.74rem; color:#94a3b8; margin-bottom:6px;">Схема гри: <b>${curForm}</b></div>`}
+                        ` : `<div style="font-size:0.74rem; color:#94a3b8; margin-bottom:6px;">${tm('scheme_cur').replace('{f}', curForm)}</div>`}
 
-                        <div class="roster-group-title">🟢 На полі (${onFieldIds.length})</div>
-                        <div class="chips-grid">${onFieldIds.map(pid => renderChip(pid, 'field')).join('')}</div>
+                        <div class="roster-group-title">${tm('on_field').replace('{n}', lineupEntries.length)}</div>
+                        <div class="chips-grid">${lineupEntries.map(entry => renderFieldSlotChip(entry)).join('')}</div>
 
-                        <div class="roster-group-title">🪑 Лава запасних (ВРТ → ЗАХ → ПІВ → АТК)</div>
-                        <div class="chips-grid">${benchIds.length ? benchIds.map(pid => renderChip(pid, 'bench')).join('') : `<div style="font-size:0.72rem;color:#64748b;">Немає запасних</div>`}</div>
+                        <div class="roster-group-title">${tm('bench_head')} (${tm('pos_gk')} → ${tm('pos_def')} → ${tm('pos_mid')} → ${tm('pos_att')})</div>
+                        <div class="chips-grid">${benchIds.length ? benchIds.map(pid => renderOtherChip(pid, 'bench')).join('') : `<div style="font-size:0.72rem;color:#64748b;">${tm('no_bench')}</div>`}</div>
 
                         ${outIds.length ? `
-                            <div class="roster-group-title" style="color:#f87171;">🚫 Вилучені та Травмовані</div>
-                            <div class="chips-grid">${outIds.map(pid => renderChip(pid, 'out')).join('')}</div>
+                            <div class="roster-group-title" style="color:#f87171;">${tm('out_head')}</div>
+                            <div class="chips-grid">${outIds.map(pid => renderOtherChip(pid, 'out')).join('')}</div>
                         ` : ''}
                     </div>
                 `;
@@ -1456,6 +1779,44 @@
             const myRole = myClan?.members?.[myId]?.role || 'member';
             const isStaff = sideKey && (myRole === 'owner' || myRole === 'vice') && m.status !== 'finished';
             if (isStaff) {
+                document.querySelectorAll('.player-chip[data-ctype="field"]').forEach(chip => {
+                    chip.onclick = async () => {
+                        const clickedPid = chip.dataset.pid;
+                        if (!selectedSwapFieldPid) {
+                            selectedSwapFieldPid = clickedPid;
+                            renderLiveMatchUI(currentMatch);
+                            return;
+                        }
+                        if (selectedSwapFieldPid === clickedPid) {
+                            selectedSwapFieldPid = null;
+                            renderLiveMatchUI(currentMatch);
+                            return;
+                        }
+
+                        const updatedLineup = { ...(sideData.lineup || {}) };
+                        let slotA = null, slotB = null;
+                        Object.entries(updatedLineup).forEach(([k, v]) => {
+                            if (v === selectedSwapFieldPid) slotA = k;
+                            if (v === clickedPid) slotB = k;
+                        });
+                        if (slotA !== null && slotB !== null) {
+                            updatedLineup[slotA] = clickedPid;
+                            updatedLineup[slotB] = selectedSwapFieldPid;
+                            const gameMin = Math.min(90, Math.max(1, Math.round(((Date.now() - startAt) / TOTAL_MS) * 90)));
+                            const evs = [...(m.events || []).slice(-29), {
+                                min: gameMin,
+                                text: `🔄 Тактична перестановка: ${cleanNick(selectedSwapFieldPid)} та ${cleanNick(clickedPid)} помінялися позиціями на полі!`,
+                                type: 'sub'
+                            }];
+                            selectedSwapFieldPid = null;
+                            await Promise.all([
+                                fbRequest('PUT', `/clan_matches/${m.id}/${sideKey}/lineup.json`, updatedLineup),
+                                fbRequest('PATCH', `/clan_matches/${m.id}.json`, { events: evs })
+                            ]);
+                            await loadMatchPage(true);
+                        }
+                    };
+                });
                 document.querySelectorAll('.player-chip.bench').forEach(chip => {
                     chip.onclick = async () => {
                         const inPid = chip.dataset.pid;
@@ -1465,19 +1826,40 @@
                         const onFieldIds = Object.values(sideData.lineup || {}).filter(pid => pid && !redMap[pid]);
                         if (!onFieldIds.length) return;
 
-                        const defaultOut = onFieldIds.find(pid => injMap[pid] || apathyMap[pid]) || onFieldIds[onFieldIds.length - 1];
-                        const listStr = onFieldIds.map((pid, idx) => `${idx + 1}. ${cleanNick(pid)} (${getPlayerRoleMeta(pid).code})`).join('\n');
-                        const choice = prompt(
-                            `Sub in ${cleanNick(inPid)} (${getPlayerRoleMeta(inPid).code})?\n\n#${onFieldIds.indexOf(defaultOut) + 1}:\n${listStr}`,
-                            String(onFieldIds.indexOf(defaultOut) + 1)
-                        );
-                        if (choice === null) return;
-                        const pickIdx = Math.max(0, Math.min(onFieldIds.length - 1, (parseInt(choice, 10) || 1) - 1));
-                        const outPid = onFieldIds[pickIdx];
+                        let outPid = selectedSwapFieldPid && onFieldIds.includes(selectedSwapFieldPid) ? selectedSwapFieldPid : null;
+                        if (!outPid) {
+                            const defaultOut = onFieldIds.find(pid => injMap[pid] || apathyMap[pid]) || onFieldIds[onFieldIds.length - 1];
+                            const listStr = onFieldIds.map((pid, idx) => `${idx + 1}. ${cleanNick(pid)} (${getPlayerRoleMeta(pid).code})`).join('\n');
+                            const choice = prompt(
+                                `${cleanNick(inPid)} (${getPlayerRoleMeta(inPid).code}) -> #${onFieldIds.indexOf(defaultOut) + 1}:\n${listStr}`,
+                                String(onFieldIds.indexOf(defaultOut) + 1)
+                            );
+                            if (choice === null) return;
+                            const pickIdx = Math.max(0, Math.min(onFieldIds.length - 1, (parseInt(choice, 10) || 1) - 1));
+                            outPid = onFieldIds[pickIdx];
+                        }
 
-                        await fbRequest('PATCH', `/clan_matches/${m.id}/${sideKey}.json`, {
-                            pendingSub: { outPid, inPid, ready: false, requestedAt: Date.now() }
-                        });
+                        selectedSwapFieldPid = null;
+                        if (m.isBotMatch) {
+                            const updatedLineup = { ...(sideData.lineup || {}) };
+                            Object.keys(updatedLineup).forEach(k => {
+                                if (updatedLineup[k] === outPid) updatedLineup[k] = inPid;
+                            });
+                            const gameMin = Math.min(90, Math.max(1, Math.round(((Date.now() - startAt) / TOTAL_MS) * 90)));
+                            const evs = [...(m.events || []).slice(-29), {
+                                min: gameMin,
+                                text: `🔄 Заміна: ${cleanNick(inPid)} виходить на поле замість ${cleanNick(outPid)}!`,
+                                type: 'sub'
+                            }];
+                            await Promise.all([
+                                fbRequest('PUT', `/clan_matches/${m.id}/${sideKey}/lineup.json`, updatedLineup),
+                                fbRequest('PATCH', `/clan_matches/${m.id}.json`, { events: evs })
+                            ]);
+                        } else {
+                            await fbRequest('PATCH', `/clan_matches/${m.id}/${sideKey}.json`, {
+                                pendingSub: { outPid, inPid, ready: false, requestedAt: Date.now() }
+                            });
+                        }
                         await loadMatchPage(true);
                     };
                 });
