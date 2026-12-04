@@ -430,7 +430,8 @@
                     const sk = (p.manager && p.manager.skills) || { pac: 40, sta: 40, pas: 40, dri: 40, sho: 40, phy: 40, def: 40, gk: 40 };
                     const morale = Number(p.manager?.morale) || 80;
                     const sta = Number(sk.sta) || 40;
-                    const medPlot = (p.manager?.plots || []).find(pl => pl && pl.id === 'medcenter');
+                    const plotsArr = Array.isArray(p.manager?.plots) ? p.manager.plots : Object.values(p.manager?.plots || {});
+                    const medPlot = plotsArr.find(pl => pl && pl.id === 'medcenter');
                     const fatigueReduction = Math.min(0.8, (medPlot ? Number(medPlot.lvl) || 1 : 0) * 0.08);
                     const rawFatigue = minuteGame > 45 ? Math.max(0, (100 - sta) * 0.0025 * ((minuteGame - 45) / 45)) : 0;
                     const mult = (0.9 + (morale / 100) * 0.15) * (1 - rawFatigue * (1 - fatigueReduction)) * (injured[pid] ? 0.55 : 1.0);
