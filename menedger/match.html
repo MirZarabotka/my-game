@@ -1950,6 +1950,21 @@
             }
         }
 
+        let lastSelectTouchTs = 0;
+        let lastRenderedScreenKey = '';
+
+        document.addEventListener('pointerdown', (e) => {
+            if (e.target && e.target.closest && e.target.closest('select')) {
+                lastSelectTouchTs = Date.now();
+            }
+        }, true);
+
+        document.addEventListener('focusin', (e) => {
+            if (e.target && e.target.tagName === 'SELECT') {
+                lastSelectTouchTs = Date.now();
+            }
+        }, true);
+
         function applyMatchPageTranslations() {
             const lang = getLang();
             document.documentElement.lang = lang;
@@ -1961,7 +1976,7 @@
         }
 
         async function loadMatchPage(forceRender = false) {
-            applyMatchPageTranslations();
+            if (forceRender) applyMatchPageTranslations();
             const [pData, cData, mData] = await Promise.all([
                 fbRequest('GET', '/players.json').catch(() => ({})),
                 fbRequest('GET', '/clans.json').catch(() => ({})),
@@ -1978,6 +1993,7 @@
                 : (Object.values(allClans).find(c => c && c.members && c.members[myId]) || null);
 
             if (!myClan) {
+                lastRenderedScreenKey = 'no_clan';
                 renderNoLiveMatchScreen(null);
                 return;
             }
@@ -1990,18 +2006,28 @@
             const liveM = clanMatches.find(m => m.status !== 'finished' && now >= (Number(m.startAt) || 0));
             const prepM = clanMatches.find(m => m.status !== 'finished' && now < (Number(m.startAt) || 0));
 
+            const isSelectBusy = !forceRender && (
+                (document.activeElement && document.activeElement.tagName === 'SELECT') ||
+                (now - lastSelectTouchTs < 15000)
+            );
+
             if (liveM) {
                 const sideKey = liveM.homeClanId === myClan.id ? 'home' : 'away';
                 fbRequest('PUT', `/clan_matches/${liveM.id}/${sideKey}/onlinePids/${myId}.json`, now).catch(() => {});
 
                 currentMatch = await processMatchSimulationTick(liveM);
-                const activeTag = document.activeElement && document.activeElement.tagName;
-                if (forceRender || activeTag !== 'SELECT') {
+                const screenKey = `live_${liveM.id}`;
+                if (forceRender || lastRenderedScreenKey !== screenKey || !isSelectBusy) {
+                    lastRenderedScreenKey = screenKey;
                     renderLiveMatchUI(currentMatch);
                 }
             } else {
                 currentMatch = null;
-                renderNoLiveMatchScreen(prepM || null);
+                const screenKey = prepM ? `prep_${prepM.id}` : 'lobby_idle';
+                if (forceRender || lastRenderedScreenKey !== screenKey) {
+                    lastRenderedScreenKey = screenKey;
+                    renderNoLiveMatchScreen(prepM || null);
+                }
             }
         }
 
