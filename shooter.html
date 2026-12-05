@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TON Shooter MVP</title>
+    <script src="https://telegram.org"></script>
+    <script src="https://unpkg.com"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #11161d;
+            font-family: sans-serif;
+            color: white;
+            touch-action: none; /* Вимикаємо скрол сторінки пальцем */
+        }
+        canvas {
+            display: block;
+        }
+        .hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+        }
+        .stats {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        #ton-connect {
+            pointer-events: auto;
+        }
+        .controls-hint {
+            position: absolute;
+            bottom: 15px;
+            width: 100%;
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255,255,255,0.5);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hud">
+        <div class="stats">
+            ❤️ <span id="hp">100</span> | 💰 <span id="coins">0</span> $KILL
+        </div>
+        <div id="ton-connect"></div>
+    </div>
+
+    <div class="controls-hint">Тягни пальцем по екрану, щоб бігти. Стрільба автоматична по найближчому ворогу!</div>
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // Підключення TON гаманця
+        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: 'https://github.io',
+            buttonRootId: 'ton-connect'
+        });
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Ігрові змінні
+        let coins = 0;
+        let player = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            radius: 18,
+            speed: 4,
+            hp: 100,
+            color: '#2ea6ff'
+        };
+
+        let bullets = [];
+        let enemies = [];
+        let touchStart = null;
+        let moveVector = { x: 0, y: 0 };
+
+        // Управління пальцем (віртуальний джойстик)
+        window.addEventListener('touchstart', (e) => {
+            if (e.target.tagName !== 'CANVAS') return;
+            touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!touchStart) return;
+            const dx = e.touches[0].clientX - touchStart.x;
+            const dy = e.touches[0].clientY - touchStart.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 0) {
+                moveVector = { x: dx / dist, y: dy / dist };
+            }
+        });
+
+        window.addEventListener('touchend', () => {
+            touchStart = null;
+            moveVector = { x: 0, y: 0 };
+        });
+
+        // Управління з клавіатури (для тесту на ПК)
+        const keys = {};
+        window.addEventListener('keydown', (e) => keys[e.code] = true);
+        window.addEventListener('keyup', (e) => keys[e.code] = false);
+
+        // Спавн ворогів кожні 1.5 секунди
+        setInterval(() => {
+            if (player.hp <= 0) return;
+            const edge = Math.floor(Math.random() * 4);
+            let x, y;
+            if (edge === 0) { x = Math.random() * canvas.width; y = -20; }
+            else if (edge === 1) { x = canvas.width + 20; y = Math.random() * canvas.height; }
+            else if (edge === 2) { x = Math.random() * canvas.width; y = canvas.height + 20; }
+            else { x = -20; y = Math.random() * canvas.height; }
+
+            enemies.push({ x, y, radius: 16, speed: 2, hp: 30, color: '#ff3b30' });
+        }, 1500);
+
+        // Автоматична стрільба по найближчому ворогу кожні 400мс
+        setInterval(() => {
+            if (player.hp <= 0 || enemies.length === 0) return;
+            
+            // Шукаємо найближчого ворога
+            let closest = null;
+            let minDist = Infinity;
+            enemies.forEach(enemy => {
+                const d = Math.hypot(enemy.x - player.x, enemy.y - player.y);
+                if (d < minDist) {
+                    minDist = d;
+                    closest = enemy;
+                }
+            });
+
+            if (closest && minDist < 400) {
+                const angle = Math.atan2(closest.y - player.y, closest.x - player.x);
+                bullets.push({
+                    x: player.x,
+                    y: player.y,
+                    vx: Math.cos(angle) * 9,
+                    vy: Math.sin(angle) * 9,
+                    radius: 5
+                });
+                tg.HapticFeedback.impactOccurred('light'); // Легка вібрація пострілу
+            }
+        }, 400);
+
+        // Головний ігровий цикл (60 FPS)
+        function update() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Малюємо сітку на фоні (щоб відчувався рух)
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            for (let x = 0; x < canvas.width; x += 40) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += 40) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+
+            // Рух гравця (ПК + Сенсор)
+            let vx = moveVector.x;
+            let vy = moveVector.y;
+            if (keys['KeyW'] || keys['ArrowUp']) vy = -1;
+            if (keys['KeyS'] || keys['ArrowDown']) vy = 1;
+            if (keys['KeyA'] || keys['ArrowLeft']) vx = -1;
+            if (keys['KeyD'] || keys['ArrowRight']) vx = 1;
+
+            player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x + vx * player.speed));
+            player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y + vy * player.speed));
+
+            // Малюємо гравця
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+            ctx.fillStyle = player.color;
+            ctx.fill();
+
+            // Оновлення куль
+            bullets.forEach((b, bIndex) => {
+                b.x += b.vx;
+                b.y += b.vy;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#f5b041';
+                ctx.fill();
+
+                if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) {
+                    bullets.splice(bIndex, 1);
+                }
+            });
+
+            // Оновлення ворогів
+            enemies.forEach((e, eIndex) => {
+                const angle = Math.atan2(player.y - e.y, player.x - e.x);
+                e.x += Math.cos(angle) * e.speed;
+                e.y += Math.sin(angle) * e.speed;
+
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+                ctx.fillStyle = e.color;
+                ctx.fill();
+
+                // Перевірка влучання кулі у ворога
+                bullets.forEach((b, bIndex) => {
+                    if (Math.hypot(b.x - e.x, b.y - e.y) < e.radius + b.radius) {
+                        e.hp -= 15;
+                        bullets.splice(bIndex, 1);
+                        if (e.hp <= 0) {
+                            enemies.splice(eIndex, 1);
+                            coins += 10;
+                            document.getElementById('coins').innerText = coins;
+                            tg.HapticFeedback.notificationOccurred('success');
+                        }
+                    }
+                });
+
+                // Зіткнення ворога з гравцем
+                if (Math.hypot(player.x - e.x, player.y - e.y) < player.radius + e.radius) {
+                    player.hp -= 1;
+                    document.getElementById('hp').innerText = player.hp;
+                    if (player.hp <= 0) {
+                        tg.showAlert(`Гру закінчено! Ви заробили ${coins} $KILL`);
+                        player.hp = 100;
+                        coins = 0;
+                        enemies = [];
+                        document.getElementById('hp').innerText = 100;
+                        document.getElementById('coins').innerText = 0;
+                    }
+                }
+            });
+
+            requestAnimationFrame(update);
+        }
+
+        update();
+    </script>
+</body>
+</html>
