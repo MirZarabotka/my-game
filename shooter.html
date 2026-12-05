@@ -1,11 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TON Shooter MVP</title>
+    <script src="https://telegram.org"></script>
+    <script src="https://unpkg.com"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #11161d;
+            font-family: sans-serif;
+            color: white;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+        }
+        .hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+        }
+        .stats {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        #ton-connect {
+            pointer-events: auto;
+        }
+        .controls-hint {
+            position: absolute;
+            bottom: 15px;
+            width: 100%;
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255,255,255,0.5);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hud">
+        <div class="stats">
+            ❤️ <span id="hp">100</span> | 💰 <span id="coins">0</span> $KILL
+        </div>
+        <div id="ton-connect"></div>
+    </div>
+
+    <div class="controls-hint">Керування: W, A, S, D (або палець на телефоні). Стрільба автоматична!</div>
+    <canvas id="gameCanvas"></canvas>
+
     <script>
-        // Безпечна ініціалізація Telegram SDK (працює навіть у звичайному браузері)
+        // 1. Безпечна ініціалізація Telegram SDK
         const tg = window.Telegram?.WebApp;
         if (tg) {
             tg.expand();
         }
 
-        // Функція-помічник для вібрації та сповіщень
         function triggerHaptic(type, style) {
             if (tg?.HapticFeedback) {
                 if (type === 'impact') tg.HapticFeedback.impactOccurred(style);
@@ -17,16 +80,26 @@
             if (tg?.showAlert) {
                 tg.showAlert(text);
             } else {
-                alert(text); // Звичайне вікно браузера, якщо відкрито не в Telegram
+                alert(text);
             }
         }
 
-        // Підключення TON гаманця
-        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-            manifestUrl: 'https://github.io',
-            buttonRootId: 'ton-connect'
-        });
+        // 2. Безпечне підключення TON гаманця (не зламає гру, якщо скрипт не завантажився)
+        let tonConnectUI = null;
+        try {
+            if (typeof TON_CONNECT_UI !== 'undefined') {
+                tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+                    manifestUrl: 'https://github.io',
+                    buttonRootId: 'ton-connect'
+                });
+            } else {
+                console.warn("TON Connect не завантажився (потрібен HTTPS сервер або інтернет).");
+            }
+        } catch (err) {
+            console.warn("Помилка ініціалізації TON Connect:", err);
+        }
 
+        // 3. Налаштування ігрового поля
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         canvas.width = window.innerWidth;
@@ -68,7 +141,7 @@
             moveVector = { x: 0, y: 0 };
         });
 
-        // Управління з клавіатури (WASD або стрілки)
+        // Управління з клавіатури
         const keys = {};
         window.addEventListener('keydown', (e) => keys[e.code] = true);
         window.addEventListener('keyup', (e) => keys[e.code] = false);
@@ -117,6 +190,7 @@
         function update() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+            // Сітка арени
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
             for (let x = 0; x < canvas.width; x += 40) {
                 ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
@@ -125,6 +199,7 @@
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
+            // Рух гравця
             let vx = moveVector.x;
             let vy = moveVector.y;
             if (keys['KeyW'] || keys['ArrowUp']) vy = -1;
@@ -135,11 +210,13 @@
             player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x + vx * player.speed));
             player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y + vy * player.speed));
 
+            // Гравець
             ctx.beginPath();
             ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
             ctx.fillStyle = player.color;
             ctx.fill();
 
+            // Кулі
             bullets.forEach((b, bIndex) => {
                 b.x += b.vx;
                 b.y += b.vy;
@@ -153,6 +230,7 @@
                 }
             });
 
+            // Вороги
             enemies.forEach((e, eIndex) => {
                 const angle = Math.atan2(player.y - e.y, player.x - e.x);
                 e.x += Math.cos(angle) * e.speed;
@@ -163,6 +241,7 @@
                 ctx.fillStyle = e.color;
                 ctx.fill();
 
+                // Влучання
                 bullets.forEach((b, bIndex) => {
                     if (Math.hypot(b.x - e.x, b.y - e.y) < e.radius + b.radius) {
                         e.hp -= 15;
@@ -176,6 +255,7 @@
                     }
                 });
 
+                // Зіткнення з гравцем
                 if (Math.hypot(player.x - e.x, player.y - e.y) < player.radius + e.radius) {
                     player.hp -= 1;
                     document.getElementById('hp').innerText = player.hp;
@@ -195,3 +275,5 @@
 
         update();
     </script>
+</body>
+</html>
